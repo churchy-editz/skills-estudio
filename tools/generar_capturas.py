@@ -250,7 +250,7 @@ def main(argv: list[str]) -> int:
         pagina_test = tmp / "test.html"
         pagina_test.write_text(test, encoding="utf-8")
         trabajos += [(pagina_test, "test-pregunta.png", ESTRECHO, 1100, 2, "#pregunta", True),
-                     (pagina_test, "test-resultado.png", ESTRECHO, 900, 2, "#resultado", True)]
+                     (pagina_test, "test-resultado.png", ESTRECHO, 1450, 2, "#resultado", True)]
 
         ej = RAIZ / "skills/reescritor-estilo/examples"
         informe = (ej / "email-informe.txt").read_text(encoding="utf-8")

@@ -79,6 +79,8 @@ Esta skill no tiene validador automático; su único script (`scripts/html_a_doc
     "creador-tests": """\
 `scripts/validar.py` comprueba el test; `generar_html.py` y `exportar.py` producen los archivos. Sin código:
 
+- **Versión interactiva:** el HTML del test (con la nota, la revisión y las exportaciones) solo se genera ejecutando `scripts/generar_html.py`, que usa una plantilla que no va en este portable. Sin código se entrega el test en Markdown.
+
 - **Formato de entrega:** el JSON (si se pueden crear archivos) y el test en Markdown con las soluciones y sus explicaciones al final, como dice la sección 8. Los formatos de exportación (GIFT, CSV de Kahoot…) solo se escriben a mano si el usuario los pide.
 - **Errores, que hay que corregir siempre:** cada pregunta tiene `id` único, `tipo`, `nivel_cognitivo`, `enunciado`, `explicacion`, `dificultad` (1-3) y `seccion`; las de opción múltiple y casos, 4 opciones distintas y `correcta` entre 0 y 3; las de huecos, exactamente un `___`; ninguna opción es "todas/ninguna de las anteriores".
 - **Variedad (límites de la tabla del anexo `variedad.md`):**
@@ -109,6 +111,10 @@ Esta skill no tiene validador automático; su único script (`scripts/html_a_doc
 - **Word:** sin código, devuelve el texto con los títulos marcados (`#`, `##`) para pegarlo en el documento original.
 - En la entrega, una línea con el resultado de esta revisión ("Fidelidad: OK; queda una tríada, que es la enumeración real de la norma").""",
 }
+
+# Assets que no se anexan: solo los usan los scripts, así que en un chat sin código no sirven
+# (y algunos, como la plantilla del test, ocupan más que todo lo demás).
+SIN_ANEXO = {"creador-tests": {"plantilla-test.html"}}
 
 GENERICO = "Esta skill usa scripts. Si no puedes ejecutar código, aplica a mano las comprobaciones que describe cada sección."
 
@@ -176,7 +182,7 @@ def generar(skill: Path) -> str:
         if not directorio.is_dir():
             continue
         for f in sorted(directorio.iterdir()):
-            if not f.is_file() or f.suffix.lower() not in EXT_ASSETS:
+            if not f.is_file() or f.suffix.lower() not in EXT_ASSETS or f.name in SIN_ANEXO.get(nombre, ()):
                 continue
             contenido = f.read_text(encoding="utf-8").strip()
             partes += ["", "---", "", f"## Anexo: `{f.name}`", ""]

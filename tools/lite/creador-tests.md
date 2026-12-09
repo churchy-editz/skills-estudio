@@ -1,4 +1,4 @@
-<!-- huella-skill: caf9f220311b -->
+<!-- huella-skill: 6f9582b991d8 -->
 ## Flujo
 
 1. Lee el material entero y cuenta sus palabras. Fotos o escaneos: transcribe primero; lo ilegible no se pregunta. Si son apuntes con cajas "Dato clave" u "Ojo", eso es lo que más conviene preguntar.
@@ -31,7 +31,7 @@
 ## Formato de salida
 
 - **Con archivos:** `test-<tema>.json` con `meta` (titulo, asignatura, nivel, penalizacion, fuente, dificultad, secciones) y `preguntas`. Cada pregunta lleva id, tipo (multiple, vf, huecos, caso), nivel_cognitivo, tecnica_distractor, enunciado, opciones (4, en multiple y caso), correcta (índice 0-3, true/false o lista de respuestas válidas en huecos), explicacion, dificultad (1-3) y seccion. Los huecos llevan exactamente un `___`. El esquema completo está en `esquema.md`, en el portable completo.
-- **HTML interactivo:** solo si puedes ejecutar los scripts de la skill.
+- **HTML interactivo:** solo si puedes ejecutar los scripts de la skill. Al terminar muestra la revisión pregunta a pregunta y deja descargar los resultados en Word o copiarlos en Markdown para repasarlos con un chat.
 - **Siempre, también sin archivos:** el test en Markdown con las preguntas y, al final y aparte, las soluciones con su explicación.
 - Entrega con una línea sobre la variedad (qué límites se cumplen y cuál queda, si queda alguno). Termina ofreciendo, en una sola línea, exportarlo a Moodle (GIFT), Kahoot, Anki, Quizlet o Word.
 - Si piden otro test del mismo material, cambia el ángulo: otras secciones protagonistas, más casos donde antes hubo datos, otros distractores.

@@ -8,6 +8,10 @@ Solo librería estándar. Inyecta el JSON en assets/plantilla-test.html y copia
 los valores de la paleta elegida (tabla PALETAS, más abajo; son los mismos
 colores que usa creador-apuntes). Antes comprueba el esquema con validar.py: si hay errores, no
 genera nada. Los avisos de patrón no bloquean aquí; se corrigen con validar.py.
+
+El HTML resultante incluye la pantalla final con la revisión pregunta a pregunta y
+las exportaciones (DOCX y Markdown), generadas en el navegador por el bloque
+<script id="logica-resultados"> de la plantilla, sin librerías ni conexión.
 """
 from __future__ import annotations
 

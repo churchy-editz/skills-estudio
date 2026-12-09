@@ -8,7 +8,7 @@ Genera tests para aprender a partir de material de estudio o de los apuntes de c
 
 > «Hazme un test de este tema, 20 preguntas, dificultad progresiva.»
 
-El agente planifica el reparto de preguntas por secciones y niveles, escribe el JSON, lo valida con `scripts/validar.py` hasta llegar a 10/10 y genera un HTML interactivo: una pregunta cada vez, nota final con desglose por secciones, repetir solo los fallos y versión imprimible con las soluciones aparte. A petición, lo exporta a Moodle (GIFT), Kahoot (CSV), Anki, Quizlet o Word.
+El agente planifica el reparto de preguntas por secciones y niveles, escribe el JSON, lo valida con `scripts/validar.py` hasta llegar a 10/10 y genera un HTML interactivo: una pregunta cada vez, nota final con desglose por secciones y revisión pregunta a pregunta, repetir solo los fallos y versión imprimible con las soluciones aparte. Los resultados se descargan en Word o se copian en Markdown para repasar los fallos con un chat de IA. A petición, lo exporta a Moodle (GIFT), Kahoot (CSV), Anki, Quizlet o Word.
 
 ![Pantalla final del test con nota y aciertos por sección](../../docs/img/test-resultado.png)
 
@@ -27,7 +27,7 @@ El agente planifica el reparto de preguntas por secciones y niveles, escribe el 
 | `scripts/exportar.py` | Exporta a GIFT, CSV de Kahoot, Anki, Quizlet o DOCX |
 | `prompt-portable.md` | Todo lo anterior en un solo texto, para subir como archivo de conocimiento en chats sin skills |
 | `prompt-portable-lite.md` | Lo esencial en menos de 7.500 caracteres, para el campo de instrucciones de un GPT o un Gem |
-| `examples/` | Test de ejemplo sobre hemostasia (JSON y HTML) |
+| `examples/` | Test de ejemplo sobre hemostasia (JSON y HTML) y los resultados exportados de un intento con fallos (DOCX y Markdown) |
 | `tests/` | Tests de los scripts |
 
 Instalación y requisitos: [README del repositorio](../../README.md#instalación).

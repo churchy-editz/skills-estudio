@@ -60,6 +60,13 @@ class TestPortables(unittest.TestCase):
                 for ref in sorted((skill / "references").glob("*.md")):
                     self.assertIn(f"## Anexo: `{ref.name}`", texto)
 
+    def test_plantilla_del_test_fuera_del_portable(self):
+        texto = portables.generar(REPO / "skills" / "creador-tests")
+        self.assertNotIn("## Anexo: `plantilla-test.html`", texto)
+        self.assertNotIn("<!DOCTYPE html>", texto)
+        self.assertIn("ejecutando `scripts/generar_html.py`", texto)
+        self.assertLess(len(texto), 60000)
+
     def test_detecta_portable_desactualizado(self):
         with tempfile.TemporaryDirectory() as tmp:
             copia = Path(tmp) / "reescritor-estilo"

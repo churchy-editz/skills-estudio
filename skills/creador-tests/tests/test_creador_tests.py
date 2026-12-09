@@ -9,14 +9,18 @@ from __future__ import annotations
 import contextlib
 import copy
 import csv
+import html
 import importlib.util
 import io
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -252,6 +256,248 @@ class TestExportar(unittest.TestCase):
             texto = "\n".join(p.text for p in Document(str(salida)).paragraphs)
         self.assertIn("Soluciones", texto)
         self.assertIn("von Willebrand", texto)
+
+
+# --- Pantalla final: revisión y exportaciones ---------------------------------------------
+
+HARNESS = Path(__file__).resolve().parent / "exportar_intento.js"
+NAVEGADORES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+]
+
+
+def navegador() -> str | None:
+    for c in [os.environ.get("CHROME")] + NAVEGADORES:
+        if c and Path(c).is_file():
+            return c
+    for nombre in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge"):
+        if shutil.which(nombre):
+            return shutil.which(nombre)
+    return None
+
+
+def exigir(disponible, que: str) -> None:
+    """Sin la herramienta, el test se salta en local y falla si REQUIRE_BROWSER_TESTS=1 (el CI lo pone)."""
+    if disponible:
+        return
+    if os.environ.get("REQUIRE_BROWSER_TESTS") == "1":
+        raise AssertionError(f"REQUIRE_BROWSER_TESTS=1, pero falta {que}: el CI tiene que instalarlo")
+    raise unittest.SkipTest(f"hace falta {que}")
+
+
+def estado_esperado(i: int) -> str:
+    """El mismo patrón que exportar_intento.js, por posición en el intento."""
+    return "blanco" if i % 5 == 2 else "fallo" if i % 4 == 3 else "acierto"
+
+
+# Responde el test en el navegador con el patrón de estado_esperado() y deja en
+# <body data-elegidas> lo que contestó. Con #repetir, después repite los fallos
+# acertándolos todos.
+CONDUCTOR = """<script>
+(function () {
+  var datos = JSON.parse(document.getElementById("datos-test").textContent);
+  var porEnunciado = {};
+  datos.preguntas.forEach(function (p) { porEnunciado[p.enunciado.replace(/_{3,}/g, "").replace(/\\s+/g, " ").trim()] = p; });
+  function actual() {
+    return porEnunciado[document.getElementById("enunciado").textContent.replace(/\\s+/g, " ").trim()];
+  }
+  function correcta(p) { return p.tipo === "vf" ? (p.correcta ? "Verdadero" : "Falso") : p.opciones[p.correcta]; }
+  var elegidas = [];
+  function responder(p, estado) {
+    if (estado === "blanco") { document.getElementById("btn-blanco").click(); elegidas.push([p.id, null]); return; }
+    if (p.tipo === "huecos") {
+      var v = estado === "acierto" ? p.correcta[0] : "no lo sé";
+      document.getElementById("campo-hueco").value = v;
+      document.getElementById("btn-comprobar").click();
+      elegidas.push([p.id, v]); return;
+    }
+    var botones = document.querySelectorAll("#respuestas .opcion");
+    for (var i = 0; i < botones.length; i++) {
+      var t = botones[i].querySelector(".texto").textContent;
+      if ((t === correcta(p)) === (estado === "acierto")) { botones[i].click(); elegidas.push([p.id, t]); return; }
+    }
+  }
+  function patron(i) { return i % 5 === 2 ? "blanco" : i % 4 === 3 ? "fallo" : "acierto"; }
+  function jugar(todoBien) {
+    var n = Number(document.getElementById("progreso").getAttribute("aria-valuemax"));
+    for (var i = 0; i < n; i++) {
+      responder(actual(), todoBien ? "acierto" : patron(i));
+      document.getElementById("btn-siguiente").click();
+    }
+  }
+  jugar(false);
+  document.body.dataset.elegidas = JSON.stringify(elegidas);
+  window.print = function () {
+    document.body.dataset.alImprimir = document.body.className || "(ninguna)";
+    window.dispatchEvent(new Event("afterprint"));
+  };
+  document.getElementById("btn-papel").click();
+  if (location.hash === "#repetir") { document.getElementById("btn-fallos").click(); jugar(true); }
+})();
+</script>"""
+
+
+def dom_tras_intento(html: Path, ancla: str = "") -> str:
+    texto = html.read_text(encoding="utf-8")
+    cierre = texto.rfind("</body>")
+    pagina = html.with_name("conducido.html")
+    pagina.write_text(texto[:cierre] + CONDUCTOR + texto[cierre:], encoding="utf-8")
+    with tempfile.TemporaryDirectory() as perfil:
+        r = subprocess.run([navegador(), "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-data-dir={perfil}",
+                            "--virtual-time-budget=5000", "--dump-dom", pagina.resolve().as_uri() + ancla],
+                           capture_output=True, timeout=120)
+    return r.stdout.decode("utf-8", "replace")
+
+
+def items_revision(dom: str) -> list[dict]:
+    items = []
+    for m in re.finditer(r'<li class="rev-item (\w+)" data-estado="(\w+)" data-id="(\w+)"( hidden="")?>(.*?)</li>', dom, re.S):
+        cuerpo = m.group(5)
+        filas = dict((html.unescape(dt), html.unescape(dd)) for dt, dd in
+                     re.findall(r"<dt>(.*?)</dt><dd[^>]*>(.*?)</dd>", cuerpo, re.S))
+        items.append({"clase": m.group(1), "estado": m.group(2), "id": m.group(3),
+                      "expandido": 'aria-expanded="true"' in cuerpo,
+                      "cuerpo_oculto": re.search(r'class="rev-cuerpo" id="[^"]+" hidden', cuerpo) is not None,
+                      "estado_texto": html.unescape(re.search(r'class="rev-estado">(.*?)</span>\s*</?', cuerpo, re.S).group(0)),
+                      "filas": filas})
+    return items
+
+
+class TestRevisionEnNavegador(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        exigir(navegador(), "Chrome, Chromium o Edge (o la variable CHROME con su ruta)")
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.html = generar_html.generar(EJEMPLO, Path(cls.tmp.name) / "t.html", "ciencias")
+        cls.dom = dom_tras_intento(cls.html)
+        cls.datos = {p["id"]: p for p in leer(EJEMPLO)["preguntas"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_todas_las_preguntas_con_su_estado(self):
+        items = items_revision(self.dom)
+        self.assertEqual(len(items), len(self.datos))
+        self.assertEqual([i["estado"] for i in items], [estado_esperado(k) for k in range(len(items))])
+        tipos = {self.datos[i["id"]]["tipo"] for i in items}
+        self.assertTrue({"vf", "huecos", "multiple", "caso"} <= tipos)
+        textos = {"acierto": "✓", "fallo": "✗", "blanco": "—"}
+        nombres = {"acierto": "Correcta", "fallo": "Incorrecta", "blanco": "En blanco"}
+        for i in items:
+            with self.subTest(i["id"]):
+                self.assertIn(textos[i["estado"]], i["estado_texto"])
+                self.assertIn(nombres[i["estado"]], i["estado_texto"])  # texto, no solo color
+                # Desplegadas las falladas y en blanco; plegadas las correctas.
+                self.assertEqual(i["expandido"], i["estado"] != "acierto")
+                self.assertEqual(i["cuerpo_oculto"], i["estado"] == "acierto")
+                self.assertEqual(i["filas"]["Sección"], self.datos[i["id"]]["seccion"])
+                self.assertEqual(i["filas"]["Explicación"], self.datos[i["id"]]["explicacion"])
+
+    def test_respuesta_y_correcta_con_texto_completo(self):
+        elegidas = dict(json.loads(html.unescape(re.search(r'data-elegidas="([^"]*)"', self.dom).group(1))))
+        for i in items_revision(self.dom):
+            p = self.datos[i["id"]]
+            with self.subTest(i["id"]):
+                if i["estado"] == "blanco":
+                    self.assertEqual(i["filas"]["Tu respuesta"], "(en blanco)")
+                else:
+                    self.assertEqual(i["filas"]["Tu respuesta"], elegidas[i["id"]])
+                if i["estado"] == "acierto":
+                    self.assertNotIn("Correcta", i["filas"])
+                else:
+                    esperada = ("Verdadero" if p["correcta"] else "Falso") if p["tipo"] == "vf" else \
+                        " / ".join(p["correcta"]) if p["tipo"] == "huecos" else p["opciones"][p["correcta"]]
+                    self.assertEqual(i["filas"]["Correcta"], esperada)
+
+    def test_resumen_filtros_y_exportar(self):
+        n = len(self.datos)
+        fallos = sum(estado_esperado(k) == "fallo" for k in range(n))
+        blancos = sum(estado_esperado(k) == "blanco" for k in range(n))
+        linea = re.search(r'id="resumen-linea">(.*?)<', self.dom).group(1)
+        self.assertEqual(linea, f"{n - fallos - blancos} correctas · {fallos} incorrectas · {blancos} en blanco de {n}")
+        for filtro in ("Todas", "Solo fallos", "Solo en blanco", "Solo correctas"):
+            self.assertRegex(self.dom, rf'<button type="button" data-filtro="\w+" aria-pressed="(true|false)">{filtro} \(\d+\)</button>')
+        self.assertIn('id="btn-docx"', self.dom)
+        self.assertIn('id="btn-copiar"', self.dom)
+        self.assertIn('class="terminado"', self.dom)  # para que al imprimir salga la revisión
+
+    def test_boton_imprime_la_version_en_papel(self):
+        # Al pulsarlo se quita «terminado» (el CSS de impresión saca el test en papel) y se repone después.
+        self.assertIn('id="btn-papel"', self.dom)
+        self.assertRegex(self.dom, r'data-al-imprimir="[^"]*papel[^"]*"')
+        self.assertNotRegex(self.dom, r'data-al-imprimir="[^"]*terminado')
+        self.assertRegex(self.dom, r'<body class="terminado"')
+
+    def test_repetir_fallos_revisa_solo_esas(self):
+        dom = dom_tras_intento(self.html, "#repetir")
+        items = items_revision(dom)
+        fallidas = sum(estado_esperado(k) != "acierto" for k in range(len(self.datos)))
+        self.assertEqual(len(items), fallidas)
+        self.assertTrue(all(i["estado"] == "acierto" for i in items))
+
+
+class TestExportarResultados(unittest.TestCase):
+    """El JS del HTML genera el DOCX y el Markdown; se ejecuta con Node y se valida con python-docx."""
+
+    @classmethod
+    def setUpClass(cls):
+        exigir(shutil.which("node"), "Node.js")
+        cls.tmp = tempfile.TemporaryDirectory()
+        tmp = Path(cls.tmp.name)
+        html_test = generar_html.generar(EJEMPLO, tmp / "t.html", "ciencias")
+        subprocess.run(["node", str(HARNESS), str(html_test), str(tmp), "r"], check=True, capture_output=True)
+        cls.docx = tmp / "r.docx"
+        cls.md = (tmp / "r.md").read_text(encoding="utf-8")
+        cls.info = json.loads((tmp / "r.json").read_text(encoding="utf-8"))
+        cls.datos = {p["id"]: p for p in leer(EJEMPLO)["preguntas"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_zip_valido(self):
+        with zipfile.ZipFile(self.docx) as z:
+            self.assertIsNone(z.testzip())  # CRC correctos
+            nombres = set(z.namelist())
+        self.assertTrue({"[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/styles.xml"} <= nombres)
+        self.assertRegex(self.info["nombre"], r"^resultados-hemostasia-[a-z0-9-]+-2026-12-09\.docx$")
+
+    def test_docx_con_titulos_tabla_y_falladas(self):
+        from docx import Document
+        d = Document(str(self.docx))
+        estilos = [(p.style.name, p.text) for p in d.paragraphs]
+        h1 = [t for s, t in estilos if s == "Heading 1"]
+        self.assertEqual(h1, ["Resumen pregunta a pregunta", "Lo que tengo que repasar",
+                              "Preguntas que fallé o dejé en blanco", "Lo que ya domino", "Cómo usar este documento"])
+        mal = [k for k, (_, _, e) in enumerate(self.info["estados"]) if e != "acierto"]
+        h2 = [t for s, t in estilos if s == "Heading 2"]
+        self.assertEqual(len(h2), len(mal))
+        self.assertEqual(h2[0], f"Pregunta {mal[0] + 1} · {'— En blanco' if self.info['estados'][mal[0]][2] == 'blanco' else '✗ Incorrecta'}")
+        tabla = d.tables[0]
+        self.assertEqual(len(tabla.rows), len(self.datos) + 1)
+        self.assertEqual([c.text for c in tabla.rows[0].cells], ["Nº", "Sección", "Estado"])
+        estados = [r.cells[2].text for r in tabla.rows[1:]]
+        self.assertEqual(sum(e == "✓ Correcta" for e in estados), self.info["cuenta"]["acierto"])
+        self.assertEqual(sum(e == "✗ Incorrecta" for e in estados), self.info["cuenta"]["fallo"])
+        self.assertEqual(sum(e == "— En blanco" for e in estados), self.info["cuenta"]["blanco"])
+        texto = "\n".join(t for _, t in estilos)
+        self.assertIn(self.info["mensaje"], texto)
+        self.assertIn("Nota: " + self.info["nota"], texto)
+
+    def test_markdown_para_el_chat(self):
+        for pid, tipo, estado in self.info["estados"]:
+            enunciado = re.sub(r"_{3,}", "[hueco]", self.datos[pid]["enunciado"])
+            with self.subTest(pid):
+                self.assertIn(enunciado, self.md)
+        mal = self.md.split("## Preguntas que fallé o dejé en blanco")[1].split("## Lo que ya domino")[0]
+        self.assertEqual(mal.count("\n### "), sum(e != "acierto" for _, _, e in self.info["estados"]))
+        self.assertIn("## Lo que tengo que repasar\n- " + self.info["repasar"][0], self.md)
+        self.assertTrue(self.md.rstrip().endswith(self.info["mensaje"]))
+        self.assertIn("Te adjunto los resultados de mi test de", self.md)
 
 
 if __name__ == "__main__":

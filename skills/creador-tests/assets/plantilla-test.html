@@ -71,7 +71,6 @@ kbd { font: .8rem/1 ui-monospace, Consolas, monospace; padding: .1rem .35rem; bo
 
 /* Resultado */
 .nota { font-size: 2.6rem; font-weight: 700; color: var(--def); margin: .2rem 0; }
-.recuento { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 1rem; padding: 0; list-style: none; }
 table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .95rem; }
 th, td { padding: .45rem .6rem; text-align: left; vertical-align: top;
          border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
@@ -79,6 +78,45 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
 .repasa { padding: .7rem 1rem; border-left: 5px solid var(--ojo); border-radius: 0 6px 6px 0;
           background: color-mix(in srgb, var(--ojo) 10%, var(--fondo)); }
 .repasa strong { color: var(--ojo); }
+.resumen-linea { margin: 0 0 .4rem; font-weight: 600; }
+
+/* Exportar */
+.exportar { margin: 1.6rem 0 0; padding: .9rem 1rem; border-radius: 8px;
+            border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
+.exportar h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.exportar p { margin: 0 0 .7rem; font-size: .92rem; }
+.exportar .estado-exportar { margin: .6rem 0 0; font-weight: 600; color: var(--ejemplo); }
+.exportar .estado-exportar:empty { display: none; }
+.exportar textarea { width: 100%; margin-top: .4rem; font: .85rem/1.45 ui-monospace, Consolas, monospace; color: var(--texto);
+                     background: var(--fondo); border: 2px solid color-mix(in srgb, var(--texto) 35%, var(--fondo)); border-radius: 6px; padding: .5rem; }
+
+/* Revisión pregunta a pregunta */
+.revision { margin-top: 1.8rem; }
+.revision > h3 { font-size: 1.2rem; margin: 0 0 .6rem; }
+.filtros { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .9rem; }
+.filtros button { padding: .35rem .8rem; border-radius: 99px; font-size: .9rem; background: var(--fondo); color: var(--texto);
+                  border: 2px solid color-mix(in srgb, var(--texto) 35%, var(--fondo)); }
+.filtros button[aria-pressed="true"] { background: var(--def); border-color: var(--def); color: var(--fondo); font-weight: 600; }
+.revision-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.rev-item { --c: var(--ejemplo); border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo));
+            border-left: 6px solid var(--c); border-radius: 0 8px 8px 0; background: var(--fondo); }
+.rev-item.fallo { --c: var(--ojo); }
+.rev-item.blanco { --c: var(--clave); }
+.rev-item h4 { margin: 0; font-size: 1rem; }
+.rev-boton { display: flex; gap: .5rem; align-items: baseline; width: 100%; text-align: left; padding: .6rem .8rem;
+             background: none; border: 0; border-radius: 0 8px 8px 0; }
+.rev-num { font-weight: 700; flex: none; }
+.rev-estado { flex: none; font-weight: 700; color: var(--c); white-space: nowrap; }
+.rev-enunciado { flex: 1; font-weight: 400; }
+.rev-flecha { flex: none; font-size: .8rem; transition: transform .15s; }
+.rev-boton[aria-expanded="true"] .rev-flecha { transform: rotate(90deg); }
+.rev-cuerpo { padding: 0 .9rem .8rem 2.4rem; }
+.rev-cuerpo dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; margin: .2rem 0 0; }
+.rev-cuerpo dt { font-weight: 700; }
+.rev-cuerpo dd { margin: 0; }
+.rev-cuerpo .rev-mia-mal { color: var(--ojo); font-weight: 600; }
+.rev-contexto { margin: 0 0 .4rem; font-size: .92rem; }
+@media (max-width: 34rem) { .rev-cuerpo { padding-left: .9rem; } .rev-cuerpo dl { grid-template-columns: 1fr; } }
 
 /* Versión papel: solo al imprimir */
 .solo-papel { display: none; }
@@ -95,6 +133,16 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
   main { max-width: none; padding: 0; }
   .solo-pantalla { display: none !important; }
   .solo-papel { display: block; }
+  /* Con el test terminado se imprime el resultado: la nota y la revisión completa, desplegada. */
+  body.terminado #pantalla-final { display: block !important; }
+  body.terminado #version-papel,
+  body.terminado #pantalla-final .acciones,
+  body.terminado .filtros,
+  body.terminado .exportar,
+  body.terminado #filtro-vacio,
+  body.terminado .rev-flecha { display: none !important; }
+  body.terminado .revision-lista .rev-item { display: block !important; break-inside: avoid; }
+  body.terminado .revision-lista .rev-cuerpo { display: block !important; }
 }
 </style>
 </head>
@@ -125,7 +173,7 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
 <section id="pantalla-final" class="solo-pantalla" aria-labelledby="titulo-final" hidden>
   <h2 id="titulo-final" tabindex="-1">Resultado</h2>
   <p class="nota" id="nota"></p>
-  <ul class="recuento" id="recuento"></ul>
+  <p class="resumen-linea" id="resumen-linea"></p>
   <p id="nota-penalizacion"></p>
   <table>
     <thead><tr><th scope="col">Sección</th><th scope="col">Aciertos</th></tr></thead>
@@ -135,24 +183,358 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
   <div class="acciones" style="margin-top:1rem">
     <button type="button" class="boton principal" id="btn-fallos">Repetir solo los fallos</button>
     <button type="button" class="boton" id="btn-todo">Repetir todo</button>
+    <button type="button" class="boton" id="btn-papel">Imprimir test en papel (con soluciones)</button>
   </div>
+
+  <div class="exportar">
+    <h3>Llévate los resultados</h3>
+    <p>Para guardarlos o para repasar los fallos con un chat de IA.</p>
+    <div class="acciones">
+      <button type="button" class="boton" id="btn-docx">Descargar resultados (Word)</button>
+      <button type="button" class="boton" id="btn-copiar">Copiar para el chat</button>
+    </div>
+    <p class="estado-exportar" id="estado-exportar" role="status" aria-live="polite"></p>
+    <div id="caja-copia" hidden>
+      <label for="texto-copia">El navegador no deja copiar solo: selecciona el texto y cópialo con Ctrl+C (⌘+C en Mac).</label>
+      <textarea id="texto-copia" rows="12" readonly></textarea>
+    </div>
+  </div>
+
+  <section class="revision" aria-labelledby="titulo-revision">
+    <h3 id="titulo-revision">Revisión pregunta a pregunta</h3>
+    <div class="filtros" role="group" aria-label="Filtrar la revisión" id="filtros">
+      <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-filtro="fallo" aria-pressed="false">Solo fallos</button>
+      <button type="button" data-filtro="blanco" aria-pressed="false">Solo en blanco</button>
+      <button type="button" data-filtro="acierto" aria-pressed="false">Solo correctas</button>
+    </div>
+    <p id="filtro-vacio" hidden>No hay preguntas con este filtro.</p>
+    <ol class="revision-lista" id="revision-lista"></ol>
+  </section>
 </section>
 
 <section id="version-papel" class="solo-papel" aria-hidden="true"></section>
 </main>
 
 <script type="application/json" id="datos-test">/*DATOS*/</script>
+<script id="logica-resultados">
+/* Resumen del intento y exportaciones (Markdown y DOCX). Sin DOM ni dependencias:
+   los tests lo ejecutan tal cual con Node. El DOCX es un ZIP sin compresión
+   (método «stored») con WordprocessingML escrito a mano. */
+(function (global) {
+  "use strict";
+  var ESTADOS = {
+    acierto: { icono: "✓", texto: "Correcta" },
+    fallo: { icono: "✗", texto: "Incorrecta" },
+    blanco: { icono: "—", texto: "En blanco" }
+  };
+  var PENAL = { "ninguna": 0, "1/3": 1 / 3, "1/4": 1 / 4 };
+
+  function sinHuecos(t) { return String(t).replace(/_{3,}/g, "[hueco]"); }
+  function textoCorrecta(p) {
+    if (p.tipo === "vf") return p.correcta ? "Verdadero" : "Falso";
+    if (p.tipo === "huecos") return p.correcta.join(" / ");
+    return p.opciones[p.correcta];
+  }
+  function slug(t) {
+    return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "") || "test";
+  }
+  function dos(n) { return n < 10 ? "0" + n : String(n); }
+  function fechaISO(d) { return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()); }
+  function fechaHora(d) {
+    return dos(d.getDate()) + "/" + dos(d.getMonth() + 1) + "/" + d.getFullYear() + ", " + dos(d.getHours()) + ":" + dos(d.getMinutes());
+  }
+  function formatoNota(n) {
+    var r = Math.round(n * 100) / 100;
+    return String(r).replace(".", ",");
+  }
+  function plural(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
+
+  // intento: [{ p: pregunta, estado: "acierto"|"fallo"|"blanco", respuesta: texto o null }], en el orden en que se hizo.
+  function resumir(meta, intento, fecha) {
+    var factor = PENAL[meta.penalizacion] || 0;
+    var cuenta = { acierto: 0, fallo: 0, blanco: 0 };
+    var secciones = [], porNombre = {};
+    var preguntas = intento.map(function (x, i) {
+      cuenta[x.estado]++;
+      var s = porNombre[x.p.seccion];
+      if (!s) { s = porNombre[x.p.seccion] = { nombre: x.p.seccion, total: 0, acierto: 0, fallo: 0, blanco: 0, orden: secciones.length }; secciones.push(s); }
+      s.total++; s[x.estado]++;
+      return { numero: i + 1, p: x.p, estado: x.estado, respuesta: x.respuesta, correcta: textoCorrecta(x.p) };
+    });
+    var n = intento.length;
+    var nota = n ? Math.max(0, (cuenta.acierto - factor * cuenta.fallo) / n * 10) : 0;
+    var repasar = secciones.filter(function (s) { return s.fallo + s.blanco > 0; }).sort(function (a, b) {
+      return (b.fallo + b.blanco) - (a.fallo + a.blanco) || b.fallo - a.fallo || a.orden - b.orden;
+    });
+    return {
+      titulo: meta.titulo, asignatura: meta.asignatura || "", fecha: fecha, n: n, cuenta: cuenta,
+      nota: nota, notaTexto: formatoNota(nota) + " / 10",
+      lineaRecuento: plural(cuenta.acierto, "correcta", "correctas") + " · " + plural(cuenta.fallo, "incorrecta", "incorrectas") +
+        " · " + cuenta.blanco + " en blanco de " + n,
+      penalizacionTexto: factor ? "Penalización: cada fallo resta " + meta.penalizacion + " de acierto; las preguntas en blanco no restan."
+        : "Sin penalización: los fallos no restan.",
+      preguntas: preguntas, secciones: secciones, repasar: repasar,
+      mensaje: "Te adjunto los resultados de mi test de «" + meta.titulo + "». Explícame los conceptos que he fallado, " +
+        "empezando por la sección con más fallos, y comprueba que los entiendo antes de seguir."
+    };
+  }
+  function textoRepaso(s) {
+    var partes = [];
+    if (s.fallo) partes.push(plural(s.fallo, "incorrecta", "incorrectas"));
+    if (s.blanco) partes.push(s.blanco + " en blanco");
+    return s.nombre + ": " + (s.fallo + s.blanco) + " de " + s.total + " sin acertar (" + partes.join(", ") + ")";
+  }
+  // En verdadero/falso, el enunciado solo no basta: puede ser una afirmación falsa.
+  function enunciadoDominado(q) {
+    var t = sinHuecos(q.p.enunciado);
+    return q.p.tipo === "vf" ? t + " [" + (q.p.correcta ? "verdadero" : "falso") + "]" : t;
+  }
+  function etiqueta(estado) { return ESTADOS[estado].icono + " " + ESTADOS[estado].texto; }
+  function mal(r) { return r.preguntas.filter(function (q) { return q.estado !== "acierto"; }); }
+  function bien(r) { return r.preguntas.filter(function (q) { return q.estado === "acierto"; }); }
+
+  function markdown(r) {
+    var l = ["# Resultados: " + r.titulo, ""];
+    l.push((r.asignatura ? r.asignatura + " · " : "") + "Intento del " + fechaHora(r.fecha));
+    l.push("**Nota: " + r.notaTexto + "** · " + r.lineaRecuento + ". " + r.penalizacionTexto, "");
+    l.push("## Lo que tengo que repasar");
+    if (r.repasar.length) r.repasar.forEach(function (s) { l.push("- " + textoRepaso(s)); });
+    else l.push("- Nada: todas correctas.");
+    var m = mal(r);
+    if (m.length) {
+      l.push("", "## Preguntas que fallé o dejé en blanco");
+      m.forEach(function (q) {
+        l.push("", "### " + q.numero + ". " + etiqueta(q.estado) + " · " + q.p.seccion);
+        if (q.p.contexto) l.push("Caso: " + q.p.contexto);
+        l.push(sinHuecos(q.p.enunciado));
+        l.push("- Mi respuesta: " + (q.respuesta === null ? "(en blanco)" : q.respuesta));
+        l.push("- Correcta: " + q.correcta);
+        l.push("- Explicación: " + q.p.explicacion);
+      });
+    }
+    var b = bien(r);
+    if (b.length) {
+      l.push("", "## Lo que ya domino");
+      b.forEach(function (q) { l.push("- " + enunciadoDominado(q) + " (" + q.p.seccion + ")"); });
+    }
+    l.push("", "## Mensaje para el chat", r.mensaje);
+    return l.join("\n") + "\n";
+  }
+
+  // --- DOCX -------------------------------------------------------------------
+  function esc(s) {
+    return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function hex(c, defecto) {
+    var m = /#?([0-9a-f]{6})/i.exec(String(c || ""));
+    return (m ? m[1] : defecto).toUpperCase();
+  }
+  function tinte(c, f) {  // mezcla el color con blanco: f = parte de color
+    var n = parseInt(c, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function m(v) { var x = Math.round(v * f + 255 * (1 - f)).toString(16); return x.length < 2 ? "0" + x : x; }
+    return (m(r) + m(g) + m(b)).toUpperCase();
+  }
+  function run(texto, o) {
+    o = o || {};
+    var pr = (o.negrita ? "<w:b/>" : "") + (o.color ? '<w:color w:val="' + o.color + '"/>' : "") + (o.tam ? '<w:sz w:val="' + o.tam + '"/>' : "");
+    return "<w:r>" + (pr ? "<w:rPr>" + pr + "</w:rPr>" : "") + '<w:t xml:space="preserve">' + esc(texto) + "</w:t></w:r>";
+  }
+  function par(runs, o) {
+    o = o || {};
+    var pr = (o.estilo ? '<w:pStyle w:val="' + o.estilo + '"/>' : "") + (o.mantener ? "<w:keepNext/>" : "") +
+      (o.borde ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="' + o.borde + '"/><w:left w:val="single" w:sz="18" w:space="8" w:color="' + o.borde +
+        '"/><w:bottom w:val="single" w:sz="6" w:space="4" w:color="' + o.borde + '"/><w:right w:val="single" w:sz="6" w:space="8" w:color="' + o.borde + '"/></w:pBdr>' : "") +
+      (o.fondo ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fondo + '"/>' : "") +
+      (o.compacto ? '<w:spacing w:before="0" w:after="0"/>' : "") +
+      (o.sangria ? '<w:ind w:left="' + o.sangria + '"/>' : "");
+    return "<w:p>" + (pr ? "<w:pPr>" + pr + "</w:pPr>" : "") + (typeof runs === "string" ? run(runs) : runs.join("")) + "</w:p>";
+  }
+  function etiquetado(nombre, valor, o) { return par([run(nombre + ": ", { negrita: true }), run(valor, o)]); }
+  function vineta(texto) { return par([run("•  "), run(texto)], { sangria: 284 }); }
+  function celda(contenido, ancho, o) {
+    o = o || {};
+    return "<w:tc><w:tcPr><w:tcW w:w=\"" + ancho + "\" w:type=\"dxa\"/>" + (o.fondo ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fondo + '"/>' : "") +
+      "</w:tcPr>" + par([run(contenido, { negrita: o.negrita, color: o.color })], { compacto: true }) + "</w:tc>";
+  }
+  function tablaResumen(r, c) {
+    var anchos = [900, 5400, 2700], gris = tinte(c.texto, 0.3);
+    var bordes = ["top", "left", "bottom", "right", "insideH", "insideV"].map(function (b) {
+      return "<w:" + b + ' w:val="single" w:sz="4" w:space="0" w:color="' + gris + '"/>';
+    }).join("");
+    var x = '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>' + bordes + "</w:tblBorders>" +
+      '<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>' +
+      '<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>' +
+      anchos.map(function (a) { return '<w:gridCol w:w="' + a + '"/>'; }).join("") + "</w:tblGrid>";
+    var cab = tinte(c.def, 0.15);
+    x += "<w:tr><w:trPr><w:tblHeader/></w:trPr>" + celda("Nº", anchos[0], { fondo: cab, negrita: true }) +
+      celda("Sección", anchos[1], { fondo: cab, negrita: true }) + celda("Estado", anchos[2], { fondo: cab, negrita: true }) + "</w:tr>";
+    var color = { acierto: c.ejemplo, fallo: c.ojo, blanco: c.clave };
+    r.preguntas.forEach(function (q) {
+      x += "<w:tr>" + celda(String(q.numero), anchos[0]) + celda(q.p.seccion, anchos[1]) +
+        celda(etiqueta(q.estado), anchos[2], { fondo: tinte(color[q.estado], 0.12), negrita: true, color: color[q.estado] }) + "</w:tr>";
+    });
+    return x + "</w:tbl>";
+  }
+  function documentXml(r, c) {
+    var b = [];
+    b.push(par("Resultados: " + r.titulo, { estilo: "Title" }));
+    b.push(par([run((r.asignatura ? r.asignatura + " · " : "") + "Intento del " + fechaHora(r.fecha), { color: tinte(c.texto, 0.75) })]));
+    b.push(par([run("Nota: " + r.notaTexto, { negrita: true, color: c.def, tam: 36 })]));
+    b.push(par([run(r.lineaRecuento + ".", { negrita: true })]));
+    b.push(par(r.penalizacionTexto));
+    b.push(par("Resumen pregunta a pregunta", { estilo: "Heading1" }));
+    b.push(tablaResumen(r, c));
+    b.push(par("Lo que tengo que repasar", { estilo: "Heading1" }));
+    if (r.repasar.length) r.repasar.forEach(function (s) { b.push(vineta(textoRepaso(s))); });
+    else b.push(par("Nada: todas las preguntas están bien."));
+    var m = mal(r);
+    if (m.length) {
+      b.push(par("Preguntas que fallé o dejé en blanco", { estilo: "Heading1" }));
+      var color = { fallo: c.ojo, blanco: c.clave };
+      m.forEach(function (q) {
+        b.push(par("Pregunta " + q.numero + " · " + etiqueta(q.estado), { estilo: "Heading2" }));
+        if (q.p.contexto) b.push(etiquetado("Caso", q.p.contexto));
+        b.push(etiquetado("Enunciado", sinHuecos(q.p.enunciado)));
+        b.push(etiquetado("Mi respuesta", q.respuesta === null ? "(en blanco)" : q.respuesta, { color: color[q.estado] }));
+        b.push(etiquetado("Respuesta correcta", q.correcta, { color: c.ejemplo }));
+        b.push(etiquetado("Explicación", q.p.explicacion));
+        b.push(etiquetado("Sección", q.p.seccion));
+      });
+    }
+    var ok = bien(r);
+    if (ok.length) {
+      b.push(par("Lo que ya domino", { estilo: "Heading1" }));
+      ok.forEach(function (q) { b.push(vineta(enunciadoDominado(q) + " (" + q.p.seccion + ")")); });
+    }
+    b.push(par("Cómo usar este documento", { estilo: "Heading1" }));
+    b.push(par("Adjunta este documento en un chat de IA (por ejemplo, con la skill tutor-explicativo, o en cualquier otro) y pega este mensaje:"));
+    b.push(par([run(r.mensaje)], { fondo: tinte(c.def, 0.08), borde: c.def }));
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + b.join("") +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>' +
+      "</w:body></w:document>";
+  }
+  function estilosXml(c) {
+    function titulo(id, nombre, nivel, tam, antes) {
+      return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + nombre + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>' +
+        '<w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="' + antes + '" w:after="120"/><w:outlineLvl w:val="' + nivel + '"/></w:pPr>' +
+        '<w:rPr><w:b/><w:color w:val="' + c.def + '"/><w:sz w:val="' + tam + '"/><w:szCs w:val="' + tam + '"/></w:rPr></w:style>';
+    }
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/>' +
+      '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="es-ES"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/>' +
+      '<w:rPr><w:color w:val="' + c.texto + '"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="10"/><w:qFormat/>' +
+      '<w:pPr><w:spacing w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="' + c.def + '"/><w:sz w:val="44"/><w:szCs w:val="44"/></w:rPr></w:style>' +
+      titulo("Heading1", "heading 1", 0, 30, 320) + titulo("Heading2", "heading 2", 1, 25, 220) +
+      '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/>' +
+      '<w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/>' +
+      '<w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+      "</w:styles>";
+  }
+  function construirDocx(r, colores) {
+    var c = {
+      texto: hex(colores && colores.texto, "1F1F1F"), def: hex(colores && colores.def, "1F5F8B"),
+      ejemplo: hex(colores && colores.ejemplo, "2E6B30"), ojo: hex(colores && colores.ojo, "A3261B"),
+      clave: hex(colores && colores.clave, "7A4B00")
+    };
+    var fecha = r.fecha.toISOString().replace(/\.\d+Z$/, "Z");
+    var archivos = [
+      ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+        '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'],
+      ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'],
+      ["word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ["word/document.xml", documentXml(r, c)],
+      ["word/styles.xml", estilosXml(c)],
+      ["docProps/core.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" ' +
+        'xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+        "<dc:title>" + esc("Resultados: " + r.titulo) + "</dc:title><dc:language>es-ES</dc:language>" +
+        '<dcterms:created xsi:type="dcterms:W3CDTF">' + fecha + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + fecha +
+        "</dcterms:modified></cp:coreProperties>"]
+    ];
+    return zip(archivos.map(function (a) { return { nombre: a[0], datos: new TextEncoder().encode(a[1]) }; }), r.fecha);
+  }
+  function nombreArchivo(r) { return "resultados-" + slug(r.titulo) + "-" + fechaISO(r.fecha) + ".docx"; }
+
+  // --- ZIP sin compresión -------------------------------------------------------------
+  var TABLA_CRC = (function () {
+    var t = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(datos) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < datos.length; i++) c = TABLA_CRC[(c ^ datos[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zip(archivos, fecha) {
+    var d = fecha || new Date(1980, 0, 1);
+    var hora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var dia = ((Math.max(d.getFullYear(), 1980) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var partes = [], central = [], desplazamiento = 0;
+    archivos.forEach(function (a) {
+      var nombre = new TextEncoder().encode(a.nombre), crc = crc32(a.datos), tam = a.datos.length;
+      var l = new DataView(new ArrayBuffer(30));
+      l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint16(8, 0, true);
+      l.setUint16(10, hora, true); l.setUint16(12, dia, true); l.setUint32(14, crc, true);
+      l.setUint32(18, tam, true); l.setUint32(22, tam, true); l.setUint16(26, nombre.length, true); l.setUint16(28, 0, true);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, hora, true); c.setUint16(14, dia, true); c.setUint32(16, crc, true);
+      c.setUint32(20, tam, true); c.setUint32(24, tam, true); c.setUint16(28, nombre.length, true);
+      c.setUint32(42, desplazamiento, true);
+      partes.push(new Uint8Array(l.buffer), nombre, a.datos);
+      central.push(new Uint8Array(c.buffer), nombre);
+      desplazamiento += 30 + nombre.length + tam;
+    });
+    var tamCentral = central.reduce(function (s, x) { return s + x.length; }, 0);
+    var fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, tamCentral, true); fin.setUint32(16, desplazamiento, true);
+    var todo = partes.concat(central, [new Uint8Array(fin.buffer)]);
+    var salida = new Uint8Array(todo.reduce(function (s, x) { return s + x.length; }, 0)), pos = 0;
+    todo.forEach(function (x) { salida.set(x, pos); pos += x.length; });
+    return salida;
+  }
+
+  global.ResultadosTest = {
+    ESTADOS: ESTADOS, resumir: resumir, markdown: markdown, construirDocx: construirDocx,
+    nombreArchivo: nombreArchivo, textoCorrecta: textoCorrecta, sinHuecos: sinHuecos, etiqueta: etiqueta
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
 <script>
 (function () {
   "use strict";
   var datos = JSON.parse(document.getElementById("datos-test").textContent);
   var meta = datos.meta;
   var todas = datos.preguntas;
-  var PENAL = { "ninguna": 0, "1/3": 1 / 3, "1/4": 1 / 4 };
   var LETRAS = "ABCD";
   var $ = function (id) { return document.getElementById(id); };
 
-  var lista = [], pos = 0, resultados = {}, respondida = false;
+  var R = window.ResultadosTest;
+  var lista = [], pos = 0, resultados = {}, respondida = false, ultimo = null;
 
   function el(tag, clase, texto) {
     var n = document.createElement(tag);
@@ -204,6 +586,7 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
       return { p: p, orden: orden };
     });
     pos = 0; resultados = {};
+    document.body.classList.remove("terminado");
     $("pantalla-final").hidden = true;
     $("pantalla-test").hidden = false;
     $("progreso").setAttribute("aria-valuemax", String(lista.length));
@@ -271,9 +654,10 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
   function responderOpcion(k) {
     if (respondida) return;
     var item = lista[pos];
-    var ok = indiceCorrecto(item);
+    var ok = indiceCorrecto(item), p = item.p;
     marcarOpciones(ok, k);
-    cerrar(k === ok ? "acierto" : "fallo");
+    var texto = p.tipo === "vf" ? (k === 0 ? "Verdadero" : "Falso") : p.opciones[item.orden[k]];
+    cerrar(k === ok ? "acierto" : "fallo", texto);
   }
   function marcarOpciones(ok, elegida) {
     var botones = $("respuestas").querySelectorAll(".opcion");
@@ -295,7 +679,7 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
     var acierto = p.correcta.some(function (r) { return normal(r) === normal(valor); });
     $("campo-hueco").disabled = true;
     $("btn-comprobar").disabled = true;
-    cerrar(acierto ? "acierto" : "fallo");
+    cerrar(acierto ? "acierto" : "fallo", String(valor).trim());
   }
   function blanco() {
     if (respondida) return;
@@ -305,13 +689,13 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
     } else {
       marcarOpciones(indiceCorrecto(item), -1);
     }
-    cerrar("blanco");
+    cerrar("blanco", null);
   }
 
-  function cerrar(estado) {
+  function cerrar(estado, respuesta) {
     respondida = true;
     var p = lista[pos].p;
-    resultados[p.id] = estado;
+    resultados[p.id] = { estado: estado, respuesta: respuesta };
     var fb = $("feedback");
     fb.className = "feedback " + estado;
     fb.textContent = "";
@@ -331,56 +715,167 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
     if (pos < lista.length) mostrar(); else final();
   }
 
-  function formatoNota(n) {
-    return (Math.round(n * 100) / 100).toLocaleString("es-ES", { maximumFractionDigits: 2 });
-  }
-
   function final() {
     $("pantalla-test").hidden = true;
     $("pantalla-final").hidden = false;
+    document.body.classList.add("terminado");
     $("barra").style.width = "100%";
-    var n = lista.length, cuenta = { acierto: 0, fallo: 0, blanco: 0 };
-    var secciones = {}, ordenSecciones = [];
-    lista.forEach(function (item) {
-      var p = item.p, r = resultados[p.id];
-      cuenta[r]++;
-      if (!secciones[p.seccion]) { secciones[p.seccion] = { ok: 0, total: 0 }; ordenSecciones.push(p.seccion); }
-      secciones[p.seccion].total++;
-      if (r === "acierto") secciones[p.seccion].ok++;
+    var intento = lista.map(function (item) {
+      var r = resultados[item.p.id];
+      return { p: item.p, estado: r.estado, respuesta: r.respuesta };
     });
-    var factor = PENAL[meta.penalizacion] || 0;
-    var nota = Math.max(0, (cuenta.acierto - factor * cuenta.fallo) / n * 10);
-    $("nota").textContent = formatoNota(nota) + " / 10";
-    var rec = $("recuento"); rec.textContent = "";
-    rec.appendChild(el("li", "", "Aciertos: " + cuenta.acierto));
-    rec.appendChild(el("li", "", "Fallos: " + cuenta.fallo));
-    rec.appendChild(el("li", "", "En blanco: " + cuenta.blanco));
-    $("nota-penalizacion").textContent = factor
-      ? "Cada fallo resta " + meta.penalizacion + " de acierto; las preguntas en blanco no restan."
-      : "Los fallos no restan.";
+    ultimo = R.resumir(meta, intento, new Date());
+    $("nota").textContent = ultimo.notaTexto;
+    $("resumen-linea").textContent = ultimo.lineaRecuento;
+    $("nota-penalizacion").textContent = ultimo.penalizacionTexto;
     var cuerpo = $("por-seccion"); cuerpo.textContent = "";
-    var flojas = [];
-    ordenSecciones.forEach(function (s) {
+    ultimo.secciones.forEach(function (s) {
       var tr = el("tr");
-      tr.appendChild(el("td", "", s));
-      tr.appendChild(el("td", "", secciones[s].ok + " de " + secciones[s].total));
+      tr.appendChild(el("td", "", s.nombre));
+      tr.appendChild(el("td", "", s.acierto + " de " + s.total));
       cuerpo.appendChild(tr);
-      if (secciones[s].ok < secciones[s].total) flojas.push(s);
     });
     var repasa = $("repasa"); repasa.textContent = "";
-    repasa.hidden = !flojas.length;
-    if (flojas.length) {
+    repasa.hidden = !ultimo.repasar.length;
+    if (ultimo.repasar.length) {
       repasa.appendChild(el("strong", "", "Repasa: "));
-      repasa.appendChild(document.createTextNode(flojas.join(", ") + "."));
+      repasa.appendChild(document.createTextNode(ultimo.repasar.map(function (s) { return s.nombre; }).join(", ") + "."));
     }
-    var hayFallos = cuenta.fallo + cuenta.blanco > 0;
+    var hayFallos = ultimo.cuenta.fallo + ultimo.cuenta.blanco > 0;
     $("btn-fallos").disabled = !hayFallos;
     $("btn-fallos").title = hayFallos ? "Incluye las que dejaste en blanco" : "No hay fallos que repetir";
+    $("estado-exportar").textContent = "";
+    $("caja-copia").hidden = true;
+    revision(ultimo);
     $("titulo-final").focus();
   }
 
+  // Revisión pregunta a pregunta, en el orden del intento.
+  function revision(r) {
+    var ol = $("revision-lista"); ol.textContent = "";
+    r.preguntas.forEach(function (q) {
+      var li = el("li", "rev-item " + q.estado);
+      li.dataset.estado = q.estado;
+      li.dataset.id = q.p.id;
+      var h = el("h4");
+      var b = el("button", "rev-boton");
+      b.type = "button";
+      var idCuerpo = "rev-" + q.numero;
+      b.setAttribute("aria-controls", idCuerpo);
+      b.appendChild(el("span", "rev-num", q.numero + "."));
+      var est = el("span", "rev-estado");
+      var icono = el("span", "", R.ESTADOS[q.estado].icono + " ");
+      icono.setAttribute("aria-hidden", "true");
+      est.appendChild(icono);
+      est.appendChild(document.createTextNode(R.ESTADOS[q.estado].texto));
+      b.appendChild(est);
+      b.appendChild(el("span", "rev-enunciado", R.sinHuecos(q.p.enunciado)));
+      var flecha = el("span", "rev-flecha", "▸");
+      flecha.setAttribute("aria-hidden", "true");
+      b.appendChild(flecha);
+      h.appendChild(b);
+      li.appendChild(h);
+      var c = el("div", "rev-cuerpo");
+      c.id = idCuerpo;
+      if (q.p.contexto) c.appendChild(el("p", "rev-contexto", "Caso: " + q.p.contexto));
+      var dl = el("dl");
+      function fila(nombre, valor, clase) {
+        dl.appendChild(el("dt", "", nombre));
+        dl.appendChild(el("dd", clase || "", valor));
+      }
+      fila("Tu respuesta", q.respuesta === null ? "(en blanco)" : q.respuesta, q.estado === "fallo" ? "rev-mia-mal" : "");
+      if (q.estado !== "acierto") fila("Correcta", q.correcta);
+      fila("Explicación", q.p.explicacion);
+      fila("Sección", q.p.seccion);
+      c.appendChild(dl);
+      li.appendChild(c);
+      plegar(b, c, q.estado !== "acierto");
+      b.addEventListener("click", function () { plegar(b, c, b.getAttribute("aria-expanded") !== "true"); });
+      ol.appendChild(li);
+    });
+    var cuenta = { todas: r.n, fallo: r.cuenta.fallo, blanco: r.cuenta.blanco, acierto: r.cuenta.acierto };
+    var nombres = { todas: "Todas", fallo: "Solo fallos", blanco: "Solo en blanco", acierto: "Solo correctas" };
+    Array.prototype.forEach.call($("filtros").querySelectorAll("button"), function (f) {
+      f.textContent = nombres[f.dataset.filtro] + " (" + cuenta[f.dataset.filtro] + ")";
+    });
+    filtrar("todas");
+  }
+  function plegar(boton, cuerpo, abierto) {
+    boton.setAttribute("aria-expanded", abierto ? "true" : "false");
+    cuerpo.hidden = !abierto;
+  }
+  function filtrar(filtro) {
+    var visibles = 0;
+    Array.prototype.forEach.call($("revision-lista").children, function (li) {
+      var ver = filtro === "todas" || li.dataset.estado === filtro;
+      li.hidden = !ver;
+      if (ver) visibles++;
+    });
+    Array.prototype.forEach.call($("filtros").querySelectorAll("button"), function (f) {
+      f.setAttribute("aria-pressed", f.dataset.filtro === filtro ? "true" : "false");
+    });
+    $("filtro-vacio").hidden = visibles > 0;
+  }
+
+  // Imprimir el test en papel desde la pantalla final: sin «terminado», el CSS de impresión
+  // saca la versión de papel; Ctrl+P sigue imprimiendo la revisión.
+  function imprimirPapel() {
+    var cuerpo = document.body;
+    cuerpo.classList.remove("terminado");
+    cuerpo.classList.add("papel");
+    window.addEventListener("afterprint", function volver() {
+      window.removeEventListener("afterprint", volver);
+      cuerpo.classList.remove("papel");
+      if (!$("pantalla-final").hidden) cuerpo.classList.add("terminado");
+    });
+    window.print();
+  }
+
+  // Exportaciones
+  function colores() {
+    var css = getComputedStyle(document.documentElement), c = {};
+    ["texto", "def", "ejemplo", "ojo", "clave"].forEach(function (k) { c[k] = css.getPropertyValue("--" + k).trim(); });
+    return c;
+  }
+  function avisar(texto) {
+    var e = $("estado-exportar");
+    e.textContent = "";
+    setTimeout(function () { e.textContent = texto; }, 30);
+  }
+  function descargarDocx() {
+    if (!ultimo) return;
+    var datos = R.construirDocx(ultimo, colores());
+    var blob = new Blob([datos], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = R.nombreArchivo(ultimo);
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    avisar("Descargado: " + a.download);
+  }
+  function mostrarParaCopiar(texto) {
+    $("caja-copia").hidden = false;
+    var t = $("texto-copia");
+    t.value = texto;
+    t.focus();
+    t.select();
+    avisar("Selecciona el texto del cuadro y cópialo.");
+  }
+  function copiar() {
+    if (!ultimo) return;
+    var texto = R.markdown(ultimo);
+    $("caja-copia").hidden = true;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { avisar("Copiado. Pégalo en el chat."); },
+        function () { mostrarParaCopiar(texto); });
+    } else {
+      mostrarParaCopiar(texto);
+    }
+  }
+
   function repetirFallos() {
-    var fallidas = lista.map(function (i) { return i.p; }).filter(function (p) { return resultados[p.id] !== "acierto"; });
+    var fallidas = lista.map(function (i) { return i.p; }).filter(function (p) { return resultados[p.id].estado !== "acierto"; });
     if (fallidas.length) empezar(fallidas);
   }
 
@@ -446,6 +941,12 @@ thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
   $("btn-blanco").addEventListener("click", blanco);
   $("btn-fallos").addEventListener("click", repetirFallos);
   $("btn-todo").addEventListener("click", function () { empezar(todas); });
+  $("btn-docx").addEventListener("click", descargarDocx);
+  $("btn-papel").addEventListener("click", imprimirPapel);
+  $("btn-copiar").addEventListener("click", copiar);
+  Array.prototype.forEach.call($("filtros").querySelectorAll("button"), function (f) {
+    f.addEventListener("click", function () { filtrar(f.dataset.filtro); });
+  });
 
   var penal = { "ninguna": "sin penalización", "1/3": "cada fallo resta 1/3", "1/4": "cada fallo resta 1/4" };
   $("subtitulo").textContent = meta.asignatura + " · " + todas.length + " preguntas · " + (penal[meta.penalizacion] || "");

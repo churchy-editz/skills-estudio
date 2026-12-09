@@ -87,8 +87,9 @@ Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra
 - Una pregunta cada vez, con barra de progreso. Se maneja con teclado (`1`-`4`, `V`/`F`, `Enter`, `B` para dejar en blanco) y es accesible (ARIA, foco visible, contraste AA).
 - Baraja las preguntas y las opciones en cada intento. Con dificultad progresiva, solo baraja dentro de cada nivel.
 - Feedback inmediato con la explicación y la sección de origen.
-- Al final: nota sobre 10 con la penalización, aciertos, fallos y en blanco, desglose por sección ("Repasa: …") y botones "Repetir solo los fallos" y "Repetir todo".
-- Al imprimir: versión en papel con la hoja de soluciones en página aparte.
+- Al final: nota sobre 10 con la penalización, "X correctas · Y incorrectas · Z en blanco de N", desglose por sección ("Repasa: …"), "Repetir solo los fallos" y "Repetir todo", y una revisión pregunta a pregunta: estado con icono y texto, tu respuesta y la correcta con el texto completo, explicación y sección, con filtros por estado y las falladas desplegadas.
+- Dos exportaciones, sin conexión: "Descargar resultados (Word)", un DOCX con lo que hay que repasar, las falladas y un mensaje listo para un chat (por ejemplo, con tutor-explicativo), y "Copiar para el chat", lo mismo en Markdown.
+- Al imprimir: durante el test, versión en papel con la hoja de soluciones aparte; con el test terminado, la nota y la revisión completa.
 
 ## 8. Sin código o sin archivos
 
@@ -145,4 +146,4 @@ Word necesita python-docx; si falta, el script da el comando `pip` exacto.
 
 ## Ejemplo
 
-`examples/test-hemostasia.json` y `.html`: 12 preguntas de tipo mezcla y dificultad progresiva, sobre el texto sintético de hemostasia que también usa de ejemplo creador-apuntes. Tiene 6 secciones y los 6 niveles cognitivos, y pasa `validar.py` con 10/10.
+`examples/test-hemostasia.json` y `.html`: 12 preguntas de tipo mezcla y dificultad progresiva, sobre el texto sintético de hemostasia que también usa de ejemplo creador-apuntes. Tiene 6 secciones y los 6 niveles cognitivos, y pasa `validar.py` con 10/10. `resultados-intento-ejemplo.docx` y `.md` son lo que exporta la pantalla final tras un intento con 2 fallos y 2 en blanco.
