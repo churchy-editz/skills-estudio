@@ -53,16 +53,119 @@ def _clave(nombre: str) -> str:
     return "".join(c for c in nombre if unicodedata.category(c) != "Mn")
 
 
-def paleta_css(nombre: str) -> str:
+# --- Colores derivados (modo claro y oscuro) -------------------------------------------
+# La plantilla usa, además de los seis colores de la paleta:
+#   --pagina (fondo detrás de la tarjeta), --texto-suave, --linea, --pista (carril de la
+#   barra de progreso) y --sobre (texto sobre un color semántico sólido).
+# En modo oscuro, los colores semánticos se aclaran hasta CONTRASTE_OSCURO sobre la tarjeta
+# para que sigan pasando AA sobre sus propios tintes (la plantilla tiñe como mucho un TINTE_MAX).
+# verificar_contraste() comprueba todas las combinaciones que usa la plantilla.
+TINTE_MAX = 0.14
+CONTRASTE_OSCURO = 6.4
+SEMANTICOS = ("def", "ejemplo", "ojo", "clave")
+
+
+def _rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def mezcla(a: str, b: str, f: float) -> str:
+    """Como color-mix(in srgb, a f, b): f es la parte de a."""
+    x, y = _rgb(a), _rgb(b)
+    return "#" + "".join(f"{round(x[i] * f + y[i] * (1 - f)):02x}" for i in range(3))
+
+
+def _luminancia(h: str) -> float:
+    def canal(v: int) -> float:
+        v = v / 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = _rgb(h)
+    return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+
+
+def contraste(a: str, b: str) -> float:
+    la, lb = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def _hasta(base: str, hacia: str, fondos: tuple[str, ...], minimo: float, desde: float = 0.0) -> str:
+    """El primer color mezcla(hacia, base, f), con f creciente, que alcanza el mínimo sobre todos los fondos."""
+    for paso in range(int(desde * 100), 101):
+        c = mezcla(hacia, base, paso / 100)
+        if all(contraste(c, f) >= minimo for f in fondos):
+            return c
+    return hacia
+
+
+def _clave_paleta(nombre: str) -> str:
     clave = _clave(nombre)
     clave = ALIAS.get(clave, clave)
     if clave not in PALETAS:
         raise KeyError(nombre)
+    return clave
+
+
+def colores(nombre: str) -> tuple[dict[str, str], dict[str, str]]:
+    """(claro, oscuro): todas las variables de color de la plantilla para una paleta."""
+    fondo, texto, d, ej, ojo, cl, _ = PALETAS[_clave_paleta(nombre)]
+    pagina = mezcla(d, fondo, 0.07)
+    tintes = tuple(mezcla(c, fondo, TINTE_MAX) for c in (d, ej, ojo, cl))
+    claro = {"fondo": fondo, "pagina": pagina, "texto": texto, "def": d, "ejemplo": ej, "ojo": ojo, "clave": cl,
+             "texto-suave": _hasta(fondo, texto, (fondo, pagina, *tintes), 4.6, 0.6),
+             "linea": mezcla(texto, fondo, 0.16), "pista": mezcla(d, fondo, 0.14), "sobre": fondo}
+    tarjeta, pagina_o = mezcla(texto, "#000000", 0.85), mezcla(texto, "#000000", 0.62)
+    # Cada color semántico, aclarado con blanco lo justo para llegar a CONTRASTE_OSCURO sobre la tarjeta.
+    sem = {k: _hasta(v, "#ffffff", (tarjeta,), CONTRASTE_OSCURO) for k, v in zip(SEMANTICOS, (d, ej, ojo, cl))}
+    tintes_o = tuple(mezcla(c, tarjeta, TINTE_MAX) for c in sem.values())
+    oscuro = {"fondo": tarjeta, "pagina": pagina_o, "texto": mezcla("#ffffff", texto, 0.9), **sem,
+              "texto-suave": _hasta(tarjeta, "#ffffff", (tarjeta, pagina_o, *tintes_o), 4.6, 0.5),
+              "linea": mezcla("#ffffff", tarjeta, 0.13), "pista": mezcla(sem["def"], tarjeta, 0.22), "sobre": pagina_o}
+    return claro, oscuro
+
+
+def verificar_contraste(v: dict[str, str]) -> list[str]:
+    """Combinaciones de texto y fondo que usa la plantilla; devuelve las que no llegan a AA."""
+    fallos = []
+
+    def exigir(texto, fondo, minimo, que):
+        r = contraste(texto, fondo)
+        if r < minimo:
+            fallos.append(f"{que}: {r:.2f} (mín. {minimo})")
+
+    for fondo in ("fondo", "pagina"):
+        exigir(v["texto"], v[fondo], 7, f"texto sobre {fondo}")
+        exigir(v["texto-suave"], v[fondo], 4.5, f"texto-suave sobre {fondo}")
+    for k in SEMANTICOS:
+        tinte = mezcla(v[k], v["fondo"], TINTE_MAX)
+        exigir(v[k], v["fondo"], 4.5, f"{k} sobre la tarjeta")
+        exigir(v[k], v["pagina"], 4.5, f"{k} sobre la página")
+        exigir(v[k], tinte, 4.5, f"{k} sobre su tinte")
+        exigir(v["texto"], tinte, 4.5, f"texto sobre el tinte de {k}")
+        exigir(v["texto-suave"], tinte, 4.5, f"texto-suave sobre el tinte de {k}")
+        exigir(v["sobre"], v[k], 4.5, f"texto sobre {k} sólido")
+    exigir(v["def"], v["pista"], 3, "barra de progreso sobre su carril")
+    exigir(v["texto-suave"], v["fondo"], 3, "borde de los campos")
+    return fallos
+
+
+def _bloque(v: dict[str, str]) -> str:
+    return "\n".join(f"  --{k}: {c};" for k, c in v.items() if k not in ("fondo", "texto", *SEMANTICOS))
+
+
+def paleta_css(nombre: str) -> str:
+    clave = _clave_paleta(nombre)
     fondo, texto, d, ej, ojo, clave_c, fuente = PALETAS[clave]
+    claro, _ = colores(clave)
     return (
         f"  --fondo: {fondo};\n  --texto: {texto};\n  --def: {d};\n  --ejemplo: {ej};\n"
-        f"  --ojo: {ojo};\n  --clave: {clave_c};\n  --fuente: {fuente};"
+        f"  --ojo: {ojo};\n  --clave: {clave_c};\n  --fuente: {fuente};\n" + _bloque(claro)
     )
+
+
+def paleta_css_oscura(nombre: str) -> str:
+    _, oscuro = colores(nombre)
+    return "\n".join(f"    --{k}: {c};" for k, c in oscuro.items())
 
 
 def _validar():
@@ -78,10 +181,15 @@ def generar(entrada: Path, salida: Path, paleta: str = "neutra") -> Path:
     if errores:
         raise ValueError("El JSON tiene errores; corrígelos con validar.py:\n  - " + "\n  - ".join(errores))
     plantilla = PLANTILLA.read_text(encoding="utf-8")
+    for modo, v in zip(("claro", "oscuro"), colores(paleta)):
+        fallos = verificar_contraste(v)
+        if fallos:  # no debería pasar con las paletas de la tabla; protege ante cambios en ella
+            raise ValueError(f"La paleta «{paleta}» no llega a AA en modo {modo}: " + "; ".join(fallos))
     # "<" se escapa para que ningún texto pueda cerrar la etiqueta <script>.
     bloque = json.dumps(datos, ensure_ascii=False, indent=1).replace("<", "\\u003c")
     resultado = (
         plantilla.replace("/*PALETA*/", paleta_css(paleta))
+        .replace("/*PALETA_OSCURA*/", paleta_css_oscura(paleta))
         .replace("<!--TITULO-->", html.escape(datos["meta"]["titulo"]))
         .replace("/*DATOS*/", bloque)
     )

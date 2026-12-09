@@ -52,7 +52,10 @@ CANDIDATOS = [
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
 ]
 
-SEMILLA = """<script>
+# Las transiciones CSS no avanzan en el tiempo virtual de Chrome headless (la barra de progreso
+# saldría vacía): en la copia que se captura se quitan.
+SEMILLA = """<style>*, *::before, *::after { transition: none !important; }</style>
+<script>
 (function () {  /* barajado reproducible para las capturas */
   var s = 7;
   Math.random = function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -137,6 +140,7 @@ def capturar(navegador: str, pagina: Path, salida: Path, ancho: int, alto: int,
             navegador, "--headless=new", "--disable-gpu", "--hide-scrollbars",
             f"--force-device-scale-factor={escala}", f"--window-size={ancho},{alto}",
             "--virtual-time-budget=4000", f"--user-data-dir={perfil}",
+            "--blink-settings=preferredColorScheme=1",  # modo claro aunque el sistema esté en oscuro
             f"--screenshot={salida}", pagina.resolve().as_uri() + ancla,
         ], check=True, capture_output=True, timeout=120)
 

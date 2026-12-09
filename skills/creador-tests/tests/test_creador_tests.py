@@ -500,5 +500,31 @@ class TestExportarResultados(unittest.TestCase):
         self.assertIn("Te adjunto los resultados de mi test de", self.md)
 
 
+class TestPaletasClaroYOscuro(unittest.TestCase):
+    """Cada paleta por asignatura tiene modo oscuro, y las dos variantes pasan AA en todas las combinaciones de la plantilla."""
+
+    def test_todas_las_paletas_pasan_aa(self):
+        for nombre in generar_html.PALETAS:
+            claro, oscuro = generar_html.colores(nombre)
+            with self.subTest(nombre):
+                self.assertEqual(generar_html.verificar_contraste(claro), [])
+                self.assertEqual(generar_html.verificar_contraste(oscuro), [])
+                self.assertNotEqual(claro["fondo"], oscuro["fondo"])
+
+    def test_html_con_modo_oscuro(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            texto = generar_html.generar(EJEMPLO, Path(tmp) / "t.html", "historia").read_text(encoding="utf-8")
+        self.assertNotIn("/*PALETA_OSCURA*/", texto)
+        oscuro = re.search(r"@media \(prefers-color-scheme: dark\) \{\s*:root \{(.*?)\}", texto, re.S).group(1)
+        _, esperado = generar_html.colores("historia")
+        for k, v in esperado.items():
+            self.assertIn(f"--{k}: {v};", oscuro)
+        self.assertIn("prefers-reduced-motion", texto)
+
+    def test_contraste_conocido(self):
+        self.assertAlmostEqual(generar_html.contraste("#000000", "#ffffff"), 21.0, places=2)
+        self.assertEqual(generar_html.mezcla("#000000", "#ffffff", 0.5), "#808080")
+
+
 if __name__ == "__main__":
     unittest.main()
