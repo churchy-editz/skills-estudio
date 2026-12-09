@@ -36,6 +36,9 @@ jobs:
       - name: Tests de reescritor-estilo
         run: python -m unittest discover -s skills/reescritor-estilo/tests -v
 
+      - name: Tests de tutor-explicativo
+        run: python -m unittest discover -s skills/tutor-explicativo/tests -v
+
       - name: Tests de tools
         run: python -m unittest discover -s tools/tests -v
 

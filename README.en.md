@@ -2,7 +2,7 @@
 
 [Español](README.md) · **English**
 
-Four skills for AI agents: they turn study material into notes and practice tests, rewrite texts so they read as written by a person, and mark university assignments the way a lecturer would. Built for students, people preparing for civil-service exams, and teachers.
+Five skills for AI agents: they turn study material into notes and practice tests, explain a topic the way a private tutor would, rewrite texts so they read as written by a person, and mark university assignments the way a lecturer would. Built for students, people preparing for civil-service exams, and teachers.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Tests](https://github.com/churchy-editz/skills-estudio/actions/workflows/validar.yml/badge.svg)](https://github.com/churchy-editz/skills-estudio/actions/workflows/validar.yml)
@@ -49,6 +49,14 @@ Marks lab reports, internship and project reports, final-year projects, essays a
 | ![Feedback report with an indicative grade of 6.7 and the criteria table](docs/img/corrector-informe.png) | ![Lab report open in Word with margin comments about a dilution and the R²](docs/img/corrector-word.png) |
 
 > "Review my lab report before I hand it in: what grade would it get?"
+
+### tutor-explicativo (private tutor)
+
+A private tutor in the chat. Instead of summarising the topic, it splits it into concepts and explains them one at a time, a few lines each. Before moving on, it checks your understanding with a question that needs reasoning, not repeating. When you get one wrong, it finds the specific idea that is off and explains it from another angle: with numbers, an analogy, a diagram or code it actually runs. There are guided, Socratic, quick-review and exercise modes (the last one with progressive hints), and your progress is saved so you can pick up another day. At the end you know what you have mastered and what you haven't.
+
+![Summary of a session on enzyme kinetics: four concepts checked, one pending and one misconception cleared up](docs/img/tutor-resumen.png)
+
+> "I've got a biochemistry exam on Thursday and I don't get Michaelis-Menten."
 
 ## Installation
 
@@ -101,6 +109,8 @@ OpenCode also reads `~/.claude/skills/` and `~/.agents/skills/`, so if you alrea
 
 **Claude.ai.** Download the skill's zip from the [Releases](https://github.com/churchy-editz/skills-estudio/releases) page and upload it under **Customize > Skills** ([claude.ai/customize/skills](https://claude.ai/customize/skills)): the "+" button, "Create skill", then "Upload a skill". Code execution has to be turned on, under **Settings > Capabilities**.
 
+Use the zips from the Releases page, not GitHub's "Code > Download ZIP" button: that one downloads the whole repository, and Claude.ai would install it as a single plugin that can't be updated skill by skill.
+
 **ChatGPT and Gemini.** Each skill ships two portable files in its folder (`skills/<skill>/`), meant for chats without skill support:
 
 1. Create a GPT or a Gem and paste the contents of `prompt-portable-lite.md` into the instructions field. The text stays under 7,500 characters: the workflow, the hard rules, the output format and the main checks.
@@ -132,6 +142,7 @@ python -m unittest discover -s skills/corrector-trabajos/tests
 python -m unittest discover -s skills/creador-apuntes/tests
 python -m unittest discover -s skills/creador-tests/tests
 python -m unittest discover -s skills/reescritor-estilo/tests
+python -m unittest discover -s skills/tutor-explicativo/tests
 python -m unittest discover -s tools/tests
 python tools/comprobar_independencia.py
 python tools/validar_frontmatter.py

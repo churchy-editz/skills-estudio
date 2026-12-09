@@ -11,6 +11,7 @@ Capturas (PNG optimizado con Pillow si está instalado, máx. 300 KB):
   reescritor-antes-despues.png  email original marcado ⟦ ⟧ frente a la reescritura
   corrector-informe.png  parte superior del informe HTML de corrector-trabajos
   corrector-word.png     página 2 del DOCX comentado, tal como la muestra Word
+  tutor-resumen.png      resumen HTML de la sesión de ejemplo de tutor-explicativo
 
 La captura de Word necesita Windows con Microsoft Word y pypdfium2
 (pip install pypdfium2): Word exporta el DOCX a PDF con los globos de los
@@ -267,6 +268,8 @@ def main(argv: list[str]) -> int:
         trabajos.append((comparacion, "reescritor-antes-despues.png", ANCHO, 680, 1, "", False))
         trabajos.append((RAIZ / "skills/corrector-trabajos/examples/correccion-informe-bradford.html",
                          "corrector-informe.png", ESTRECHO, 1150, 2, "", True))
+        trabajos.append((RAIZ / "skills/tutor-explicativo/examples/resumen-cinetica-enzimatica.html",
+                         "tutor-resumen.png", ESTRECHO, 720, 2, "", True))
 
         for pagina, nombre, ancho, alto, escala, ancla, recorte in trabajos:
             salida = DESTINO / nombre

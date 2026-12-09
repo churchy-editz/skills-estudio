@@ -1,0 +1,139 @@
+{
+ "tema": "Cinética enzimática (Michaelis-Menten)",
+ "modo": "guiado",
+ "material": "Apuntes del tema 4",
+ "objetivo": "el examen del jueves",
+ "creado": "2026-12-07",
+ "sesiones": [
+  {
+   "numero": 1,
+   "fecha": "2026-12-07"
+  }
+ ],
+ "conceptos": [
+  {
+   "nombre": "Velocidad inicial",
+   "depende_de": [],
+   "estado": "comprobado",
+   "motivo": "",
+   "intentos": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "explicado"
+    },
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "comprobado"
+    }
+   ]
+  },
+  {
+   "nombre": "Saturación",
+   "depende_de": [
+    "Velocidad inicial"
+   ],
+   "estado": "comprobado",
+   "motivo": "",
+   "intentos": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "explicado"
+    },
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "comprobado"
+    }
+   ]
+  },
+  {
+   "nombre": "Vmax",
+   "depende_de": [
+    "Saturación"
+   ],
+   "estado": "comprobado",
+   "motivo": "",
+   "intentos": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "explicado"
+    },
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "comprobado"
+    }
+   ]
+  },
+  {
+   "nombre": "Km",
+   "depende_de": [
+    "Saturación",
+    "Vmax"
+   ],
+   "estado": "comprobado",
+   "motivo": "",
+   "intentos": 2,
+   "historial": [
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "explicado"
+    },
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "falla",
+     "motivo": "creía que Km se duplica al duplicar la enzima"
+    },
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "comprobado"
+    }
+   ]
+  },
+  {
+   "nombre": "Km y afinidad",
+   "depende_de": [
+    "Km"
+   ],
+   "estado": "explicado",
+   "motivo": "",
+   "intentos": 0,
+   "historial": [
+    {
+     "fecha": "2026-12-07",
+     "sesion": 1,
+     "estado": "explicado"
+    }
+   ]
+  },
+  {
+   "nombre": "Inhibición competitiva",
+   "depende_de": [
+    "Km"
+   ],
+   "estado": "no_visto",
+   "motivo": "",
+   "intentos": 0,
+   "historial": []
+  }
+ ],
+ "malentendidos": [
+  {
+   "concepto": "Km",
+   "descripcion": "cree que Km depende de la cantidad de enzima (al duplicar [E] se duplicaría Km)",
+   "resuelto": true,
+   "fecha": "2026-12-07",
+   "sesion": 1
+  }
+ ]
+}

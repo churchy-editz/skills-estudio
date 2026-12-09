@@ -54,6 +54,19 @@ Los scripts extraen el texto, revisan estructura, referencias y cifras, recalcul
 
   Sin la posibilidad de escribir en el DOCX, cada comentario lleva su cita literal para que el alumno lo localice con Buscar.""",
 
+    "tutor-explicativo": """\
+`scripts/progreso.py` guarda el progreso de la sesión y genera el resumen HTML. Sin código:
+
+- **Progreso en el chat:** al mostrar el mapa del tema, numera los conceptos. Cuando cambie el estado de uno, vuelve a mostrar el mapa en una línea por concepto: «1. Velocidad inicial: comprobado · 2. Saturación: falla (no ve por qué se aplana) · 3. Vmax: sin ver». Estados: sin ver, explicado, comprobado (solo con una respuesta correcta y razonada) y falla, con el motivo.
+- **Malentendidos:** anótalos en el mismo mapa («Km: cree que depende de la cantidad de enzima; resuelto»).
+- **Retomar otro día:** si el usuario vuelve y pega el último mapa, empieza por lo que falla y después por el primer concepto sin comprobar. Si no lo tiene, pregúntale hasta dónde llegasteis y haz una pregunta rápida de lo último que dio por sabido.
+- **Resumen final:** en lugar del HTML, en el chat:
+  - lo que domina;
+  - qué repasar, con el motivo;
+  - los malentendidos detectados;
+  - por dónde seguir.
+- **Código:** si no puedes ejecutar un programa, no inventes su salida. Di que es la salida esperada o pide al usuario que lo ejecute y te diga qué sale.""",
+
     "creador-apuntes": """\
 Esta skill no tiene validador automático; su único script (`scripts/html_a_docx.py`) convierte el HTML en Word.
 

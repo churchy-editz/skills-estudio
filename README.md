@@ -2,7 +2,7 @@
 
 **Español** · [English](README.en.md)
 
-Cuatro skills para agentes de IA: convierten material de estudio en apuntes y en tests de práctica, reescriben textos para que suenen escritos por una persona y corrigen trabajos universitarios como lo haría un profesor. Pensadas para estudiantes, opositores y profesores.
+Cinco skills para agentes de IA: convierten material de estudio en apuntes y en tests de práctica, explican un tema como un profesor particular, reescriben textos para que suenen escritos por una persona y corrigen trabajos universitarios como lo haría un profesor. Pensadas para estudiantes, opositores y profesores.
 
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 [![Tests](https://github.com/churchy-editz/skills-estudio/actions/workflows/validar.yml/badge.svg)](https://github.com/churchy-editz/skills-estudio/actions/workflows/validar.yml)
@@ -47,6 +47,14 @@ Corrige informes de laboratorio, memorias de prácticas, TFG, ensayos y trabajos
 | ![Informe de corrección con nota orientativa 6,7 y la tabla de criterios](docs/img/corrector-informe.png) | ![Informe de laboratorio abierto en Word con comentarios en el margen sobre una dilución y el R²](docs/img/corrector-word.png) |
 
 > «Revisa mi informe de laboratorio antes de entregarlo: ¿qué nota sacaría?»
+
+### tutor-explicativo
+
+Un profesor particular en la conversación: en lugar de resumir el tema, lo divide en conceptos y explica cada uno en bloques cortos. Antes de seguir, comprueba con una pregunta que hay que razonar si lo has entendido. Si fallas, busca qué idea concreta está mal y la explica desde otro ángulo, con números, una analogía, un diagrama o código que ejecuta. Tiene modo guiado, socrático, repaso exprés y otro para desatascar ejercicios con pistas, y guarda el progreso para seguir otro día. Al terminar sabes qué dominas y qué no.
+
+![Resumen de una sesión sobre cinética enzimática: cuatro conceptos comprobados, uno pendiente y un malentendido resuelto](docs/img/tutor-resumen.png)
+
+> «Tengo examen de Bioquímica el jueves y no me entero de Michaelis-Menten.»
 
 ## Instalación
 
@@ -99,6 +107,8 @@ OpenCode también lee `~/.claude/skills/` y `~/.agents/skills/`, así que si ya 
 
 **Claude.ai.** Descarga el zip de la skill desde la página de [Releases](https://github.com/churchy-editz/skills-estudio/releases) y súbelo en **Customize > Skills** ([claude.ai/customize/skills](https://claude.ai/customize/skills)): botón «+», «Create skill» y «Upload a skill». Necesita la ejecución de código activada, en **Settings > Capabilities**.
 
+Usa los zips de la página de Releases, no el botón «Code > Download ZIP» de GitHub: ese descarga el repositorio entero y Claude.ai lo instalaría como un único plugin que no se puede actualizar por partes.
+
 **ChatGPT y Gemini.** Cada skill trae dos portables en su carpeta (`skills/<skill>/`), pensados para chats sin soporte de skills:
 
 1. Crea un GPT o un Gem y pega el contenido de `prompt-portable-lite.md` en el campo de instrucciones. Son menos de 7.500 caracteres: el flujo, las reglas duras, el formato de salida y las comprobaciones principales.
@@ -130,6 +140,7 @@ python -m unittest discover -s skills/corrector-trabajos/tests
 python -m unittest discover -s skills/creador-apuntes/tests
 python -m unittest discover -s skills/creador-tests/tests
 python -m unittest discover -s skills/reescritor-estilo/tests
+python -m unittest discover -s skills/tutor-explicativo/tests
 python -m unittest discover -s tools/tests
 python tools/comprobar_independencia.py
 python tools/validar_frontmatter.py
