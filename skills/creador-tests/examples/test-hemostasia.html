@@ -61,6 +61,10 @@ header { margin: .3rem .2rem 1rem; }
 h1 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; color: var(--texto); }
 .subtitulo { margin: .15rem 0 0; font-size: .88rem; color: var(--texto-suave); }
 
+.cabecera-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-top: .6rem; }
+.boton.boton-peq { min-height: 2.5rem; padding: .35rem .9rem; font-size: .9rem; }
+.estado-word { font-size: .85rem; font-weight: 650; color: var(--ejemplo); }
+
 /* Tarjeta */
 .tarjeta { background: var(--fondo); border-radius: 20px; box-shadow: var(--sombra); padding: 1.4rem 1.2rem 1.25rem; }
 .tarjeta + .tarjeta { margin-top: 1rem; }
@@ -297,6 +301,10 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
 <header>
   <h1 id="titulo"></h1>
   <p class="subtitulo" id="subtitulo"></p>
+  <div class="cabecera-acciones solo-pantalla">
+    <button type="button" class="boton boton-peq" id="btn-word-test">Descargar test en Word</button>
+    <span class="estado-word" id="estado-word" role="status" aria-live="polite"></span>
+  </div>
 </header>
 
 <section id="pantalla-test" class="solo-pantalla" aria-label="Test">
@@ -919,7 +927,7 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
   }
   function run(texto, o) {
     o = o || {};
-    var pr = (o.negrita ? "<w:b/>" : "") + (o.color ? '<w:color w:val="' + o.color + '"/>' : "") + (o.tam ? '<w:sz w:val="' + o.tam + '"/>' : "");
+    var pr = (o.negrita ? "<w:b/>" : "") + (o.cursiva ? "<w:i/>" : "") + (o.color ? '<w:color w:val="' + o.color + '"/>' : "") + (o.tam ? '<w:sz w:val="' + o.tam + '"/>' : "");
     return "<w:r>" + (pr ? "<w:rPr>" + pr + "</w:rPr>" : "") + '<w:t xml:space="preserve">' + esc(texto) + "</w:t></w:r>";
   }
   function par(runs, o) {
@@ -1037,13 +1045,19 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
       '<w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
       "</w:styles>";
   }
-  function construirDocx(r, colores) {
-    var c = {
+  function colorDocx(colores) {
+    return {
       texto: hex(colores && colores.texto, "1F1F1F"), def: hex(colores && colores.def, "1F5F8B"),
       ejemplo: hex(colores && colores.ejemplo, "2E6B30"), ojo: hex(colores && colores.ojo, "A3261B"),
       clave: hex(colores && colores.clave, "7A4B00")
     };
-    var fecha = r.fecha.toISOString().replace(/\.\d+Z$/, "Z");
+  }
+  function construirDocx(r, colores) {
+    var c = colorDocx(colores);
+    return paqueteDocx(documentXml(r, c), c, "Resultados: " + r.titulo, r.fecha);
+  }
+  function paqueteDocx(documento, c, titulo, fechaDoc) {
+    var fecha = fechaDoc.toISOString().replace(/\.\d+Z$/, "Z");
     var archivos = [
       ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
@@ -1059,18 +1073,81 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
       ["word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-      ["word/document.xml", documentXml(r, c)],
+      ["word/document.xml", documento],
       ["word/styles.xml", estilosXml(c)],
       ["docProps/core.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" ' +
         'xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
-        "<dc:title>" + esc("Resultados: " + r.titulo) + "</dc:title><dc:language>es-ES</dc:language>" +
+        "<dc:title>" + esc(titulo) + "</dc:title><dc:language>es-ES</dc:language>" +
         '<dcterms:created xsi:type="dcterms:W3CDTF">' + fecha + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + fecha +
         "</dcterms:modified></cp:coreProperties>"]
     ];
-    return zip(archivos.map(function (a) { return { nombre: a[0], datos: new TextEncoder().encode(a[1]) }; }), r.fecha);
+    return zip(archivos.map(function (a) { return { nombre: a[0], datos: new TextEncoder().encode(a[1]) }; }), fechaDoc);
   }
   function nombreArchivo(r) { return "resultados-" + slug(r.titulo) + "-" + fechaISO(r.fecha) + ".docx"; }
+
+  // --- Test imprimible en Word -------------------------------------------------
+  // El mismo contenido, párrafo a párrafo, que exportar.py --formato docx (lo comprueba
+  // test_word_del_boton_igual_que_exportar): preguntas y, tras un salto de página, soluciones.
+  var LETRAS_DOCX = "ABCD";
+  var PENAL_TEXTO = { "ninguna": "Los fallos no restan.", "1/3": "Cada fallo resta 1/3 de acierto.",
+    "1/4": "Cada fallo resta 1/4 de acierto." };
+  function numerarHuecos(t) {
+    var partes = String(t).split(/_{3,}/);
+    return partes.map(function (parte, i) { return parte + (i < partes.length - 1 ? "(" + (i + 1) + ") _____" : ""); }).join("");
+  }
+  function bancoTexto(p, meta) {
+    if (meta.banco_palabras !== true || !p.distractores_banco) return "";
+    var buenas = p.tipo === "huecos" ? [p.correcta[0]] : p.correcta.map(function (a) { return a[0]; });
+    return "Banco de palabras: " + buenas.concat(p.distractores_banco).sort(function (a, b) {
+      a = a.toLowerCase(); b = b.toLowerCase(); return a < b ? -1 : a > b ? 1 : 0;
+    }).join(" · ");
+  }
+  function enunciadoPapel(p, meta) {  // como enunciado() de exportar.py
+    var t = p.enunciado;
+    if (esMulti(p)) return t + " (" + indicacion(meta, true) + ")";
+    if (esTexto(p)) t = numerarHuecos(t);
+    var banco = bancoTexto(p, meta);
+    return banco ? t + " [" + banco + "]" : t;
+  }
+  function solucionPapel(p) {  // como respuesta() de exportar.py
+    if (p.tipo === "vf") return p.correcta ? "Verdadero" : "Falso";
+    if (p.tipo === "huecos") return p.correcta.join(" / ");
+    if (esMulti(p)) return p.correcta.slice().sort().map(function (i) { return LETRAS_DOCX[i] + ") " + p.opciones[i]; }).join("; ");
+    if (esTexto(p)) return p.correcta.map(function (a, i) { return "(" + (i + 1) + ") " + a.join(" / "); }).join(" · ");
+    if (esCorta(p)) return p.respuesta_modelo + " Puntos clave: " + p.puntos_clave.join("; ");
+    return LETRAS_DOCX[p.correcta] + ") " + p.opciones[p.correcta];
+  }
+  function documentoTest(datos, c) {
+    var meta = datos.meta, b = [];
+    b.push(par(meta.titulo, { estilo: "Heading1" }));
+    b.push(par(meta.asignatura + " · " + datos.preguntas.length + " preguntas. " + (PENAL_TEXTO[meta.penalizacion] || "")));
+    b.push(par("Nombre: ______________________________    Fecha: ____________"));
+    datos.preguntas.forEach(function (p, i) {
+      if (p.contexto) b.push(par([run("Caso. ", { negrita: true }), run(p.contexto, { cursiva: true })]));
+      b.push(par([run((i + 1) + ". ", { negrita: true }),
+        run(enunciadoPapel(p, meta).replace(/(?<!_)_{3,5}(?!_)/g, "______________"))]));
+      if (esCorta(p)) for (var k = 0; k < 3; k++) b.push(par(new Array(71).join("_")));
+      if (p.opciones) p.opciones.forEach(function (o, j) { b.push(par(LETRAS_DOCX[j] + ") " + o, { sangria: 360 })); });
+      else if (p.tipo === "vf") b.push(par("(   ) Verdadero        (   ) Falso", { sangria: 360 }));
+    });
+    b.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+    b.push(par("Soluciones", { estilo: "Heading1" }));
+    datos.preguntas.forEach(function (p, i) {
+      var runs = [run((i + 1) + ". " + solucionPapel(p) + ". ", { negrita: true })];
+      if (p.explicacion) runs.push(run(p.explicacion + " "));
+      runs.push(run("(Sección: " + p.seccion + ")", { cursiva: true }));
+      b.push(par(runs));
+    });
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + b.join("") +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>' +
+      "</w:body></w:document>";
+  }
+  function construirTestDocx(datos, colores, fecha) {
+    return paqueteDocx(documentoTest(datos, colorDocx(colores)), colorDocx(colores), datos.meta.titulo, fecha || new Date());
+  }
+  function nombreTest(datos) { return "test-" + slug(datos.meta.titulo) + ".docx"; }
 
   // --- ZIP sin compresión -------------------------------------------------------------
   var TABLA_CRC = (function () {
@@ -1121,6 +1198,7 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
     ESTADOS: ESTADOS, resumir: resumir, markdown: markdown, construirDocx: construirDocx,
     nombreArchivo: nombreArchivo, textoCorrecta: textoCorrecta, sinHuecos: sinHuecos, etiqueta: etiqueta,
     esMulti: esMulti, puntuarMulti: puntuarMulti, indicacion: indicacion, modoMulti: modoMulti, filasMulti: filasMulti,
+    construirTestDocx: construirTestDocx, nombreTest: nombreTest,
     filasExtra: filasExtra, nombreCorrecta: nombreCorrecta, esTexto: esTexto, esCorta: esCorta, normal: normal,
     corregirHueco: corregirHueco, puntuarTexto: puntuarTexto, puntuarCorta: puntuarCorta, sugerir: sugerir, PENAL: PENAL,
     textos: textos, formatoNota: formatoNota
@@ -1727,17 +1805,28 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
     e.textContent = "";
     setTimeout(function () { e.textContent = texto; }, 30);
   }
-  function descargarDocx() {
-    if (!ultimo) return;
-    var datos = R.construirDocx(ultimo, colores());
-    var blob = new Blob([datos], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  function bajar(bytes, nombre) {
+    var blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = R.nombreArchivo(ultimo);
+    a.download = nombre;
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    avisar("Descargado: " + a.download);
+  }
+  function descargarDocx() {
+    if (!ultimo) return;
+    var nombre = R.nombreArchivo(ultimo);
+    bajar(R.construirDocx(ultimo, colores()), nombre);
+    avisar("Descargado: " + nombre);
+  }
+  // El test imprimible (preguntas y, aparte, soluciones), disponible desde el principio.
+  function descargarTestWord() {
+    var nombre = R.nombreTest(datos);
+    bajar(R.construirTestDocx(datos, colores()), nombre);
+    var e = $("estado-word");
+    e.textContent = "";
+    setTimeout(function () { e.textContent = "Descargado: " + nombre; }, 30);
   }
   function mostrarParaCopiar(texto) {
     $("caja-copia").hidden = false;
@@ -1859,6 +1948,7 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
   $("btn-fallos").addEventListener("click", repetirFallos);
   $("btn-todo").addEventListener("click", function () { empezar(todas); });
   $("btn-docx").addEventListener("click", descargarDocx);
+  $("btn-word-test").addEventListener("click", descargarTestWord);
   $("btn-papel").addEventListener("click", imprimirPapel);
   $("btn-copiar").addEventListener("click", copiar);
   Array.prototype.forEach.call($("filtros").querySelectorAll("button"), function (f) {

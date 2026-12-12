@@ -1180,6 +1180,75 @@ class TestInsercionAMano(unittest.TestCase):
         self.assertRegex(dom, r'id="enunciado"[^>]*data-id="h0\d"')
 
 
+class TestWordDelTest(unittest.TestCase):
+    """El botón "Descargar test en Word" del HTML da el mismo test que exportar.py --formato docx."""
+
+    @classmethod
+    def setUpClass(cls):
+        exigir(shutil.which("node"), "Node.js")
+        if not importlib.util.find_spec("docx"):
+            raise unittest.SkipTest("python-docx no instalado")
+
+    @staticmethod
+    def parrafos(ruta: Path) -> list[tuple[str, str]]:
+        from docx import Document
+        return [(p.style.name, p.text) for p in Document(str(ruta)).paragraphs if p.text.strip()]
+
+    def test_word_del_boton_igual_que_exportar(self):
+        for fuente in (EJEMPLO, MULTIPLE, HUECOS, CORTA, CORRECTO):
+            with self.subTest(fuente.name), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                pagina = generar_html.generar(fuente, tmp / "t.html", "ciencias")
+                r = subprocess.run(["node", str(HARNESS.with_name("exportar_test_word.js")), str(pagina), str(tmp / "boton.docx")],
+                                   check=True, capture_output=True, text=True, encoding="utf-8")
+                self.assertRegex(r.stdout.strip(), r"^test-[a-z0-9-]+\.docx$")
+                with zipfile.ZipFile(tmp / "boton.docx") as z:
+                    self.assertIsNone(z.testzip())
+                    documento = z.read("word/document.xml").decode("utf-8")
+                exportar.exportar(fuente, "docx", tmp / "script.docx")
+                boton, script = self.parrafos(tmp / "boton.docx"), self.parrafos(tmp / "script.docx")
+                self.assertEqual([t for _, t in boton], [t for _, t in script])
+                # Mismos títulos, y las soluciones empiezan en página nueva.
+                self.assertEqual([t for s, t in boton if s == "Heading 1"], [leer(fuente)["meta"]["titulo"], "Soluciones"])
+                self.assertEqual([t for s, t in boton if s == "Heading 1"], [t for s, t in script if s == "Heading 1"])
+                self.assertLess(documento.index('<w:br w:type="page"/>'), documento.index(">Soluciones<"))
+                n = len(leer(fuente)["preguntas"])
+                soluciones = [t for _, t in boton][[t for _, t in boton].index("Soluciones") + 1:]
+                self.assertEqual(len(soluciones), n)
+
+    def test_boton_descarga_en_el_navegador(self):
+        # Sin contestar nada: el botón genera el .docx (la descarga se intercepta; en headless se colgaría).
+        exigir(navegador(), "Chrome, Chromium o Edge (o la variable CHROME con su ruta)")
+        with tempfile.TemporaryDirectory() as tmp:
+            pagina = generar_html.generar(CORTA, Path(tmp) / "t.html", "ciencias")
+            texto = pagina.read_text(encoding="utf-8")
+            cierre = texto.rfind("</body>")
+            pagina.write_text(texto[:cierre] + """<script>
+HTMLAnchorElement.prototype.click = function () {
+  var a = this;
+  a.ownerDocument.body.dataset.bajado = a.download;
+  fetch(a.href).then(function (r) { return r.arrayBuffer(); }).then(function (b) { a.ownerDocument.body.dataset.bytes = b.byteLength; });
+};
+document.getElementById("btn-word-test").click();
+</script>""" + texto[cierre:], encoding="utf-8")
+            with tempfile.TemporaryDirectory() as perfil:
+                r = subprocess.run([navegador(), "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-data-dir={perfil}",
+                                    "--virtual-time-budget=3000", "--dump-dom", pagina.resolve().as_uri()],
+                                   capture_output=True, timeout=120)
+        dom = r.stdout.decode("utf-8", "replace")
+        self.assertIn('data-bajado="test-hemostasia-respuestas-cortas.docx"', dom)
+        self.assertGreater(int(re.search(r'data-bytes="(\d+)"', dom).group(1)), 2000)
+        self.assertIn("Descargado: test-hemostasia-respuestas-cortas.docx", dom)
+        self.assertIn("Pregunta 1 de 6", dom)                       # el test sigue en la primera pregunta
+
+    def test_boton_visible_desde_el_principio(self):
+        plantilla = (RAIZ / "assets" / "plantilla-test.html").read_text(encoding="utf-8")
+        cabecera = plantilla.split("<header>")[1].split("</header>")[0]
+        self.assertIn('id="btn-word-test"', cabecera)              # en la cabecera, no en la pantalla final
+        self.assertIn("Descargar test en Word", cabecera)
+        self.assertNotRegex(cabecera, r'id="btn-word-test"[^>]*hidden')
+
+
 class TestPaletasClaroYOscuro(unittest.TestCase):
     """Cada paleta por asignatura tiene modo oscuro, y las dos variantes pasan AA en todas las combinaciones de la plantilla."""
 

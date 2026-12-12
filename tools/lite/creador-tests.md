@@ -1,4 +1,4 @@
-<!-- huella-skill: f8bc5327745c -->
+<!-- huella-skill: cc46be88ab6c -->
 ## Flujo
 
 1. Lee el material entero y cuenta sus palabras. Fotos o escaneos: transcribe primero; lo ilegible no se pregunta. Si son apuntes con cajas "Dato clave" u "Ojo", eso es lo que más conviene preguntar.
@@ -34,7 +34,7 @@
 ## Formato de salida
 
 - **Con archivos:** `test-<tema>.json` con `meta` (titulo, asignatura, nivel, penalizacion, fuente, dificultad, secciones) y `preguntas`. Cada pregunta lleva id, tipo (multiple, multirrespuesta, vf, huecos, huecos_texto, caso, respuesta_corta), nivel_cognitivo, tecnica_distractor, enunciado, opciones (4, en multiple y caso), correcta (índice 0-3; lista de índices en multirrespuesta, con `meta.correctas_por_pregunta` y `meta.puntuacion_multirrespuesta`; true/false; lista de respuestas válidas en huecos, o una lista por hueco en huecos_texto; la respuesta corta lleva respuesta_modelo y puntos_clave en su lugar). Con banco, `meta.banco_palabras: true` y `distractores_banco` en cada pregunta de huecos, explicacion, dificultad (1-3) y seccion. Los huecos llevan exactamente un `___`. El esquema completo está en `esquema.md`, en el portable completo.
-- **Siempre, el HTML interactivo** (sin preguntar): con código, `generar_html.py`. Sin código, lee `plantilla-test.html` (archivo de conocimiento aparte), cambia la cadena exacta `/*DATOS*/` por el JSON (cada `<` como `\u003c`) sin tocar nada más y entrégalo como archivo `.html`, o como bloque HTML o en Canvas si no hay archivos. Muestra la nota, la revisión y deja exportar los resultados.
-- **Texto en el chat:** solo si el usuario lo pide ("sin HTML") o si no hay plantilla ni forma de entregar el HTML; en ese caso avísalo en una línea. Las soluciones, al final y aparte.
-- Entrega con una línea sobre la variedad (qué límites se cumplen y cuál queda, si queda alguno). Termina ofreciendo, en una sola línea, exportarlo a Moodle (GIFT), Kahoot, Anki, Quizlet o Word.
+- **Siempre, el HTML interactivo** (sin preguntar): con código, `generar_html.py`. Sin código, lee `plantilla-test.html` (archivo de conocimiento aparte), cambia la cadena exacta `/*DATOS*/` por el JSON (cada `<` como `\u003c`) sin tocar nada más y entrégalo como archivo `.html`, o como bloque HTML o en Canvas si no hay archivos. Con código, genera también el Word (`exportar.py --formato docx`); sin código, di en una línea que se descarga con el botón "Descargar test en Word".
+- **Texto en el chat:** solo si el usuario lo pide ("sin HTML") o si no hay plantilla ni forma de entregar el HTML (avísalo en una línea). Soluciones al final, aparte.
+- Entrega con una línea sobre la variedad (qué límites se cumplen y cuál queda, si queda alguno). Termina ofreciendo, en una sola línea, exportarlo a Moodle (GIFT), Kahoot, Anki o Quizlet.
 - Si piden otro test del mismo material, cambia el ángulo: otras secciones protagonistas, más casos donde antes hubo datos, otros distractores.

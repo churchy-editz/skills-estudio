@@ -24,7 +24,7 @@ Turns a PDF, a DOCX, a lecture transcript or photos of handwritten notes into no
 
 ### creador-tests (practice tests)
 
-Generates a test from the material or from the notes. Wrong options are mistakes real students make, and every question explains why the right answer is right and why the most tempting wrong one fails. It delivers an interactive HTML file that shows the score and a breakdown by section, and lets you retry only the questions you missed. Tests can be exported to Moodle, Kahoot, Anki, Quizlet or Word.
+Generates a test from the material or from the notes. Wrong options are mistakes real students make, and every question explains why the right answer is right and why the most tempting wrong one fails. It delivers an interactive HTML file that shows the score and a breakdown by section and lets you retry only the questions you missed, plus a printable Word file with the answers on a separate page. Tests can be exported to Moodle, Kahoot, Anki or Quizlet.
 
 | A question with its explanation | Final result |
 |---|---|

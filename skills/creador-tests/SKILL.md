@@ -8,7 +8,8 @@ description: >-
   verdadero/falso, huecos, casos prácticos y respuesta corta, y valida la variedad para
   que el test no tenga forma de molde.
   Entrega un HTML interactivo (nota, repaso por secciones, repetir fallos, versión
-  imprimible) y el JSON, exportable a Moodle, Kahoot, Anki, Quizlet o Word. Usar
+  imprimible), un Word con las soluciones aparte y el JSON, exportable a Moodle,
+  Kahoot, Anki o Quizlet. Usar
   cuando el usuario diga "hazme un test de este tema", "genera preguntas tipo test",
   "examen de prueba de estos apuntes", "quiero practicar con preguntas", "make a quiz
   from this" o "practice exam questions", o pida un test, un simulacro o preguntas
@@ -80,13 +81,19 @@ Tope de correcciones:
 2. Si tras la tercera ronda siguen los avisos, retocar no basta. Se **replanifican desde la sección 4 solo las preguntas afectadas**: nuevo concepto, nivel cognitivo, forma de enunciado y técnicas de distractor. Después se redactan de cero y se valida una vez más. El resto del test no se toca.
 3. Si aun así queda algún aviso, se entrega el test diciendo qué aviso queda, en qué preguntas y por qué no se ha podido resolver. Por ejemplo: "el material solo tiene dos secciones con datos ordenables y la pregunta de orden necesita tres distractores `orden_alterado`".
 
-## 7. Generar el HTML
+## 7. Generar el HTML y el Word
+
+Por defecto el test se entrega en dos formatos: el HTML interactivo y un Word imprimible (las preguntas y, tras un salto de página, las soluciones con su explicación). Los dos se generan siempre, sin que el usuario lo pida:
 
 ```
 python scripts/generar_html.py test-<tema>.json test-<tema>.html --paleta <asignatura>
+python scripts/exportar.py test-<tema>.json --formato docx -o test-<tema>.docx
 ```
 
+Si falta python-docx, el segundo comando da el `pip` exacto; si no se puede instalar, decir en una línea que el Word se descarga desde el botón del propio HTML.
+
 Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra`, `ciencias`, `matematicas`, `historia`, `lengua`, `idiomas`, `derecho`, `economia` y `arte`. Son los mismos colores que usa creador-apuntes, para que apuntes y test combinen. También acepta el nombre de la asignatura (`biologia`, `filosofia`…). El HTML es autocontenido y funciona así:
+- Botón "Descargar test en Word" en la cabecera, desde el principio: genera en el navegador el mismo Word que `exportar.py --formato docx`, para todos los tipos de pregunta.
 - Una pregunta cada vez, con barra de progreso. Se maneja con teclado (`1`-`4`, `V`/`F`, `Enter`, `B` para dejar en blanco) y es accesible (ARIA, foco visible, contraste AA).
 - Huecos: no distingue tildes ni mayúsculas y acepta los sinónimos de la lista. Si falla por una letra, dice "¿Quisiste decir…?" y cuenta como fallo. En un texto con varios huecos, cada hueco es un punto. El banco de palabras rellena el hueco con un clic.
 - Respuesta corta: el alumno escribe, pulsa "Ver respuesta" y marca qué puntos clave ha incluido; la nota de la pregunta es la proporción marcada. Las exportaciones copian lo que escribió tal cual, aparte, para que alguien (por ejemplo, tutor-explicativo) lo corrija de verdad.
@@ -101,8 +108,8 @@ Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra
 
 El test se entrega siempre como HTML interactivo, en cualquier entorno (Claude Code, Claude.ai, Gemini, ChatGPT…), sin preguntar si se quiere así. Solo se da en texto en el chat si el usuario lo pide expresamente ("dámelo en texto", "sin HTML").
 
-1. Con ejecución de código: `generar_html.py`, como en la sección 7.
-2. Sin ejecución de código: generar el HTML igualmente. Leer `assets/plantilla-test.html` y cambiar la cadena exacta `/*DATOS*/` (aparece una sola vez, en `<script type="application/json" id="datos-test">/*DATOS*/</script>`) por el JSON del test, escribiendo cada `<` del JSON como `\u003c`. No se toca nada más de la plantilla: sale con la paleta neutra y el título lo pone la propia plantilla. Antes, aplicar a mano las comprobaciones de `variedad.md`. Entregarlo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas.
+1. Con ejecución de código: `generar_html.py` y `exportar.py --formato docx`, como en la sección 7.
+2. Sin ejecución de código: generar el HTML igualmente. Leer `assets/plantilla-test.html` y cambiar la cadena exacta `/*DATOS*/` (aparece una sola vez, en `<script type="application/json" id="datos-test">/*DATOS*/</script>`) por el JSON del test, escribiendo cada `<` del JSON como `\u003c`. No se toca nada más de la plantilla: sale con la paleta neutra y el título lo pone la propia plantilla. Antes, aplicar a mano las comprobaciones de `variedad.md`. Entregarlo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas. Añadir una línea: el Word del test se descarga con el botón "Descargar test en Word" del propio HTML.
 3. Solo si nada de eso es posible: avisar en una línea de que este chat no permite generar el test interactivo y entregarlo en Markdown, con las soluciones y su explicación al final.
 
 ## 9. Calidad de cada pregunta
@@ -139,13 +146,13 @@ Además del validador:
 
 ## 12. Entrega
 
-Dar el HTML (ruta, archivo o bloque, según la sección 8), el JSON y el informe de variedad en una línea. Terminar con una sola línea que ofrezca exportar:
-"Si te sirve, lo exporto a Moodle (GIFT), Kahoot (CSV), Anki, Quizlet o a un Word imprimible con las soluciones aparte."
+Dar el HTML (ruta, archivo o bloque, según la sección 8), el Word, el JSON y el informe de variedad en una línea. Terminar con una sola línea que ofrezca exportar:
+"Si te sirve, lo exporto a Moodle (GIFT), Kahoot (CSV), Anki o Quizlet."
 
-Exportar solo lo que se pida:
+Exportar a esos formatos solo si se pide:
 
 ```
-python scripts/exportar.py test-<tema>.json --formato gift|kahoot|anki|quizlet|docx -o salida
+python scripts/exportar.py test-<tema>.json --formato gift|kahoot|anki|quizlet -o salida
 ```
 
 Word necesita python-docx; si falta, el script da el comando `pip` exacto.

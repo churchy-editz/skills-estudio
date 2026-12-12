@@ -22,7 +22,7 @@ Convierte un PDF, un DOCX, una transcripción de clase o fotos de apuntes en apu
 
 ### creador-tests
 
-Genera un test a partir del material o de los apuntes. Las opciones falsas son errores que comete un alumno de verdad, y cada pregunta explica por qué la correcta lo es y por qué falla la opción más tentadora. Entrega un HTML interactivo que da la nota y el desglose por secciones, y permite repetir los fallos. Se puede exportar a Moodle, Kahoot, Anki, Quizlet o Word.
+Genera un test a partir del material o de los apuntes. Las opciones falsas son errores que comete un alumno de verdad, y cada pregunta explica por qué la correcta lo es y por qué falla la opción más tentadora. Entrega un HTML interactivo que da la nota y el desglose por secciones y permite repetir los fallos, y un Word imprimible con las soluciones aparte. Se puede exportar a Moodle, Kahoot, Anki o Quizlet.
 
 | Pregunta con su explicación | Resultado final |
 |---|---|
