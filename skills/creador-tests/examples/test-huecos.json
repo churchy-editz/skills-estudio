@@ -1,0 +1,189 @@
+{
+ "meta": {
+  "titulo": "Hemostasia: completa los huecos",
+  "asignatura": "Biología",
+  "nivel": "bachillerato",
+  "penalizacion": "ninguna",
+  "dificultad": "progresiva",
+  "banco_palabras": true,
+  "fuente": "fuente-hemostasia.md (texto sintético)",
+  "secciones": [
+   "Objetivo y fases",
+   "Hemostasia primaria",
+   "Coagulación",
+   "Calcio y vitamina K",
+   "Retracción y fibrinólisis",
+   "Frenos y hemofilia"
+  ]
+ },
+ "preguntas": [
+  {
+   "tecnica_distractor": null,
+   "id": "h01",
+   "tipo": "huecos",
+   "nivel_cognitivo": "recordar",
+   "enunciado": "El primer paso tras el corte es el espasmo vascular: el músculo liso del vaso se contrae y reduce su ___.",
+   "correcta": [
+    "diámetro",
+    "calibre"
+   ],
+   "distractores_banco": [
+    "longitud"
+   ],
+   "explicacion": "Al contraerse, el vaso se estrecha y pierde menos sangre. No cambia de largo: cambia de ancho.",
+   "dificultad": 1,
+   "seccion": "Objetivo y fases"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h02",
+   "tipo": "huecos_texto",
+   "nivel_cognitivo": "comprender",
+   "enunciado": "En un vaso sano las plaquetas no se pegan, porque el interior está recubierto por una capa lisa llamada ___. Al romperse el vaso, las capas profundas dejan al aire su ___, y las plaquetas se adhieren a él gracias a una proteína del plasma, el factor de ___.",
+   "correcta": [
+    [
+     "endotelio"
+    ],
+    [
+     "colágeno"
+    ],
+    [
+     "von Willebrand",
+     "Willebrand"
+    ]
+   ],
+   "distractores_banco": [
+    "fibrinógeno"
+   ],
+   "explicacion": "Mientras solo ven endotelio liso, las plaquetas siguen circulando. El colágeno expuesto, con el factor de von Willebrand como puente, es la señal de que hay una herida.",
+   "dificultad": 2,
+   "seccion": "Hemostasia primaria"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h03",
+   "tipo": "huecos",
+   "nivel_cognitivo": "recordar",
+   "enunciado": "Las plaquetas que ya se han pegado liberan ADP y ___, dos señales que atraen a más plaquetas.",
+   "correcta": [
+    "tromboxano A2",
+    "tromboxano"
+   ],
+   "distractores_banco": [
+    "plasminógeno"
+   ],
+   "explicacion": "ADP y tromboxano A2 activan a otras plaquetas: es la retroalimentación positiva que hace crecer el tapón.",
+   "dificultad": 1,
+   "seccion": "Hemostasia primaria"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h04",
+   "tipo": "huecos_texto",
+   "nivel_cognitivo": "ordenar",
+   "enunciado": "La vía extrínseca arranca cuando el factor tisular se une al factor ___, y la intrínseca empieza con el factor ___. Las dos confluyen en el factor ___, que transforma la protrombina en ___.",
+   "correcta": [
+    [
+     "VII",
+     "7",
+     "siete"
+    ],
+    [
+     "XII",
+     "12",
+     "doce"
+    ],
+    [
+     "X",
+     "10",
+     "diez"
+    ],
+    [
+     "trombina"
+    ]
+   ],
+   "distractores_banco": [
+    "VIII"
+   ],
+   "explicacion": "Dos entradas (VII y XII) y un punto de encuentro (X). A partir de ahí la vía es común: protrombina, trombina y fibrina.",
+   "dificultad": 3,
+   "seccion": "Coagulación"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h05",
+   "tipo": "huecos",
+   "nivel_cognitivo": "distinguir",
+   "enunciado": "La trombina convierte una proteína soluble del plasma en filamentos insolubles de ___.",
+   "correcta": [
+    "fibrina"
+   ],
+   "distractores_banco": [
+    "plasmina"
+   ],
+   "explicacion": "El fibrinógeno es soluble y la fibrina no. La plasmina es justo la que rompe esa fibrina días después.",
+   "dificultad": 2,
+   "seccion": "Coagulación"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h06",
+   "tipo": "huecos",
+   "nivel_cognitivo": "comprender",
+   "enunciado": "Sin ___, el hígado no puede fabricar bien los factores II, VII, IX y X, y aparecen sangrados.",
+   "correcta": [
+    "vitamina K",
+    "la vitamina K"
+   ],
+   "distractores_banco": [
+    "calcio"
+   ],
+   "explicacion": "El hígado necesita vitamina K para esos cuatro factores. El calcio también hace falta para coagular, pero en otros pasos.",
+   "dificultad": 2,
+   "seccion": "Calcio y vitamina K"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h07",
+   "tipo": "huecos_texto",
+   "nivel_cognitivo": "ordenar",
+   "enunciado": "Horas después, las plaquetas tiran de los filamentos y el coágulo se ___. Cuando ya no hace falta, el activador tisular transforma ___ en plasmina, y esta degrada ___.",
+   "correcta": [
+    [
+     "retrae",
+     "contrae"
+    ],
+    [
+     "el plasminógeno",
+     "plasminógeno"
+    ],
+    [
+     "la fibrina",
+     "fibrina"
+    ]
+   ],
+   "distractores_banco": [
+    "la trombina"
+   ],
+   "explicacion": "Primero la retracción, que acerca los bordes de la herida; después la fibrinólisis, que retira el tapón cuando el tejido ya está reparado.",
+   "dificultad": 3,
+   "seccion": "Retracción y fibrinólisis"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h08",
+   "tipo": "huecos",
+   "nivel_cognitivo": "aplicar",
+   "enunciado": "A un niño le sangran durante mucho rato las heridas pequeñas porque le falta el factor VIII: tiene ___ A.",
+   "correcta": [
+    "hemofilia"
+   ],
+   "distractores_banco": [
+    "antitrombina"
+   ],
+   "explicacion": "Sin factor VIII la cadena se interrumpe. La antitrombina es un freno de la coagulación, no un déficit.",
+   "dificultad": 3,
+   "seccion": "Frenos y hemofilia"
+  }
+ ]
+}

@@ -28,6 +28,12 @@ Genera un test a partir del material o de los apuntes. Las opciones falsas son e
 |---|---|
 | ![Pregunta fallada con la correcta marcada y la explicación](docs/img/test-pregunta.png) | ![Nota sobre 10 y aciertos por sección](docs/img/test-resultado.png) |
 
+Además de opción múltiple, verdadero/falso y casos prácticos, admite preguntas con varias correctas, tests solo de huecos (con banco de palabras) y respuesta corta con autoevaluación:
+
+| Varias correctas | Texto con huecos | Respuesta corta |
+|---|---|---|
+| ![Pregunta de varias correctas comprobada](docs/img/test-varias.png) | ![Texto con huecos y banco de palabras](docs/img/test-huecos.png) | ![Respuesta modelo y puntos clave para autoevaluarse](docs/img/test-corta.png) |
+
 > «Hazme un test de este tema con penalización de -1/3, que es para la oposición.»
 
 ### reescritor-estilo
@@ -123,7 +129,7 @@ Sin ejecución de código, los dos indican qué comprobaciones hacer a mano.
 
 ## Cómo se evita que suene a IA
 
-Los textos generados suelen delatarse por patrones repetidos más que por una frase concreta, así que cada skill mide esos patrones con un script en lugar de confiar en una lista de consejos. `skills/creador-tests/scripts/validar.py` comprueba que las preguntas no salgan en molde: que no empiecen igual, que la correcta no sea siempre la más larga ni caiga siempre en la misma letra, y que se repartan los niveles cognitivos y los tipos de distractor. `skills/reescritor-estilo/scripts/analizar.py` mide el ritmo de las frases, los arranques repetidos, las tríadas, los conectores, los cierres de manual y unas 350 muletillas y frases hechas en español e inglés. Además compara el texto con el original y da error si se ha perdido una cifra, una fecha, un nombre o una cita. Los apuntes siguen una lista de prohibiciones de tono y una autorrevisión antes de entregar.
+Los textos generados suelen delatarse por patrones repetidos más que por una frase concreta, así que cada skill mide esos patrones con un script en lugar de confiar en una lista de consejos. `skills/creador-tests/scripts/validar.py` comprueba que las preguntas no salgan en molde: que no empiecen igual, que la correcta no sea siempre la más larga ni caiga siempre en la misma letra, que se repartan los niveles cognitivos y los tipos de distractor y, con varias correctas, que marcar siempre lo mismo no apruebe. `skills/reescritor-estilo/scripts/analizar.py` mide el ritmo de las frases, los arranques repetidos, las tríadas, los conectores, los cierres de manual y unas 350 muletillas y frases hechas en español e inglés. Además compara el texto con el original y da error si se ha perdido una cifra, una fecha, un nombre o una cita. Los apuntes siguen una lista de prohibiciones de tono y una autorrevisión antes de entregar.
 
 ## Uso responsable
 

@@ -4,8 +4,9 @@ description: >-
   Crea tests para aprender a partir de material de estudio (PDF, DOCX, texto, fotos
   o los apuntes de creador-apuntes en HTML, DOCX o Markdown). Cada pregunta explica
   por qué la correcta lo es y por qué falla el distractor más tentador, y las opciones
-  falsas son errores reales de alumno. Mezcla opción múltiple, verdadero/falso, huecos
-  y casos prácticos, y valida la variedad para que el test no tenga forma de molde.
+  falsas son errores reales de alumno. Mezcla opción múltiple (una o varias correctas),
+  verdadero/falso, huecos, casos prácticos y respuesta corta, y valida la variedad para
+  que el test no tenga forma de molde.
   Entrega un HTML interactivo (nota, repaso por secciones, repetir fallos, versión
   imprimible) y el JSON, exportable a Moodle, Kahoot, Anki, Quizlet o Word. Usar
   cuando el usuario diga "hazme un test de este tema", "genera preguntas tipo test",
@@ -33,12 +34,14 @@ Acepta PDF, DOCX, texto pegado, fotos de apuntes y los apuntes de creador-apunte
 Hacer UNA pregunta con los valores por defecto y omitir lo que el usuario ya haya dicho:
 
 > ¿Cómo quieres el test? (si te vale el defecto, responde "ok")
-> - Tipos: opción múltiple / verdadero-falso / huecos / casos prácticos / mezcla [defecto: opción múltiple]
+> - Tipos: opción múltiple (1 correcta) / varias correctas (1-2 o 1-3) / verdadero-falso / huecos / casos prácticos / respuesta corta / solo huecos / mezcla [defecto: opción múltiple]
 > - Nº de preguntas [defecto: ~N] (1 por cada 150 palabras del material, entre 10 y 40)
 > - Dificultad: fácil / media / difícil / progresiva [defecto: progresiva]
 > - Penalización por fallo: ninguna / -1/3 / -1/4 [defecto: ninguna]
 
 - N se calcula antes de preguntar y se da como número.
+- Solo si elige solo huecos, añadir a la misma pregunta: "Huecos: sueltos (una frase, un hueco) / texto con varios huecos (un párrafo de 3-6, cada hueco puntúa) / los dos [defecto: los dos]; banco de palabras: sí / no [defecto: sí en ESO y Bachillerato, no en universidad]".
+- Solo si elige varias correctas, añadir a la misma pregunta: "Puntuación: todo o nada (punto solo si marcas exactamente las correctas) / parcial (+1/k por correcta marcada, −1/k por incorrecta, mínimo 0) [defecto: todo o nada]".
 - Si se detecta una oposición, sugerir -1/3 en esa línea.
 - Si no responde o dice "ok", se usan los valores por defecto.
 
@@ -62,7 +65,7 @@ El plan no se entrega. Sirve para que la variedad salga del diseño y no de reto
 
 ## 5. Generar el JSON
 
-Escribir `test-<tema>.json` según `references/esquema.md` (`<tema>` en minúsculas, con guiones y sin tildes). Con dificultad progresiva, poner `"dificultad": "progresiva"` en `meta`. Incluir siempre `meta.secciones`.
+Escribir `test-<tema>.json` según `references/esquema.md` (`<tema>` en minúsculas, con guiones y sin tildes). Con dificultad progresiva, poner `"dificultad": "progresiva"` en `meta`. Incluir siempre `meta.secciones`. Con varias correctas, el tipo es `multirrespuesta` y `meta` lleva `correctas_por_pregunta` (lo pedido, p. ej. `"1-2"`) y `puntuacion_multirrespuesta`. Un texto con varios huecos es `huecos_texto`; con banco de palabras, `meta.banco_palabras: true` y cada pregunta de huecos lleva 1-2 `distractores_banco`. La respuesta corta es `respuesta_corta`, con `respuesta_modelo` y 2-4 `puntos_clave`.
 
 ## 6. Validar
 
@@ -85,6 +88,9 @@ python scripts/generar_html.py test-<tema>.json test-<tema>.html --paleta <asign
 
 Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra`, `ciencias`, `matematicas`, `historia`, `lengua`, `idiomas`, `derecho`, `economia` y `arte`. Son los mismos colores que usa creador-apuntes, para que apuntes y test combinen. También acepta el nombre de la asignatura (`biologia`, `filosofia`…). El HTML es autocontenido y funciona así:
 - Una pregunta cada vez, con barra de progreso. Se maneja con teclado (`1`-`4`, `V`/`F`, `Enter`, `B` para dejar en blanco) y es accesible (ARIA, foco visible, contraste AA).
+- Huecos: no distingue tildes ni mayúsculas y acepta los sinónimos de la lista. Si falla por una letra, dice "¿Quisiste decir…?" y cuenta como fallo. En un texto con varios huecos, cada hueco es un punto. El banco de palabras rellena el hueco con un clic.
+- Respuesta corta: el alumno escribe, pulsa "Ver respuesta" y marca qué puntos clave ha incluido; la nota de la pregunta es la proporción marcada. Las exportaciones copian lo que escribió tal cual, aparte, para que alguien (por ejemplo, tutor-explicativo) lo corrija de verdad.
+- Varias correctas: casillas, el rango ("Marca 1 o 2 respuestas") bajo el enunciado y botón "Comprobar". El feedback marca con icono y texto las correctas marcadas, las que faltaron y las incorrectas marcadas. Con puntuación parcial aparece el estado "Parcial".
 - Baraja las preguntas y las opciones en cada intento. Con dificultad progresiva, solo baraja dentro de cada nivel.
 - Feedback inmediato con la explicación y la sección de origen.
 - Al final: nota sobre 10 con la penalización, "X correctas · Y incorrectas · Z en blanco de N", desglose por sección ("Repasa: …"), "Repetir solo los fallos" y "Repetir todo", y una revisión pregunta a pregunta: estado con icono y texto, tu respuesta y la correcta con el texto completo, explicación y sección, con filtros por estado y las falladas desplegadas.
@@ -105,6 +111,8 @@ Detalle y ejemplos en `references/reglas-preguntas.md`.
 - Nada que no esté en la fuente: ni datos, ni conceptos, ni casos que contradigan el material.
 - Explicación de 1-2 frases: por qué la correcta lo es y por qué falla el distractor más tentador.
 - Cada pregunta lleva la sección de origen en `seccion`.
+- Huecos: el hueco es un concepto clave del tema, nunca un artículo o una palabra de relleno, y la frase no lo delata (ni escrito en otro sitio del texto ni con un artículo delante si hay banco). Los distractores del banco son términos del mismo tema.
+- Respuesta corta: preguntas que piden explicar, comparar o aplicar en 1-2 frases. Los puntos clave son concretos ("la trombina convierte el fibrinógeno en fibrina", no "explica bien el proceso") y todos están en la respuesta modelo.
 
 ## 10. Antirrepetición
 
@@ -114,6 +122,7 @@ Detalle, límites y ejemplos en `references/variedad.md`.
 - **Longitud:** la correcta no es la más larga en más del 30 % de las preguntas, y las opciones de una misma pregunta tienen longitud parecida.
 - **Posición:** repartir las correctas entre A y D, sin que ninguna letra pase del 35 % ni haya rachas de 3. Reparto irregular, no uniforme: ninguna letra >35%, pero tampoco todas iguales. En V/F, entre el 40 y el 60 % verdaderas.
 - **Pistas:** sin concordancias que delaten (género, número, "un/una" al final del enunciado). Sin "siempre", "nunca", "todos" o "ninguno" solo en los distractores. Sin una palabra del enunciado que solo se repita en la correcta.
+- **Varias correctas** (`multirrespuesta`): el reparto se planifica antes de redactar, como la posición. Con "1-2", entre el 35 y el 65 % de las preguntas con 1 correcta; cada letra correcta en el 15-60 % de las preguntas; ninguna combinación (p. ej. A+B) en más del 30 %; ni siempre letras seguidas ni siempre empezando por la A. Marcar siempre la combinación más frecuente o "solo A" no puede pasar de 5/10. Los tres primeros son ERROR en `validar.py`, no aviso. El enunciado no dice cuántas correctas tiene esa pregunta ni lo delata con el número gramatical ("¿Qué proteína…?" sugiere una); el rango lo pone el HTML.
 - **Explicaciones:** cada una empieza distinto. Nada de "Esto es así porque…" en todas.
 - **Entre tests:** si el usuario pide otro test del mismo material, no repetir enunciados ni el plan cognitivo. Cambiar el ángulo: más casos donde antes hubo datos, otras secciones como protagonistas, otros distractores.
 
@@ -142,8 +151,10 @@ Word necesita python-docx; si falta, el script da el comando `pip` exacto.
 1. Exportar una primera vez. El script lista las preguntas que no caben y su longitud.
 2. Copiar el test a `test-<tema>-kahoot.json` y reescribir solo esas preguntas para que quepan sin cambiar el sentido. Se quitan rodeos y datos que no deciden la respuesta, se resume el contexto de los casos y las opciones pasan a formato "X: …". La correcta y las técnicas de distractor no cambian.
 3. Validar `test-<tema>-kahoot.json` con `validar.py`, con el tope de la sección 6. Acortar no puede delatar la correcta.
-4. Exportar desde `test-<tema>-kahoot.json`. Solo se omiten las de huecos, que Kahoot no admite. Al usuario se le dice el número exacto: "Exportadas 10 de 12; omitidas 2 de huecos (p03, p08)".
+4. Exportar desde `test-<tema>-kahoot.json`. Solo se omiten las de huecos y las de respuesta corta, que Kahoot no admite, y las de varias correctas: en Kahoot basta con elegir una de las correctas.
+
+En GIFT, un texto con varios huecos sale como una pregunta por hueco y la respuesta corta, como pregunta de ensayo con la respuesta modelo y los puntos clave de retroalimentación. Al usuario se le dice el número exacto: "Exportadas 10 de 12; omitidas 2 de huecos (p03, p08)".
 
 ## Ejemplo
 
-`examples/test-hemostasia.json` y `.html`: 12 preguntas de tipo mezcla y dificultad progresiva, sobre el texto sintético de hemostasia que también usa de ejemplo creador-apuntes. Tiene 6 secciones y los 6 niveles cognitivos, y pasa `validar.py` con 10/10. `resultados-intento-ejemplo.docx` y `.md` son lo que exporta la pantalla final tras un intento con 2 fallos y 2 en blanco.
+`examples/test-hemostasia.json` y `.html`: 12 preguntas de tipo mezcla y dificultad progresiva, sobre el texto sintético de hemostasia que también usa de ejemplo creador-apuntes. Tiene 6 secciones y los 6 niveles cognitivos, y pasa `validar.py` con 10/10. `examples/test-huecos.json` y `.html`: solo huecos (5 sueltos y 3 textos con varios huecos) con banco de palabras. `examples/test-respuesta-corta.json` y `.html`: 6 preguntas de respuesta corta. `examples/test-multiple.json` y `.html`: 12 preguntas de varias correctas ("1-2", todo o nada) sobre la misma fuente; pasa `validar.py` con 10/10 y nadie aprueba marcando siempre lo mismo. `resultados-intento-ejemplo.docx` y `.md` son lo que exporta la pantalla final tras un intento con 2 fallos y 2 en blanco.

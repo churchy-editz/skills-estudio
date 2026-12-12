@@ -8,6 +8,9 @@ Capturas (PNG optimizado con Pillow si está instalado, máx. 300 KB):
   apuntes-hemostasia.png, apuntes-transicion.png  parte superior de los dos HTML
   test-pregunta.png    una pregunta respondida, con la explicación visible
   test-resultado.png   la pantalla final con nota y desglose por sección
+  test-varias.png      una pregunta de varias correctas comprobada (acertada, olvidada e incorrecta)
+  test-huecos.png      un texto con varios huecos y banco de palabras, comprobado
+  test-corta.png       una respuesta corta con la respuesta modelo y la autoevaluación
   reescritor-antes-despues.png  email original marcado ⟦ ⟧ frente a la reescritura
   corrector-informe.png  parte superior del informe HTML de corrector-trabajos
   corrector-word.png     página 2 del DOCX comentado, tal como la muestra Word
@@ -98,6 +101,46 @@ CONDUCTOR = """<script>
       else responder(p, i % 4 !== 3);
     }
     document.getElementById("btn-siguiente").click();
+  }
+  if (document.activeElement) document.activeElement.blur();
+  window.scrollTo(0, 0);
+})();
+</script>"""
+
+# Tipos de pregunta: responde la primera pregunta de ese tipo y deja el feedback a la vista.
+#   #varias: marca una correcta y una incorrecta (se ven las tres marcas: acertada, olvidada, de más).
+#   #huecos: primer hueco con el banco, segundo con una letra mal, el resto vacío.
+#   #corta: escribe una respuesta parcial y marca el primer punto clave.
+CONDUCTOR_TIPOS = """<script>
+(function () {
+  var datos = JSON.parse(document.getElementById("datos-test").textContent);
+  var por = {};
+  datos.preguntas.forEach(function (p) { por[p.id] = p; });
+  var modo = location.hash.slice(1);
+  var tipo = { varias: "multirrespuesta", huecos: "huecos_texto", corta: "respuesta_corta" }[modo];
+  for (var i = 0; i < datos.preguntas.length; i++) {
+    var p = por[document.getElementById("enunciado").dataset.id];
+    if (p.tipo === tipo && (tipo !== "multirrespuesta" || p.correcta.length > 1)) break;
+    document.getElementById("btn-blanco").click();
+    document.getElementById("btn-siguiente").click();
+  }
+  if (tipo === "multirrespuesta") {
+    var botones = document.querySelectorAll("#respuestas .opcion"), mala = false;
+    for (var k = 0; k < botones.length; k++) {
+      var o = p.opciones.indexOf(botones[k].querySelector(".texto").textContent);
+      if (o === p.correcta[0] || (!mala && p.correcta.indexOf(o) < 0)) { if (p.correcta.indexOf(o) < 0) mala = true; botones[k].click(); }
+    }
+    document.getElementById("btn-comprobar").click();
+  } else if (tipo === "huecos_texto") {
+    var campos = document.querySelectorAll(".hueco-campo");
+    campos[0].focus();
+    Array.prototype.filter.call(document.querySelectorAll(".chip"), function (b) { return b.textContent === p.correcta[0][0]; })[0].click();
+    campos[1].value = p.correcta[1][0].slice(0, -1) + "x";
+    document.getElementById("btn-comprobar").click();
+  } else {
+    document.getElementById("campo-corta").value = "Porque solo estrecha el vaso un momento: sale menos sangre, pero el agujero sigue abierto.";
+    document.getElementById("btn-ver").click();
+    document.querySelectorAll(".autoeval .punto")[0].click();
   }
   if (document.activeElement) document.activeElement.blur();
   window.scrollTo(0, 0);
@@ -255,6 +298,15 @@ def main(argv: list[str]) -> int:
         pagina_test.write_text(test, encoding="utf-8")
         trabajos += [(pagina_test, "test-pregunta.png", ESTRECHO, 1100, 2, "#pregunta", True),
                      (pagina_test, "test-resultado.png", ESTRECHO, 1450, 2, "#resultado", True)]
+        for ejemplo, nombre, ancla, alto in [("test-multiple", "test-varias.png", "#varias", 1100),
+                                             ("test-huecos", "test-huecos.png", "#huecos", 1150),
+                                             ("test-respuesta-corta", "test-corta.png", "#corta", 1250)]:
+            fuente = (RAIZ / f"skills/creador-tests/examples/{ejemplo}.html").read_text(encoding="utf-8")
+            pagina = fuente.replace("<head>", "<head>\n" + SEMILLA, 1)
+            cierre = pagina.rfind("</body>")
+            destino = tmp / f"{ejemplo}.html"
+            destino.write_text(pagina[:cierre] + CONDUCTOR_TIPOS + "\n" + pagina[cierre:], encoding="utf-8")
+            trabajos.append((destino, nombre, ESTRECHO, alto, 2, ancla, True))
 
         ej = RAIZ / "skills/reescritor-estilo/examples"
         informe = (ej / "email-informe.txt").read_text(encoding="utf-8")

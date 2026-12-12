@@ -30,6 +30,12 @@ Generates a test from the material or from the notes. Wrong options are mistakes
 |---|---|
 | ![A missed question with the right answer marked and the explanation](docs/img/test-pregunta.png) | ![Score out of 10 and correct answers per section](docs/img/test-resultado.png) |
 
+Besides single-answer multiple choice, true/false and case questions, it supports questions with several correct answers, fill-in-the-gap-only tests (with an optional word bank) and short-answer questions you mark yourself against key points:
+
+| Several correct answers | Text with gaps | Short answer |
+|---|---|---|
+| ![A checked question with several correct answers](docs/img/test-varias.png) | ![A text with gaps and a word bank](docs/img/test-huecos.png) | ![Model answer and key points for self-assessment](docs/img/test-corta.png) |
+
 > "Make a quiz from this chapter, with a -1/3 penalty for wrong answers."
 
 ### reescritor-estilo (style rewriter)
@@ -125,7 +131,7 @@ Without code execution, both files say which checks to do by hand.
 
 ## How the skills avoid sounding like AI
 
-Generated text usually gives itself away through repeated patterns rather than one particular phrase, so each skill measures those patterns with a script instead of relying on a list of tips. `skills/creador-tests/scripts/validar.py` checks that the questions don't come out of a mould: that they don't all open the same way, that the right answer isn't always the longest or always under the same letter, and that cognitive levels and distractor types are spread out. `skills/reescritor-estilo/scripts/analizar.py` measures sentence rhythm, repeated openings, lists of three, connectors, textbook endings and about 350 filler phrases and clichés in Spanish and English. It also compares the text with the original and reports an error if a number, date, name or quote has gone missing. The notes skill follows a list of banned tone patterns and a self-review before delivering.
+Generated text usually gives itself away through repeated patterns rather than one particular phrase, so each skill measures those patterns with a script instead of relying on a list of tips. `skills/creador-tests/scripts/validar.py` checks that the questions don't come out of a mould: that they don't all open the same way, that the right answer isn't always the longest or always under the same letter, that cognitive levels and distractor types are spread out, and, with several correct answers, that ticking the same boxes every time can't pass. `skills/reescritor-estilo/scripts/analizar.py` measures sentence rhythm, repeated openings, lists of three, connectors, textbook endings and about 350 filler phrases and clichés in Spanish and English. It also compares the text with the original and reports an error if a number, date, name or quote has gone missing. The notes skill follows a list of banned tone patterns and a self-review before delivering.
 
 ## Responsible use
 

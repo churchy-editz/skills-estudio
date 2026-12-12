@@ -22,6 +22,22 @@ Un test en el que todas las preguntas tienen la misma forma se responde por reco
 | Enunciado que termina en artículo | 0 | `pista_gramatical` |
 | Explicaciones con las mismas 3 primeras palabras | máx. 2 | `explicaciones` |
 | Secciones de `meta.secciones` sin preguntas | 0 | `secciones` |
+| Varias correctas: siempre letras seguidas, o siempre empezando por la A | prohibido | `multirrespuesta` |
+| Varias correctas: nota marcando siempre la combinación más frecuente, o "solo A" | ≤ 5/10 | `estrategia_ciega` |
+| Hueco con una palabra trivial (artículo, preposición, "es", "muy"…) | 0 | `huecos` |
+| Respuesta del hueco ya escrita en el enunciado | 0 | `huecos` |
+| Con banco de palabras, artículo justo delante del hueco | 0 | `huecos` |
+| Punto clave genérico en respuesta corta ("lo explica con claridad", "pone un ejemplo") | 0 | `respuesta_corta` |
+
+Con varias correctas, además, estos tres son **ERROR** (no aviso) y bloquean el HTML:
+
+| Qué | Límite |
+|---|---|
+| Nº de correctas | Cada valor permitido entre 0,7/m y 1,3/m de las preguntas (m = valores posibles). Con "1-2": 35-65 % con 1 correcta. Con pocas preguntas se redondea a favor |
+| Cada letra correcta (≥ 8 preguntas) | En el 15-60 % de las preguntas |
+| Una misma combinación (A+B, C…) | ≤ 30 % (mín. 2 preguntas) |
+
+Las demás reglas también valen para este tipo. En longitud, cuenta como "la correcta es la más larga" que todas las correctas sean más largas que todas las incorrectas. Las palabras absolutas y las del enunciado se miran en las incorrectas frente a las correctas.
 
 La puntuación "Variedad: X/10" es la proporción de categorías sin avisos. Se entrega con 10/10: los avisos no se ignoran.
 
@@ -59,6 +75,16 @@ Variar también la forma de las opciones entre preguntas: términos sueltos, cif
 | `funcion_opuesta` | Lo que hace justo lo contrario | un activador en lugar de un inhibidor |
 
 En las preguntas de orden es normal que los tres distractores sean `orden_alterado`. El resto del test compensa.
+
+## Solo huecos y respuesta corta
+
+Un test solo de huecos tiende al molde: todas las frases con la misma forma y todas de "recordar". Variar el nivel cognitivo también aquí: huecos que piden la consecuencia ("por eso la sangre ___"), el paso siguiente de una secuencia o el término que distingue dos conceptos. Alternar huecos sueltos y textos con varios huecos, y no poner siempre el hueco al final de la frase.
+
+En respuesta corta, rotar lo que se pide: explicar un porqué, comparar dos conceptos, aplicar a un caso, ordenar un proceso, corregir una afirmación errónea.
+
+## Varias correctas: planificar el reparto
+
+Igual que la posición de la correcta, el reparto se decide en el plan, no al redactar. Con 12 preguntas y "1-2", por ejemplo: 5 con una correcta y 7 con dos; las de dos, en combinaciones distintas (A+C, B+D, C+D, A+D…), no siempre seguidas ni empezando por la A. El informe de `validar.py` muestra el reparto y la nota que sacaría quien marcase siempre lo mismo.
 
 ## Niveles cognitivos
 

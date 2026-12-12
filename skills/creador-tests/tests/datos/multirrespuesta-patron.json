@@ -1,0 +1,612 @@
+{
+ "meta": {
+  "titulo": "Patrón de la usuaria: siempre A y casi siempre A,B",
+  "asignatura": "Bioquímica",
+  "nivel": "universidad",
+  "penalizacion": "ninguna",
+  "correctas_por_pregunta": "1-2",
+  "fuente": "sintético (reproduce un test real con 24/24 de 2 correctas, 19/24 en A,B y la A siempre correcta)"
+ },
+ "preguntas": [
+  {
+   "id": "u01",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "funcion_opuesta",
+    "generalizacion"
+   ],
+   "enunciado": "Pregunta 1: ¿qué se sabe de plaquetas?",
+   "opciones": [
+    "Afirmación 1 sobre plaquetas, versión 1",
+    "Afirmación 2 sobre plaquetas, versión 1",
+    "Afirmación 3 sobre plaquetas, versión 1",
+    "Afirmación 4 sobre plaquetas, versión 1"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 1 de plaquetas.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u02",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    null,
+    null,
+    "generalizacion",
+    "intercambio"
+   ],
+   "enunciado": "Pregunta 2: ¿qué se sabe de colágeno?",
+   "opciones": [
+    "Afirmación 1 sobre colágeno, versión 2",
+    "Afirmación 2 sobre colágeno, versión 2",
+    "Afirmación 3 sobre colágeno, versión 2",
+    "Afirmación 4 sobre colágeno, versión 2"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 2 de colágeno.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u03",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    null,
+    null,
+    "intercambio",
+    "cifra_cercana"
+   ],
+   "enunciado": "Pregunta 3: ¿qué se sabe de endotelio?",
+   "opciones": [
+    "Afirmación 1 sobre endotelio, versión 3",
+    "Afirmación 2 sobre endotelio, versión 3",
+    "Afirmación 3 sobre endotelio, versión 3",
+    "Afirmación 4 sobre endotelio, versión 3"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 3 de endotelio.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u04",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    null,
+    "intercambio",
+    null,
+    "inversion_causa_efecto"
+   ],
+   "enunciado": "Pregunta 4: ¿qué se sabe de trombina?",
+   "opciones": [
+    "Afirmación 1 sobre trombina, versión 4",
+    "Afirmación 2 sobre trombina, versión 4",
+    "Afirmación 3 sobre trombina, versión 4",
+    "Afirmación 4 sobre trombina, versión 4"
+   ],
+   "correcta": [
+    0,
+    2
+   ],
+   "explicacion": "Explicación 4 de trombina.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u05",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    null,
+    null,
+    "inversion_causa_efecto",
+    "orden_alterado"
+   ],
+   "enunciado": "Pregunta 5: ¿qué se sabe de fibrina?",
+   "opciones": [
+    "Afirmación 1 sobre fibrina, versión 5",
+    "Afirmación 2 sobre fibrina, versión 5",
+    "Afirmación 3 sobre fibrina, versión 5",
+    "Afirmación 4 sobre fibrina, versión 5"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 5 de fibrina.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u06",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "orden_alterado",
+    "concepto_vecino"
+   ],
+   "enunciado": "Pregunta 6: ¿qué se sabe de fibrinógeno?",
+   "opciones": [
+    "Afirmación 1 sobre fibrinógeno, versión 6",
+    "Afirmación 2 sobre fibrinógeno, versión 6",
+    "Afirmación 3 sobre fibrinógeno, versión 6",
+    "Afirmación 4 sobre fibrinógeno, versión 6"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 6 de fibrinógeno.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u07",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "concepto_vecino",
+    "dato_parcial"
+   ],
+   "enunciado": "Pregunta 7: ¿qué se sabe de plasmina?",
+   "opciones": [
+    "Afirmación 1 sobre plasmina, versión 7",
+    "Afirmación 2 sobre plasmina, versión 7",
+    "Afirmación 3 sobre plasmina, versión 7",
+    "Afirmación 4 sobre plasmina, versión 7"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 7 de plasmina.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u08",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    null,
+    "concepto_vecino",
+    "dato_parcial",
+    null
+   ],
+   "enunciado": "Pregunta 8: ¿qué se sabe de plasminógeno?",
+   "opciones": [
+    "Afirmación 1 sobre plasminógeno, versión 8",
+    "Afirmación 2 sobre plasminógeno, versión 8",
+    "Afirmación 3 sobre plasminógeno, versión 8",
+    "Afirmación 4 sobre plasminógeno, versión 8"
+   ],
+   "correcta": [
+    0,
+    3
+   ],
+   "explicacion": "Explicación 8 de plasminógeno.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u09",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    null,
+    null,
+    "funcion_opuesta",
+    "generalizacion"
+   ],
+   "enunciado": "Pregunta 9: ¿qué se sabe de calcio?",
+   "opciones": [
+    "Afirmación 1 sobre calcio, versión 9",
+    "Afirmación 2 sobre calcio, versión 9",
+    "Afirmación 3 sobre calcio, versión 9",
+    "Afirmación 4 sobre calcio, versión 9"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 9 de calcio.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u10",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "generalizacion",
+    "intercambio"
+   ],
+   "enunciado": "Pregunta 10: ¿qué se sabe de vitamina K?",
+   "opciones": [
+    "Afirmación 1 sobre vitamina K, versión 10",
+    "Afirmación 2 sobre vitamina K, versión 10",
+    "Afirmación 3 sobre vitamina K, versión 10",
+    "Afirmación 4 sobre vitamina K, versión 10"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 10 de vitamina K.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u11",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    null,
+    null,
+    "intercambio",
+    "cifra_cercana"
+   ],
+   "enunciado": "Pregunta 11: ¿qué se sabe de hígado?",
+   "opciones": [
+    "Afirmación 1 sobre hígado, versión 11",
+    "Afirmación 2 sobre hígado, versión 11",
+    "Afirmación 3 sobre hígado, versión 11",
+    "Afirmación 4 sobre hígado, versión 11"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 11 de hígado.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u12",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    null,
+    "intercambio",
+    null,
+    "inversion_causa_efecto"
+   ],
+   "enunciado": "Pregunta 12: ¿qué se sabe de factor VII?",
+   "opciones": [
+    "Afirmación 1 sobre factor VII, versión 12",
+    "Afirmación 2 sobre factor VII, versión 12",
+    "Afirmación 3 sobre factor VII, versión 12",
+    "Afirmación 4 sobre factor VII, versión 12"
+   ],
+   "correcta": [
+    0,
+    2
+   ],
+   "explicacion": "Explicación 12 de factor VII.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u13",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "inversion_causa_efecto",
+    "orden_alterado"
+   ],
+   "enunciado": "Pregunta 13: ¿qué se sabe de factor VIII?",
+   "opciones": [
+    "Afirmación 1 sobre factor VIII, versión 13",
+    "Afirmación 2 sobre factor VIII, versión 13",
+    "Afirmación 3 sobre factor VIII, versión 13",
+    "Afirmación 4 sobre factor VIII, versión 13"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 13 de factor VIII.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u14",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    null,
+    null,
+    "orden_alterado",
+    "concepto_vecino"
+   ],
+   "enunciado": "Pregunta 14: ¿qué se sabe de factor X?",
+   "opciones": [
+    "Afirmación 1 sobre factor X, versión 14",
+    "Afirmación 2 sobre factor X, versión 14",
+    "Afirmación 3 sobre factor X, versión 14",
+    "Afirmación 4 sobre factor X, versión 14"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 14 de factor X.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u15",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    null,
+    null,
+    "concepto_vecino",
+    "dato_parcial"
+   ],
+   "enunciado": "Pregunta 15: ¿qué se sabe de factor XII?",
+   "opciones": [
+    "Afirmación 1 sobre factor XII, versión 15",
+    "Afirmación 2 sobre factor XII, versión 15",
+    "Afirmación 3 sobre factor XII, versión 15",
+    "Afirmación 4 sobre factor XII, versión 15"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 15 de factor XII.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u16",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    null,
+    "concepto_vecino",
+    "dato_parcial",
+    null
+   ],
+   "enunciado": "Pregunta 16: ¿qué se sabe de factor XIII?",
+   "opciones": [
+    "Afirmación 1 sobre factor XIII, versión 16",
+    "Afirmación 2 sobre factor XIII, versión 16",
+    "Afirmación 3 sobre factor XIII, versión 16",
+    "Afirmación 4 sobre factor XIII, versión 16"
+   ],
+   "correcta": [
+    0,
+    3
+   ],
+   "explicacion": "Explicación 16 de factor XIII.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u17",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    null,
+    null,
+    "funcion_opuesta",
+    "generalizacion"
+   ],
+   "enunciado": "Pregunta 17: ¿qué se sabe de antitrombina?",
+   "opciones": [
+    "Afirmación 1 sobre antitrombina, versión 17",
+    "Afirmación 2 sobre antitrombina, versión 17",
+    "Afirmación 3 sobre antitrombina, versión 17",
+    "Afirmación 4 sobre antitrombina, versión 17"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 17 de antitrombina.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u18",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "generalizacion",
+    "intercambio"
+   ],
+   "enunciado": "Pregunta 18: ¿qué se sabe de proteína C?",
+   "opciones": [
+    "Afirmación 1 sobre proteína C, versión 18",
+    "Afirmación 2 sobre proteína C, versión 18",
+    "Afirmación 3 sobre proteína C, versión 18",
+    "Afirmación 4 sobre proteína C, versión 18"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 18 de proteína C.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u19",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "intercambio",
+    "cifra_cercana"
+   ],
+   "enunciado": "Pregunta 19: ¿qué se sabe de tromboxano?",
+   "opciones": [
+    "Afirmación 1 sobre tromboxano, versión 19",
+    "Afirmación 2 sobre tromboxano, versión 19",
+    "Afirmación 3 sobre tromboxano, versión 19",
+    "Afirmación 4 sobre tromboxano, versión 19"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 19 de tromboxano.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u20",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    null,
+    "intercambio",
+    "cifra_cercana",
+    null
+   ],
+   "enunciado": "Pregunta 20: ¿qué se sabe de ADP?",
+   "opciones": [
+    "Afirmación 1 sobre ADP, versión 20",
+    "Afirmación 2 sobre ADP, versión 20",
+    "Afirmación 3 sobre ADP, versión 20",
+    "Afirmación 4 sobre ADP, versión 20"
+   ],
+   "correcta": [
+    0,
+    3
+   ],
+   "explicacion": "Explicación 20 de ADP.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u21",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    null,
+    null,
+    "inversion_causa_efecto",
+    "orden_alterado"
+   ],
+   "enunciado": "Pregunta 21: ¿qué se sabe de espasmo?",
+   "opciones": [
+    "Afirmación 1 sobre espasmo, versión 21",
+    "Afirmación 2 sobre espasmo, versión 21",
+    "Afirmación 3 sobre espasmo, versión 21",
+    "Afirmación 4 sobre espasmo, versión 21"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 21 de espasmo.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u22",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "orden_alterado",
+    "concepto_vecino"
+   ],
+   "enunciado": "Pregunta 22: ¿qué se sabe de coágulo?",
+   "opciones": [
+    "Afirmación 1 sobre coágulo, versión 22",
+    "Afirmación 2 sobre coágulo, versión 22",
+    "Afirmación 3 sobre coágulo, versión 22",
+    "Afirmación 4 sobre coágulo, versión 22"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 22 de coágulo.",
+   "dificultad": 1,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u23",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    null,
+    null,
+    "concepto_vecino",
+    "dato_parcial"
+   ],
+   "enunciado": "Pregunta 23: ¿qué se sabe de suero?",
+   "opciones": [
+    "Afirmación 1 sobre suero, versión 23",
+    "Afirmación 2 sobre suero, versión 23",
+    "Afirmación 3 sobre suero, versión 23",
+    "Afirmación 4 sobre suero, versión 23"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 23 de suero.",
+   "dificultad": 2,
+   "seccion": "Hemostasia"
+  },
+  {
+   "id": "u24",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    null,
+    null,
+    "dato_parcial",
+    "funcion_opuesta"
+   ],
+   "enunciado": "Pregunta 24: ¿qué se sabe de von Willebrand?",
+   "opciones": [
+    "Afirmación 1 sobre von Willebrand, versión 24",
+    "Afirmación 2 sobre von Willebrand, versión 24",
+    "Afirmación 3 sobre von Willebrand, versión 24",
+    "Afirmación 4 sobre von Willebrand, versión 24"
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Explicación 24 de von Willebrand.",
+   "dificultad": 3,
+   "seccion": "Hemostasia"
+  }
+ ]
+}

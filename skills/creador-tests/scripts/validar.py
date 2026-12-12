@@ -10,6 +10,9 @@ Solo librería estándar. Códigos de salida:
     2  sin errores, pero con avisos de patrón (también hay que corregirlos)
 
 El esquema está en references/esquema.md y los umbrales en references/variedad.md.
+Con preguntas de varias correctas (tipo "multirrespuesta"), el reparto del número de
+correctas, de las letras y de las combinaciones es ERROR, no aviso: un reparto así se
+aprueba respondiendo a ciegas.
 """
 from __future__ import annotations
 
@@ -22,14 +25,38 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-TIPOS = {"multiple", "vf", "huecos", "caso"}
+TIPOS = {"multiple", "multirrespuesta", "vf", "huecos", "huecos_texto", "caso", "respuesta_corta"}
 NIVELES = {"recordar", "comprender", "distinguir", "aplicar", "detectar_error", "ordenar"}
 TECNICAS = {
     "concepto_vecino", "inversion_causa_efecto", "dato_parcial", "generalizacion",
     "error_calculo", "cifra_cercana", "orden_alterado", "intercambio", "funcion_opuesta",
 }
 PENALIZACIONES = {"ninguna", "1/3", "1/4"}
-CON_OPCIONES = {"multiple", "caso"}
+CON_OPCIONES = {"multiple", "caso"}          # una sola correcta
+CUATRO_OPCIONES = CON_OPCIONES | {"multirrespuesta"}
+PUNTUACIONES_MULTI = {"todo_o_nada", "parcial"}
+RANGO_CORRECTAS = re.compile(r"^\s*([1-3])\s*-\s*([1-3])\s*$")
+CON_HUECOS = {"huecos", "huecos_texto"}
+CON_CONTEXTO_OPCIONAL = {"multirrespuesta", "respuesta_corta"}
+HUECOS_TEXTO = (3, 6)          # huecos en un texto con varios huecos
+PUNTOS_CLAVE = (2, 4)          # puntos clave en respuesta corta
+MIN_PUNTO_EN_MODELO = 0.6      # parte de las palabras de un punto clave que tiene que estar en la respuesta modelo
+# Palabras que no son un concepto clave: un hueco con solo esto se rellena sin saber el tema.
+TRIVIALES = {
+    "a", "al", "ante", "con", "de", "del", "el", "la", "las", "los", "lo", "en", "y", "o", "u", "e", "ni",
+    "que", "se", "su", "sus", "un", "una", "unos", "unas", "por", "para", "pero", "sin", "sobre", "entre",
+    "tras", "hasta", "desde", "es", "son", "era", "fue", "ser", "estar", "esta", "estan", "hay", "ha", "han",
+    "tiene", "tienen", "muy", "mas", "menos", "tambien", "tampoco", "no", "si", "ya", "como", "cuando",
+    "donde", "porque", "pues", "este", "ese", "aquel", "esto", "eso", "mismo", "misma", "otro", "otra",
+    "todo", "toda", "todos", "todas", "cada", "algo", "nada", "bien", "mal", "asi", "solo", "le", "les",
+    "me", "te", "nos", "mucho", "poco", "the", "a", "an", "of", "and", "or", "to", "in", "is", "are",
+}
+# Puntos clave que no dicen qué hay que escribir.
+GENERICOS = re.compile(
+    r"\b(bien explicad|explica bien|explicacion clara|claridad|claramente|correctamente|adecuad|buena redaccion"
+    r"|redacta|ortografia|coheren|vocabulario|responde a la pregunta|respuesta completa|lo esencial"
+    r"|el concepto|la idea principal|la idea clave|ideas? principales|un ejemplo|algun ejemplo|etc)\b"
+)
 
 PROHIBIDAS = re.compile(
     r"\b(todas|ninguna) (de )?las (anteriores|opciones|respuestas)\b"
@@ -60,6 +87,17 @@ VF_MIN, VF_MAX = 0.40, 0.60
 MAX_NIVEL = 0.40
 MAX_TECNICA = 0.40
 MAX_NEGATIVAS = 0.10
+# Varias correctas (multirrespuesta)
+REPARTO_K = (0.7, 1.3)        # cada número de correctas permitido: entre 0,7/m y 1,3/m (m = valores posibles; con "1-2", 35-65 %)
+LETRA_MULTI = (0.15, 0.60)    # cada letra correcta en el 15-60 % de las preguntas (con >= MIN_LETRAS_MULTI)
+MIN_LETRAS_MULTI = 8
+MAX_COMBINACION = 0.30        # una misma combinación de correctas
+MAX_CIEGA = 5.0               # nota máxima (sobre 10) respondiendo siempre lo mismo
+CUANTAS_EXACTAS = re.compile(
+    r"\b(las|los|sus|marca|marque|senala|senale|elige|elija|indica|indique|selecciona|seleccione)"
+    r"\s+(dos|tres|2|3)\b|\b(dos|tres|2|3)\s+(respuestas|opciones|afirmaciones)\s+(correctas|verdaderas)\b"
+    r"|\bhay\s+(dos|tres|2|3)\b"
+)
 
 CATEGORIAS = [
     ("inicio_enunciado", "inicio de los enunciados"),
@@ -77,6 +115,14 @@ CATEGORIAS = [
     ("explicaciones", "inicio de las explicaciones"),
     ("secciones", "cobertura de secciones"),
 ]
+# Solo cuando el test tiene preguntas de esos tipos: (categoría, texto, tipos que la activan).
+CATEGORIAS_COND = [
+    ("multirrespuesta", "varias correctas: forma de las combinaciones", {"multirrespuesta"}),
+    ("estrategia_ciega", "varias correctas: responder siempre lo mismo no aprueba", {"multirrespuesta"}),
+    ("huecos", "huecos: conceptos clave que no se deducen de la frase", CON_HUECOS),
+    ("respuesta_corta", "respuesta corta: puntos clave concretos", {"respuesta_corta"}),
+]
+CATEGORIAS_MULTI = [(c, t) for c, t, _ in CATEGORIAS_COND]
 LETRAS = "ABCD"
 
 
@@ -101,6 +147,83 @@ def ids(lista) -> str:
     return ", ".join(str(x) for x in lista)
 
 
+def banco_activo(meta) -> bool:
+    return (meta or {}).get("banco_palabras") is True
+
+
+def raices(texto: str) -> set[str]:
+    """Palabras de contenido recortadas a 5 letras (para comparar sin plurales ni género) y cifras."""
+    return {w[:5] for w in contenido(texto, minimo=4)} | set(re.findall(r"\d+", normalizar(texto)))
+
+
+def punto_en_modelo(punto: str, modelo: str) -> float:
+    r = raices(punto)
+    return len(r & raices(modelo)) / len(r) if r else 0.0
+
+
+def respuestas_huecos(p) -> list[list[str]]:
+    """Respuestas aceptadas de cada hueco (una lista por hueco)."""
+    return [p["correcta"]] if p["tipo"] == "huecos" else p["correcta"]
+
+
+def correctas_de(p) -> set[int]:
+    """Índices de las opciones correctas (una o varias)."""
+    c = p["correcta"]
+    return set(c) if isinstance(c, list) else {c}
+
+
+def combinacion(indices) -> str:
+    return ",".join(LETRAS[i] for i in sorted(indices))
+
+
+def rango_correctas(meta) -> tuple[int, int] | None:
+    m = RANGO_CORRECTAS.match(str(meta.get("correctas_por_pregunta", "")))
+    if not m:
+        return None
+    a, b = int(m.group(1)), int(m.group(2))
+    return (a, b) if a < b else None
+
+
+def puntuar_multi(correctas: set[int], marcadas: set[int], modo: str) -> float:
+    """Puntos de una pregunta de varias correctas (0 a 1), sin la penalización general.
+
+    todo_o_nada: 1 solo si marca exactamente las correctas.
+    parcial: +1/k por correcta marcada, -1/k por incorrecta marcada (k = nº de correctas), mínimo 0.
+    """
+    if not marcadas:
+        return 0.0
+    if modo == "parcial":
+        k = len(correctas)
+        return max(0.0, (len(marcadas & correctas) - len(marcadas - correctas)) / k)
+    return 1.0 if marcadas == correctas else 0.0
+
+
+def nota_ciega(multis, marcadas: set[int], modo: str) -> float:
+    """Nota sobre 10 en las preguntas de varias correctas marcando siempre las mismas letras."""
+    if not multis:
+        return 0.0
+    return 10 * sum(puntuar_multi(correctas_de(p), marcadas, modo) for p in multis) / len(multis)
+
+
+def reparto_multi(datos) -> dict | None:
+    """Recuentos de las preguntas de varias correctas (para los errores, los avisos y el informe)."""
+    multis = [p for p in datos["preguntas"] if p["tipo"] == "multirrespuesta"]
+    if not multis:
+        return None
+    modo = datos["meta"].get("puntuacion_multirrespuesta", "todo_o_nada")
+    combos = Counter(combinacion(correctas_de(p)) for p in multis)
+    frecuente, _ = combos.most_common(1)[0]
+    marcas_frecuente = {LETRAS.index(x) for x in frecuente.split(",")}
+    return {
+        "multis": multis, "n": len(multis), "modo": modo, "rango": rango_correctas(datos["meta"]),
+        "por_k": Counter(len(correctas_de(p)) for p in multis),
+        "letras": Counter(i for p in multis for i in correctas_de(p)),
+        "combos": combos,
+        "ciega": [(frecuente.replace(",", ", "), nota_ciega(multis, marcas_frecuente, modo)),
+                  ("solo A", nota_ciega(multis, {0}, modo))],
+    }
+
+
 # --------------------------------------------------------------------------
 # Errores de esquema
 # --------------------------------------------------------------------------
@@ -118,6 +241,16 @@ def errores_esquema(datos) -> list[str]:
                 err.append(f"meta.{clave}: falta o no es un texto.")
         if isinstance(meta.get("penalizacion"), str) and meta["penalizacion"] not in PENALIZACIONES:
             err.append(f"meta.penalizacion debe ser una de {sorted(PENALIZACIONES)}.")
+        if isinstance(datos.get("preguntas"), list) and any(
+            isinstance(p, dict) and p.get("tipo") == "multirrespuesta" for p in datos["preguntas"]
+        ):
+            if rango_correctas(meta) is None:
+                err.append("meta.correctas_por_pregunta es obligatoria con preguntas de varias correctas: "
+                           "\"1-2\", \"1-3\" o \"2-3\" (nunca todas ni ninguna).")
+            if meta.get("puntuacion_multirrespuesta", "todo_o_nada") not in PUNTUACIONES_MULTI:
+                err.append(f"meta.puntuacion_multirrespuesta debe ser una de {sorted(PUNTUACIONES_MULTI)}.")
+        if "banco_palabras" in meta and not isinstance(meta["banco_palabras"], bool):
+            err.append("meta.banco_palabras debe ser true o false.")
         if "secciones" in meta and (
             not isinstance(meta["secciones"], list)
             or not all(isinstance(s, str) and s.strip() for s in meta["secciones"])
@@ -147,6 +280,8 @@ def errores_esquema(datos) -> list[str]:
         if p.get("nivel_cognitivo") not in NIVELES:
             e(f"'nivel_cognitivo' debe ser uno de {sorted(NIVELES)}.")
         for clave in ("enunciado", "explicacion", "seccion"):
+            if clave == "explicacion" and tipo == "respuesta_corta" and "explicacion" not in p:
+                continue  # en respuesta corta, la respuesta modelo hace de explicación
             if not isinstance(p.get(clave), str) or not p[clave].strip():
                 e(f"'{clave}' falta o está vacío.")
         dif = p.get("dificultad")
@@ -155,12 +290,14 @@ def errores_esquema(datos) -> list[str]:
         if tipo == "caso":
             if not isinstance(p.get("contexto"), str) or not p["contexto"].strip():
                 e("Los casos prácticos necesitan 'contexto'.")
-        elif "contexto" in p:
-            e("'contexto' solo se usa en preguntas de tipo 'caso'.")
+        elif "contexto" in p and tipo not in CON_CONTEXTO_OPCIONAL:
+            e("'contexto' solo se usa en preguntas de tipo 'caso', 'multirrespuesta' o 'respuesta_corta'.")
+        elif "contexto" in p and (not isinstance(p["contexto"], str) or not p["contexto"].strip()):
+            e("'contexto', si está, no puede estar vacío.")
 
         correcta = p.get("correcta")
         tecnica = p.get("tecnica_distractor")
-        if tipo in CON_OPCIONES:
+        if tipo in CUATRO_OPCIONES:
             opciones = p.get("opciones")
             if not isinstance(opciones, list) or len(opciones) != 4:
                 e("Debe tener exactamente 4 opciones.")
@@ -174,16 +311,38 @@ def errores_esquema(datos) -> list[str]:
             for o in opciones:
                 if PROHIBIDAS.search(normalizar(o)):
                     e(f"Opción prohibida: \"{o}\" (todas/ninguna de las anteriores).")
-            if isinstance(correcta, bool) or not isinstance(correcta, int) or not 0 <= correcta <= 3:
-                e("'correcta' debe ser UN índice entre 0 y 3 (una sola respuesta correcta).")
-                continue
+            if tipo == "multirrespuesta":
+                if (
+                    not isinstance(correcta, list) or not correcta
+                    or any(isinstance(c, bool) or not isinstance(c, int) or not 0 <= c <= 3 for c in correcta)
+                    or len(set(correcta)) != len(correcta)
+                ):
+                    e("En varias correctas, 'correcta' es una lista de índices distintos entre 0 y 3.")
+                    continue
+                rango = rango_correctas(datos.get("meta") or {})
+                if len(correcta) == 4:
+                    e("Las 4 opciones no pueden ser correctas: como mucho 3.")
+                    continue
+                if rango and not rango[0] <= len(correcta) <= rango[1]:
+                    e(f"Tiene {len(correcta)} correctas, fuera de meta.correctas_por_pregunta "
+                      f"(\"{datos['meta']['correctas_por_pregunta']}\").")
+                if CUANTAS_EXACTAS.search(normalizar(p.get("enunciado", ""))):
+                    e("El enunciado dice cuántas correctas hay exactamente. El test indica solo el rango "
+                      "(\"1 o 2 correctas\"), nunca cuántas tiene cada pregunta.")
+                buenas = set(correcta)
+            else:
+                if isinstance(correcta, bool) or not isinstance(correcta, int) or not 0 <= correcta <= 3:
+                    e("'correcta' debe ser UN índice entre 0 y 3 (una sola respuesta correcta)."
+                      + (" Para varias correctas, usa el tipo 'multirrespuesta'." if isinstance(correcta, list) else ""))
+                    continue
+                buenas = {correcta}
             if not isinstance(tecnica, list) or len(tecnica) != 4:
-                e("'tecnica_distractor' debe ser una lista de 4 (null en la posición de la correcta).")
+                e("'tecnica_distractor' debe ser una lista de 4 (null en la posición de cada correcta).")
             else:
                 for i, t in enumerate(tecnica):
-                    if i == correcta and t is not None:
-                        e("'tecnica_distractor' debe ser null en la posición de la correcta.")
-                    elif i != correcta and t not in TECNICAS:
+                    if i in buenas and t is not None:
+                        e("'tecnica_distractor' debe ser null en la posición de cada correcta.")
+                    elif i not in buenas and t not in TECNICAS:
                         e(f"'tecnica_distractor[{i}]' debe ser una de {sorted(TECNICAS)}.")
         else:
             if "opciones" in p:
@@ -193,9 +352,9 @@ def errores_esquema(datos) -> list[str]:
                     e("En verdadero/falso, 'correcta' debe ser true o false.")
                 elif correcta is False and tecnica not in TECNICAS:
                     e("Un enunciado falso necesita 'tecnica_distractor' (la trampa que contiene).")
-                elif correcta is True and tecnica not in (None,):
+                elif correcta is True and tecnica is not None:
                     e("Un enunciado verdadero lleva 'tecnica_distractor': null.")
-            else:  # huecos
+            elif tipo == "huecos":
                 if len(HUECO.findall(p.get("enunciado", ""))) != 1:
                     e("Los huecos llevan exactamente un hueco marcado con ___ en el enunciado.")
                 if (
@@ -205,6 +364,93 @@ def errores_esquema(datos) -> list[str]:
                     e("En huecos, 'correcta' es una lista no vacía de respuestas aceptadas.")
                 if tecnica is not None:
                     e("Los huecos llevan 'tecnica_distractor': null.")
+            elif tipo == "huecos_texto":
+                n_huecos = len(HUECO.findall(p.get("enunciado", "")))
+                if not HUECOS_TEXTO[0] <= n_huecos <= HUECOS_TEXTO[1]:
+                    e(f"Un texto con huecos lleva entre {HUECOS_TEXTO[0]} y {HUECOS_TEXTO[1]} huecos (___); tiene {n_huecos}.")
+                if (
+                    not isinstance(correcta, list) or len(correcta) != n_huecos
+                    or not all(isinstance(h, list) and h and all(isinstance(r, str) and r.strip() for r in h) for h in correcta)
+                ):
+                    e("En un texto con huecos, 'correcta' es una lista con una lista de respuestas aceptadas por hueco, "
+                      "en el orden del texto.")
+                if tecnica is not None:
+                    e("Los huecos llevan 'tecnica_distractor': null.")
+            else:  # respuesta_corta
+                if "correcta" in p:
+                    e("La respuesta corta no lleva 'correcta': lleva 'respuesta_modelo' y 'puntos_clave'.")
+                if tecnica is not None:
+                    e("La respuesta corta lleva 'tecnica_distractor': null.")
+                modelo, puntos = p.get("respuesta_modelo"), p.get("puntos_clave")
+                if not isinstance(modelo, str) or not modelo.strip():
+                    e("Falta 'respuesta_modelo' (1-2 frases que contengan todos los puntos clave).")
+                    modelo = ""
+                if (
+                    not isinstance(puntos, list) or not PUNTOS_CLAVE[0] <= len(puntos) <= PUNTOS_CLAVE[1]
+                    or not all(isinstance(x, str) and x.strip() for x in puntos)
+                ):
+                    e(f"'puntos_clave' es una lista de {PUNTOS_CLAVE[0]} a {PUNTOS_CLAVE[1]} textos.")
+                else:
+                    if len({normalizar(x).strip() for x in puntos}) != len(puntos):
+                        e("Hay puntos clave repetidos.")
+                    for x in puntos:
+                        if modelo and punto_en_modelo(x, modelo) < MIN_PUNTO_EN_MODELO:
+                            faltan = sorted(raices(x) - raices(modelo))
+                            e(f"El punto clave \"{x}\" no está en la respuesta modelo (no aparece: {', '.join(faltan)}).")
+            if tipo in CON_HUECOS and banco_activo(datos.get("meta")):
+                extra = p.get("distractores_banco")
+                if not isinstance(extra, list) or not 1 <= len(extra) <= 2 or not all(isinstance(x, str) and x.strip() for x in extra):
+                    e("Con banco de palabras, cada pregunta de huecos lleva 'distractores_banco': 1 o 2 palabras que no van en ningún hueco.")
+                elif isinstance(correcta, list) and all(isinstance(h, (list, str)) for h in correcta):
+                    aceptadas = {normalizar(r).strip() for h in (correcta if tipo == "huecos_texto" else [correcta])
+                                 for r in (h if isinstance(h, list) else [h]) if isinstance(r, str)}
+                    for x in extra:
+                        if normalizar(x).strip() in aceptadas:
+                            e(f"El distractor del banco \"{x}\" es una respuesta aceptada.")
+    return err
+
+
+# --------------------------------------------------------------------------
+# Errores de reparto en varias correctas
+# --------------------------------------------------------------------------
+
+def errores_reparto(datos) -> list[str]:
+    """Reparto del número de correctas, de las letras y de las combinaciones (multirrespuesta)."""
+    r = reparto_multi(datos)
+    if not r or not r["rango"]:
+        return []
+    err: list[str] = []
+    n, multis = r["n"], r["multis"]
+    a, b = r["rango"]
+    m = b - a + 1
+    bajo, alto = REPARTO_K[0] / m, REPARTO_K[1] / m
+    minimo, maximo = math.floor(bajo * n), math.ceil(alto * n)
+    for k in range(a, b + 1):
+        veces = r["por_k"].get(k, 0)
+        if not minimo <= veces <= maximo:
+            grupo = [p["id"] for p in multis if len(correctas_de(p)) == k]
+            err.append(
+                f"[reparto] Con \"{a}-{b}\" correctas, {veces} de {n} preguntas tienen {k} "
+                f"(deben ser entre {minimo} y {maximo}, {bajo:.0%}-{alto:.0%})"
+                + (f": {ids(grupo)}" if grupo else "")
+            )
+    if n >= MIN_LETRAS_MULTI:
+        lmin, lmax = math.floor(LETRA_MULTI[0] * n), math.ceil(LETRA_MULTI[1] * n)
+        for i, letra in enumerate(LETRAS):
+            veces = r["letras"].get(i, 0)
+            if not lmin <= veces <= lmax:
+                err.append(
+                    f"[letras] La {letra} es correcta en {veces} de {n} preguntas "
+                    f"(debe estar entre {lmin} y {lmax}, {LETRA_MULTI[0]:.0%}-{LETRA_MULTI[1]:.0%})"
+                )
+    cmax = max(2, math.floor(MAX_COMBINACION * n))
+    for combo, veces in r["combos"].most_common():
+        if veces > cmax:
+            grupo = [p["id"] for p in multis if combinacion(correctas_de(p)) == combo]
+            err.append(
+                f"[combinacion] Las correctas son {combo.replace(',', ', ')} en {veces} de {n} preguntas "
+                f"(máx. {cmax}, {MAX_COMBINACION:.0%}): {ids(grupo)}"
+            )
     return err
 
 
@@ -218,6 +464,7 @@ def avisos_patron(datos) -> dict[str, list[str]]:
     total = len(preguntas)
     av: dict[str, list[str]] = defaultdict(list)
     con_opc = [p for p in preguntas if p["tipo"] in CON_OPCIONES]
+    cuatro = [p for p in preguntas if p["tipo"] in CUATRO_OPCIONES]
     vfs = [p for p in preguntas if p["tipo"] == "vf"]
 
     # 1. Mismo inicio de enunciado
@@ -240,20 +487,21 @@ def avisos_patron(datos) -> dict[str, list[str]]:
                 av["similitud"].append(f"{ida} y {idb} se parecen demasiado (similitud {sim:.2f} > {UMBRAL_SIMILITUD})")
 
     # 3 y 4. Longitud de las opciones
+    # (con varias correctas: cuenta si las correctas son más largas que todas las incorrectas)
     larga = []
-    for p in con_opc:
+    for p in cuatro:
         lon = [longitud(o) for o in p["opciones"]]
-        c = p["correcta"]
-        if all(lon[c] > l for i, l in enumerate(lon) if i != c):
+        buenas = correctas_de(p)
+        if min(lon[i] for i in buenas) > max(lon[i] for i in range(4) if i not in buenas):
             larga.append(p["id"])
         if max(lon) / min(lon) > MAX_RATIO_LONGITUD:
             av["longitud_opciones"].append(
                 f"{p['id']}: la opción más larga mide {max(lon) / min(lon):.1f} veces la más corta (máx. {MAX_RATIO_LONGITUD:.0f}x)"
             )
-    if con_opc and len(larga) / len(con_opc) > MAX_CORRECTA_LARGA:
+    if cuatro and len(larga) / len(cuatro) > MAX_CORRECTA_LARGA:
         av["longitud_correcta"].append(
-            f"La correcta es la más larga en {len(larga)} de {len(con_opc)} preguntas "
-            f"({len(larga) / len(con_opc):.0%} > {MAX_CORRECTA_LARGA:.0%}): {ids(larga)}"
+            f"La correcta es la más larga en {len(larga)} de {len(cuatro)} preguntas "
+            f"({len(larga) / len(cuatro):.0%} > {MAX_CORRECTA_LARGA:.0%}): {ids(larga)}"
         )
 
     # 5. Posición de la correcta
@@ -340,10 +588,11 @@ def avisos_patron(datos) -> dict[str, list[str]]:
         av["negativas"].append(f"Negativa sin \"NO\" en mayúsculas: {ids(minusculas)}")
 
     # 10, 11 y 12. Pistas dentro de la pregunta
-    for p in con_opc:
-        c = p["correcta"]
-        distractores = [o for i, o in enumerate(p["opciones"]) if i != c]
-        pal_correcta = set(palabras(p["opciones"][c]))
+    for p in cuatro:
+        buenas = correctas_de(p)
+        distractores = [o for i, o in enumerate(p["opciones"]) if i not in buenas]
+        texto_buenas = " ".join(p["opciones"][i] for i in sorted(buenas))
+        pal_correcta = set(palabras(texto_buenas))
         pal_distr = set().union(*(set(palabras(o)) for o in distractores))
         abs_distr = (pal_distr & ABSOLUTAS) - pal_correcta
         if abs_distr:
@@ -351,7 +600,7 @@ def avisos_patron(datos) -> dict[str, list[str]]:
                 f"{p['id']}: \"{', '.join(sorted(abs_distr))}\" solo aparece en los distractores"
             )
         enun = contenido(p.get("contexto", "") + " " + p["enunciado"], minimo=4)
-        delatoras = (enun & contenido(p["opciones"][c], minimo=4)) - pal_distr
+        delatoras = (enun & contenido(texto_buenas, minimo=4)) - pal_distr
         if delatoras:
             av["literal"].append(
                 f"{p['id']}: \"{', '.join(sorted(delatoras))}\" está en el enunciado y solo en la opción correcta"
@@ -365,7 +614,8 @@ def avisos_patron(datos) -> dict[str, list[str]]:
     # 13. Inicio de las explicaciones
     exp = defaultdict(list)
     for p in preguntas:
-        exp[" ".join(palabras(p["explicacion"])[:3])].append(p["id"])
+        if p.get("explicacion"):
+            exp[" ".join(palabras(p["explicacion"])[:3])].append(p["id"])
     for clave, grupo in exp.items():
         if len(grupo) > MAX_MISMO_INICIO:
             av["explicaciones"].append(
@@ -382,15 +632,74 @@ def avisos_patron(datos) -> dict[str, list[str]]:
         for p in preguntas:
             if normalizar(p["seccion"]).strip() not in declaradas:
                 av["secciones"].append(f"{p['id']}: la sección \"{p['seccion']}\" no está en meta.secciones")
+
+    # 17. Huecos: concepto clave y que la frase no lo delate
+    banco = banco_activo(meta)
+    for p in preguntas:
+        if p["tipo"] not in CON_HUECOS:
+            continue
+        partes = HUECO.split(p["enunciado"])
+        resto = normalizar(" ".join(partes))
+        for n, aceptadas in enumerate(respuestas_huecos(p), 1):
+            cual = f"hueco {n}" if p["tipo"] == "huecos_texto" else "el hueco"
+            primera = aceptadas[0]
+            if all(w in TRIVIALES for w in palabras(primera)):
+                av["huecos"].append(f"{p['id']}, {cual}: \"{primera}\" no es un concepto clave; pon el hueco en un término del tema")
+            for r in aceptadas:
+                if len(normalizar(r).strip()) >= 3 and re.search(rf"(?<![a-z0-9]){re.escape(normalizar(r).strip())}(?![a-z0-9])", resto):
+                    av["huecos"].append(f"{p['id']}, {cual}: \"{r}\" ya aparece escrito en el texto")
+                    break
+            antes = palabras(partes[n - 1])
+            if banco and antes and antes[-1] in ARTICULOS | {"del", "al"}:
+                av["huecos"].append(
+                    f"{p['id']}, {cual}: \"{antes[-1]}\" justo delante; con banco de palabras permite descartar por "
+                    "género o número. Reformula o pon el artículo dentro del hueco"
+                )
+
+    # 18. Respuesta corta: puntos clave concretos
+    for p in preguntas:
+        if p["tipo"] != "respuesta_corta":
+            continue
+        for x in p["puntos_clave"]:
+            if GENERICOS.search(normalizar(x)) or len(contenido(x)) < 2:
+                av["respuesta_corta"].append(
+                    f"{p['id']}: el punto clave \"{x}\" es genérico; di qué dato o idea concreta tiene que aparecer"
+                )
+
+    # 15 y 16. Varias correctas: forma de las combinaciones y estrategia ciega
+    r = reparto_multi(datos)
+    if r:
+        varias = [p for p in r["multis"] if len(correctas_de(p)) >= 2]
+        contiguas = [p for p in varias if max(correctas_de(p)) - min(correctas_de(p)) == len(correctas_de(p)) - 1]
+        if len(varias) >= 3 and len(contiguas) == len(varias):
+            av["multirrespuesta"].append(
+                f"Las correctas son siempre letras seguidas ({ids(p['id'] for p in varias)}); "
+                "mezcla combinaciones como A, C o B, D"
+            )
+        empiezan_a = [p for p in r["multis"] if min(correctas_de(p)) == 0]
+        if r["n"] >= 3 and len(empiezan_a) == r["n"]:
+            av["multirrespuesta"].append(f"Las correctas empiezan siempre por la A ({r['n']} de {r['n']} preguntas)")
+        for nombre, nota in r["ciega"]:
+            if nota > MAX_CIEGA:
+                av["estrategia_ciega"].append(
+                    f"Marcando siempre \"{nombre}\" sin leer se saca un {nota:.1f}/10 en las {r['n']} preguntas "
+                    f"de varias correctas (máx. {MAX_CIEGA:g}; puntuación {r['modo'].replace('_', ' ')})".replace(".", ",", 1)
+                )
     return dict(av)
 
 
 def aplicables(datos) -> list[str]:
     preguntas = datos["preguntas"]
     cats = [c for c, _ in CATEGORIAS]
-    if not any(p["tipo"] in CON_OPCIONES for p in preguntas):
+    if not any(p["tipo"] in CUATRO_OPCIONES for p in preguntas):
         cats = [c for c in cats if c not in
-                {"longitud_correcta", "longitud_opciones", "posicion", "absolutas", "literal", "pista_gramatical"}]
+                {"longitud_correcta", "longitud_opciones", "absolutas", "literal", "pista_gramatical"}]
+    if not any(p["tipo"] in CON_OPCIONES for p in preguntas):
+        cats.remove("posicion")
+    if not any(p["tipo"] in CUATRO_OPCIONES | {"vf"} for p in preguntas):
+        cats.remove("tecnica_distractor")  # huecos y respuesta corta no tienen distractores
+    tipos = {p["tipo"] for p in preguntas}
+    cats += [c for c, _, activan in CATEGORIAS_COND if tipos & activan]
     if not any(p["tipo"] == "vf" for p in preguntas):
         cats.remove("vf_equilibrio")
     if not datos["meta"].get("secciones"):
@@ -406,34 +715,59 @@ def analizar(datos) -> tuple[list[str], dict[str, list[str]], float | None, list
     avisos = avisos_patron(datos)
     cats = aplicables(datos)
     ok = sum(1 for c in cats if c not in avisos)
-    return [], avisos, round(10 * ok / len(cats), 1), cats
+    return errores_reparto(datos), avisos, round(10 * ok / len(cats), 1), cats
+
+
+def resumen_multi(datos) -> list[str]:
+    r = reparto_multi(datos)
+    if not r:
+        return []
+    por_k = " · ".join(f"{k} correcta{'s' if k > 1 else ''}: {v}" for k, v in sorted(r["por_k"].items()))
+    letras = " · ".join(f"{l} {r['letras'].get(i, 0)}" for i, l in enumerate(LETRAS))
+    combos = ", ".join(f"{c.replace(',', '+')} ({v})" for c, v in sorted(r["combos"].items(), key=lambda x: (-x[1], x[0])))
+    ciega = " · ".join(f"siempre \"{nombre}\" {nota:.1f}/10".replace(".", ",") for nombre, nota in r["ciega"])
+    return [
+        f"Varias correctas: {r['n']} preguntas, pedidas \"{datos['meta'].get('correctas_por_pregunta', '?')}\", "
+        f"puntuación {r['modo'].replace('_', ' ')}",
+        f"  Nº de correctas: {por_k}",
+        f"  Letra correcta (preguntas en que lo es): {letras}",
+        f"  Combinaciones: {combos}",
+        f"  Respuesta a ciegas: {ciega}",
+    ]
 
 
 def informe(nombre: str, datos, errores, avisos, nota, cats) -> str:
     n = len(datos.get("preguntas", [])) if isinstance(datos, dict) else 0
     lineas = [f"Validando {nombre} ({n} preguntas)", ""]
-    if errores:
+    if errores and nota is None:
         lineas.append(f"ERRORES ({len(errores)}):")
         lineas += [f"  - {e}" for e in errores]
         lineas += ["", "Corrige los errores y vuelve a validar (los avisos de patrón se calculan después)."]
         return "\n".join(lineas)
-    lineas.append("ERRORES: ninguno")
+    if errores:  # reparto de varias correctas: el esquema está bien y el resto del informe sí se calcula
+        lineas.append(f"ERRORES ({len(errores)}): el reparto de las correctas permite aprobar sin leer")
+        lineas += [f"  - {e}" for e in errores]
+    else:
+        lineas.append("ERRORES: ninguno")
     total_av = sum(len(v) for v in avisos.values())
     if total_av:
         lineas.append(f"AVISOS DE PATRÓN ({total_av}): también hay que corregirlos")
-        for cat, _ in CATEGORIAS:
+        for cat, _ in CATEGORIAS + CATEGORIAS_MULTI:
             for a in avisos.get(cat, []):
                 lineas.append(f"  - [{cat}] {a}")
     else:
         lineas.append("AVISOS DE PATRÓN: ninguno")
     lineas += ["", f"Variedad: {nota:g}/10"]
-    for cat, texto in CATEGORIAS:
+    for cat, texto in CATEGORIAS + [c for c in CATEGORIAS_MULTI if c[0] in cats]:
         if cat not in cats:
             lineas.append(f"  [ -- ] {texto} (no aplica)")
         elif cat in avisos:
             lineas.append(f"  [FALLA] {texto} ({len(avisos[cat])} aviso{'s' if len(avisos[cat]) > 1 else ''})")
         else:
             lineas.append(f"  [ OK ] {texto}")
+    multi = resumen_multi(datos)
+    if multi:
+        lineas += [""] + multi
     return "\n".join(lineas)
 
 

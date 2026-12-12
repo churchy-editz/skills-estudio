@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hemostasia: completa los huecos</title>
+<style>
+/* Diseño «Tarjeta»: cada pantalla es una tarjeta sobre un fondo teñido con el color de la asignatura.
+   Radios: tarjetas 20px, controles 12px, etiquetas y filtros en píldora.
+   Colores: los rellena generar_html.py (paleta por asignatura, modo claro y oscuro, contraste AA
+   verificado en verificar_contraste()); aquí solo se tiñe con color-mix hasta el 14 % como mucho. */
+:root {
+  --fondo: #fbfdfb;
+  --texto: #18261f;
+  --def: #0b6e69;
+  --ejemplo: #3d6b1f;
+  --ojo: #b02a1f;
+  --clave: #6b3fa0;
+  --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --pagina: #eaf3f1;
+  --texto-suave: #5c6661;
+  --linea: #d7dbd8;
+  --pista: #d9e9e7;
+  --sobre: #fbfdfb;
+  --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #14201a;
+    --pagina: #0f1813;
+    --texto: #e8e9e9;
+    --def: #71aba8;
+    --ejemplo: #8da87b;
+    --ojo: #d58e88;
+    --clave: #af97cc;
+    --texto-suave: #959b98;
+    --linea: #333d38;
+    --pista: #283f39;
+    --sobre: #0f1813;
+    --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pagina); color: var(--texto); font: 17px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+main { max-width: 42rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--def); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* Cabecera */
+header { margin: .3rem .2rem 1rem; }
+h1 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; color: var(--texto); }
+.subtitulo { margin: .15rem 0 0; font-size: .88rem; color: var(--texto-suave); }
+
+/* Tarjeta */
+.tarjeta { background: var(--fondo); border-radius: 20px; box-shadow: var(--sombra); padding: 1.4rem 1.2rem 1.25rem; }
+.tarjeta + .tarjeta { margin-top: 1rem; }
+
+/* Progreso */
+.progreso-fila { display: flex; align-items: center; gap: .8rem; margin: 0 .2rem 1rem; }
+.progreso { flex: 1; height: 8px; border-radius: 999px; overflow: hidden; background: var(--pista); }
+.progreso .barra { height: 100%; width: 0; border-radius: inherit; background: var(--def); transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+.contador { margin: 0; flex: none; font-size: .85rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+
+/* Pregunta */
+.contexto { margin: 0 0 1rem; padding: .75rem .95rem; border-radius: 12px; font-size: .97rem;
+            background: color-mix(in srgb, var(--clave) 10%, var(--fondo)); }
+.contexto::before { content: "Caso práctico"; display: block; margin-bottom: .15rem; font-size: .78rem; font-weight: 700; color: var(--clave); }
+#enunciado { margin: 0 0 1.2rem; font: 650 1.32rem/1.35 var(--fuente); letter-spacing: -.005em; }
+#enunciado:focus { outline: none; }
+#enunciado:focus-visible { outline: 3px solid var(--def); outline-offset: 4px; border-radius: 4px; }
+.hueco { display: inline-block; min-width: 4.5rem; border-bottom: 2px solid currentColor; }
+.opciones { display: grid; gap: .6rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.opcion { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .85rem; width: 100%; min-height: 3.6rem; padding: .75rem .9rem;
+          text-align: left; border-radius: 12px; background: var(--fondo); border: 2px solid var(--linea);
+          transition: border-color .15s, background-color .15s, transform .12s; }
+.opcion:hover:not(:disabled) { border-color: color-mix(in srgb, var(--def) 60%, var(--linea)); }
+.opcion:active:not(:disabled) { transform: scale(.985); }
+.opcion:disabled { cursor: default; }
+.opcion .letra { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 9px;
+                 font-weight: 700; font-size: .9rem; background: var(--pista); color: var(--texto); }
+.opcion .texto { flex: 1 1 12rem; min-width: 0; }
+.opcion .marca { flex: none; margin-left: auto; padding: .12rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.opcion .marca:empty { display: none; }
+/* Varias correctas: casillas */
+.indicacion { margin: -.6rem 0 1rem; font-size: .92rem; font-weight: 600; color: var(--texto-suave); }
+.opcion .casilla { flex: none; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: 6px;
+                   border: 2px solid var(--texto-suave); font-size: .85rem; font-weight: 800; line-height: 1; color: var(--sobre); }
+.opcion[aria-checked="true"] { border-color: var(--def); background: color-mix(in srgb, var(--def) 9%, var(--fondo)); }
+.opcion[aria-checked="true"] .casilla { background: var(--def); border-color: var(--def); }
+.opcion[aria-checked="true"] .casilla::before { content: "✓" / ""; }
+.opcion.es-correcta { border-color: var(--ejemplo); background: color-mix(in srgb, var(--ejemplo) 9%, var(--fondo)); }
+.opcion.es-correcta .letra { background: var(--ejemplo); color: var(--sobre); }
+.opcion.es-correcta .marca { color: var(--ejemplo); background: color-mix(in srgb, var(--ejemplo) 14%, var(--fondo)); }
+.opcion.es-correcta .marca::before { content: "✓ " / ""; }
+.opcion.es-falta { border-color: var(--ejemplo); border-style: dashed; }
+.opcion.es-falta .marca { color: var(--ejemplo); background: color-mix(in srgb, var(--ejemplo) 14%, var(--fondo)); }
+.opcion.es-falta .marca::before { content: "○ " / ""; }
+.opcion.es-fallo { border-color: var(--ojo); background: color-mix(in srgb, var(--ojo) 8%, var(--fondo)); }
+.opcion.es-fallo .letra { background: var(--ojo); color: var(--sobre); }
+.opcion.es-fallo .marca { color: var(--ojo); background: color-mix(in srgb, var(--ojo) 13%, var(--fondo)); }
+.opcion.es-fallo .marca::before { content: "✗ " / ""; }
+.huecos { display: flex; flex-wrap: wrap; gap: .5rem .6rem; align-items: center; margin: 0 0 1rem; }
+.huecos label { width: 100%; font-size: .9rem; font-weight: 600; color: var(--texto-suave); }
+.huecos input { flex: 1 1 12rem; min-height: 3rem; font: inherit; padding: .55rem .8rem; border-radius: 12px; color: var(--texto);
+                background: var(--fondo); border: 2px solid var(--texto-suave); }
+.huecos input:disabled { opacity: 1; background: var(--pagina); }
+/* Texto con varios huecos y banco de palabras */
+.texto-huecos { margin: 0 0 1rem; font-size: 1.08rem; line-height: 2.3; }
+.hueco-campo { width: 9.5rem; max-width: 100%; font: inherit; line-height: 1.3; padding: .15rem .5rem; border-radius: 8px; color: var(--texto);
+               background: var(--fondo); border: 2px solid var(--texto-suave); }
+.hueco-campo:disabled { opacity: 1; background: var(--pagina); }
+.hueco-campo.ok, #campo-hueco.ok { border-color: var(--ejemplo); }
+.hueco-campo.mal, #campo-hueco.mal { border-color: var(--ojo); }
+.hueco-sol { margin: 0 .35rem 0 .25rem; padding: .05rem .5rem; border-radius: 999px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.hueco-sol.ok { color: var(--ejemplo); background: color-mix(in srgb, var(--ejemplo) 13%, var(--fondo)); }
+.hueco-sol.mal { color: var(--ojo); background: color-mix(in srgb, var(--ojo) 13%, var(--fondo)); white-space: normal; }
+.banco { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; padding: .7rem .8rem; border-radius: 12px;
+         background: color-mix(in srgb, var(--clave) 8%, var(--fondo)); }
+.banco-titulo { width: 100%; margin: 0; font-size: .85rem; font-weight: 600; color: var(--texto-suave); }
+.chip { padding: .3rem .85rem; border-radius: 999px; font-weight: 600; background: var(--fondo); border: 1.5px solid var(--linea); }
+.chip:hover:not(:disabled) { border-color: color-mix(in srgb, var(--def) 60%, var(--linea)); }
+.chip.usada { color: var(--texto-suave); text-decoration: line-through; }
+.chip:disabled { cursor: default; }
+/* Respuesta corta */
+.corta { margin: 0 0 1rem; }
+.corta label { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 600; color: var(--texto-suave); }
+.corta textarea { width: 100%; min-height: 6.5rem; font: inherit; padding: .6rem .8rem; border-radius: 12px; color: var(--texto);
+                  background: var(--fondo); border: 2px solid var(--texto-suave); resize: vertical; }
+.corta textarea[readonly] { background: var(--pagina); }
+.corta .acciones { margin-top: .6rem; }
+.autoeval { margin: 0 0 1rem; }
+.autoeval-titulo { margin: 0 0 .5rem; font-weight: 650; }
+.autoeval .opcion { min-height: 3rem; }
+.autoeval-cuenta { margin: .6rem 0 0; font-weight: 650; color: var(--def); }
+
+/* Feedback */
+.feedback { margin: .2rem 0 1.1rem; padding: .95rem 1.05rem; border-radius: 12px;
+            background: color-mix(in srgb, var(--c) 9%, var(--fondo)); border: 1px solid color-mix(in srgb, var(--c) 32%, var(--fondo)); }
+.feedback:empty { display: none; }
+.feedback.acierto { --c: var(--ejemplo); }
+.feedback.fallo { --c: var(--ojo); }
+.feedback.blanco { --c: var(--clave); }
+.feedback.parcial, .feedback.autoeval { --c: var(--def); }
+.feedback .veredicto { display: block; font-size: 1.05rem; font-weight: 700; color: var(--c); }
+.feedback.acierto .veredicto::before { content: "✓  " / ""; }
+.feedback.fallo .veredicto::before { content: "✗  " / ""; }
+.feedback.blanco .veredicto::before { content: "—  " / ""; }
+.feedback.parcial .veredicto::before { content: "◐  " / ""; }
+.feedback p { margin: .35rem 0 0; }
+.feedback .origen { display: block; margin-top: .4rem; font-size: .85rem; color: var(--texto-suave); }
+
+/* Botones */
+.acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.boton { min-height: 3rem; padding: .55rem 1.15rem; border-radius: 12px; font-weight: 650; line-height: 1.25;
+         border: 2px solid var(--linea); background: var(--fondo); color: var(--texto); transition: border-color .15s, transform .12s; }
+.boton:hover:not(:disabled) { border-color: color-mix(in srgb, var(--def) 60%, var(--linea)); }
+.boton:active:not(:disabled) { transform: scale(.98); }
+.boton.principal { background: var(--def); border-color: var(--def); color: var(--sobre); }
+.boton:disabled { opacity: .55; cursor: default; }
+#btn-siguiente { flex: 1 1 12rem; }
+kbd { font: .75rem/1 ui-monospace, Consolas, monospace; padding: .12rem .35rem; border-radius: 5px;
+      border: 1px solid var(--linea); background: var(--pista); color: var(--texto); }
+.boton.principal kbd { background: transparent; border-color: currentColor; color: inherit; }
+.ayuda { margin: 1.1rem 0 0; font-size: .8rem; color: var(--texto-suave); }
+@media (hover: none), (max-width: 30rem) { .ayuda, .boton kbd { display: none; } }
+
+/* Resultado */
+#titulo-final { margin: 0 0 1rem; font-size: 1.15rem; }
+#titulo-final:focus { outline: none; }
+.nota-bloque { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem; align-items: center; margin-bottom: 1.1rem; }
+.anillo { --p: 0; width: 9.6rem; height: 9.6rem; border-radius: 50%; display: grid; place-items: center;
+          background: conic-gradient(var(--def) calc(var(--p) * 1%), var(--pista) 0); animation: llenar 1s cubic-bezier(.2, .8, .2, 1); }
+@keyframes llenar { from { --p: 0; } }
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.nota { width: 7.9rem; height: 7.9rem; margin: 0; padding: 0 .5rem; border-radius: 50%; display: grid; place-content: center; text-align: center;
+        background: var(--fondo); font-size: 1.4rem; font-weight: 750; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.resumen-linea { margin: 0 0 .35rem; font-weight: 650; }
+#nota-penalizacion { margin: 0; font-size: .9rem; color: var(--texto-suave); }
+table { width: 100%; margin: .4rem 0 1rem; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: .5rem .2rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linea); }
+th:last-child, td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
+.repasa { margin: 0 0 1.1rem; padding: .75rem 1rem; border-radius: 12px; background: color-mix(in srgb, var(--ojo) 9%, var(--fondo)); }
+.repasa strong { color: var(--ojo); }
+#pantalla-final > .tarjeta .acciones .boton { flex: 1 1 10rem; }
+#btn-fallos { flex-basis: 100% !important; }
+
+/* Exportar */
+.exportar { margin-top: 1.3rem; padding-top: 1.1rem; border-top: 1px solid var(--linea); }
+.exportar h3 { margin: 0 0 .15rem; font-size: 1rem; }
+.exportar p { margin: 0 0 .7rem; font-size: .9rem; color: var(--texto-suave); }
+.exportar .estado-exportar { margin: .6rem 0 0; font-weight: 650; color: var(--ejemplo); }
+.exportar .estado-exportar:empty { display: none; }
+.exportar label { display: block; margin-top: .6rem; font-size: .9rem; }
+.exportar textarea { width: 100%; margin-top: .4rem; font: .85rem/1.45 ui-monospace, Consolas, monospace; color: var(--texto);
+                     background: var(--fondo); border: 2px solid var(--texto-suave); border-radius: 12px; padding: .6rem; }
+
+/* Revisión */
+.revision > h3 { margin: 0 0 .7rem; font-size: 1.1rem; }
+.filtros { display: flex; gap: .4rem; overflow-x: auto; margin: 0 0 .8rem; padding: .2rem .1rem .3rem; }
+.filtros button { flex: none; padding: .35rem .85rem; border-radius: 999px; font-size: .86rem; font-weight: 600;
+                  background: var(--fondo); color: var(--texto); border: 1.5px solid var(--linea); }
+.filtros button[aria-pressed="true"] { background: var(--texto); border-color: var(--texto); color: var(--fondo); }
+#filtro-vacio { color: var(--texto-suave); }
+.revision-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.rev-item { --c: var(--ejemplo); border: 1px solid var(--linea); border-radius: 12px; background: var(--fondo); }
+.rev-item.fallo { --c: var(--ojo); }
+.rev-item.blanco { --c: var(--clave); }
+.rev-item.parcial { --c: var(--def); }
+.rev-item h4 { margin: 0; font-size: 1rem; font-weight: 400; }
+.rev-boton { display: grid; grid-template-columns: auto 1fr auto; gap: .1rem .6rem; align-items: start; width: 100%; padding: .75rem .85rem;
+             text-align: left; background: none; border: 0; border-radius: 12px; }
+.rev-num { grid-row: span 2; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 999px;
+           font-size: .85rem; font-weight: 750; color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--fondo)); }
+.rev-estado { font-size: .82rem; font-weight: 700; color: var(--c); }
+.rev-enunciado { grid-column: 2; }
+.rev-flecha { grid-column: 3; grid-row: 1 / span 2; align-self: center; font-size: .8rem; color: var(--texto-suave); transition: transform .2s; }
+.rev-boton[aria-expanded="true"] .rev-flecha { transform: rotate(90deg); }
+.rev-cuerpo { padding: 0 .9rem .85rem 3.35rem; font-size: .95rem; }
+.rev-cuerpo dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; margin: 0; }
+.rev-cuerpo dt { color: var(--texto-suave); }
+.rev-cuerpo dd { margin: 0; }
+.rev-cuerpo .rev-mia-mal { color: var(--ojo); font-weight: 650; }
+.rev-contexto { margin: 0 0 .4rem; font-size: .92rem; color: var(--texto-suave); }
+
+@media (min-width: 40rem) {
+  main { padding-top: 2.2rem; }
+  .tarjeta { padding: 2rem 2rem 1.7rem; }
+}
+@media (max-width: 30rem) {
+  .opcion .marca { margin-left: 2.85rem; }
+  .opcion .casilla + .letra + .texto + .marca { margin-left: 5rem; }
+  .nota-bloque { gap: 1rem; }
+  .nota-bloque { grid-template-columns: 1fr; justify-items: start; }
+  .anillo { width: 8.6rem; height: 8.6rem; } .nota { width: 7rem; height: 7rem; font-size: 1.3rem; }
+  .rev-cuerpo { padding-left: .9rem; }
+  .rev-cuerpo dl { grid-template-columns: 1fr; gap: 0; }
+  .rev-cuerpo dd { margin-bottom: .35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Versión papel: solo al imprimir */
+.solo-papel { display: none; }
+.papel-pregunta { margin: 0 0 1rem; break-inside: avoid; }
+.papel-pregunta ol { margin: .3rem 0 0; padding-left: 1.6rem; list-style: upper-alpha; }
+.papel-indicacion { font-style: italic; }
+.papel-renglon { height: 1.6em; margin: 0; border-bottom: 1px solid currentColor; }
+.papel-linea { display: inline-block; min-width: 10rem; border-bottom: 1px solid currentColor; }
+.soluciones { break-before: page; }
+.soluciones li { margin-bottom: .5rem; }
+
+@media print {
+  @page { size: A4; margin: 1.8cm 1.6cm; }
+  :root { color-scheme: light; }
+  body { background: #fff; color: #000; font: 11pt/1.45 Georgia, "Times New Roman", serif; }
+  main { max-width: none; padding: 0; }
+  header { margin: 0 0 .8rem; }
+  h1 { font-size: 15pt; color: #000; }
+  .subtitulo { color: #333; }
+  .solo-pantalla { display: none !important; }
+  .solo-papel { display: block; }
+  /* Con el test terminado se imprime el resultado: la nota y la revisión completa, desplegada. */
+  body.terminado #pantalla-final { display: block !important; }
+  body.terminado #version-papel,
+  body.terminado #pantalla-final .acciones,
+  body.terminado .filtros,
+  body.terminado .exportar,
+  body.terminado #filtro-vacio,
+  body.terminado .rev-flecha { display: none !important; }
+  body.terminado .revision-lista .rev-item { display: block !important; break-inside: avoid; }
+  body.terminado .revision-lista .rev-cuerpo { display: block !important; }
+  .tarjeta { box-shadow: none; border-radius: 0; padding: 0; background: none; }
+  .tarjeta + .tarjeta { margin-top: 1.2rem; }
+  .nota-bloque { grid-template-columns: auto 1fr; }
+  .anillo { background: none; width: auto; height: auto; animation: none; }
+  .nota { width: auto; height: auto; padding: 0 .8rem 0 0; background: none; color: #000; font-size: 20pt; }
+  .rev-item, .repasa, th, td { border-color: #888 !important; background: none !important; color: #000 !important; }
+  .rev-item, .rev-estado, .rev-num, .rev-cuerpo dt, .rev-mia-mal, .repasa strong, #nota-penalizacion { color: #000 !important; }
+  .rev-num { background: none; border: 1px solid #000; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="titulo">Hemostasia: completa los huecos</h1>
+  <p class="subtitulo" id="subtitulo"></p>
+</header>
+
+<section id="pantalla-test" class="solo-pantalla" aria-label="Test">
+  <div class="progreso-fila">
+    <div class="progreso" id="progreso" role="progressbar" aria-label="Progreso del test" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+      <div class="barra" id="barra"></div>
+    </div>
+    <p class="contador" id="contador"></p>
+  </div>
+  <article class="tarjeta">
+  <p class="contexto" id="contexto" hidden></p>
+  <h2 id="enunciado" tabindex="-1"></h2>
+  <p class="indicacion" id="indicacion" hidden></p>
+  <div id="respuestas"></div>
+  <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="acciones">
+    <button type="button" class="boton" id="btn-blanco">Dejar en blanco <kbd>B</kbd></button>
+    <button type="button" class="boton principal" id="btn-siguiente" hidden>Siguiente <kbd>Enter</kbd></button>
+  </div>
+  <p class="ayuda">Teclado: <kbd>1</kbd>-<kbd>4</kbd> eligen opción (en las de varias correctas y en los puntos clave, marcan o desmarcan),
+    <kbd>V</kbd>/<kbd>F</kbd> en verdadero o falso, <kbd>Enter</kbd> comprueba o pasa a la siguiente (en una respuesta escrita,
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd>), <kbd>B</kbd> deja en blanco.</p>
+  </article>
+</section>
+
+<section id="pantalla-final" class="solo-pantalla" aria-labelledby="titulo-final" hidden>
+  <article class="tarjeta">
+  <h2 id="titulo-final" tabindex="-1">Resultado</h2>
+  <div class="nota-bloque">
+    <div class="anillo"><p class="nota" id="nota"></p></div>
+    <div>
+      <p class="resumen-linea" id="resumen-linea"></p>
+      <p id="nota-penalizacion"></p>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th scope="col">Sección</th><th scope="col">Aciertos</th></tr></thead>
+    <tbody id="por-seccion"></tbody>
+  </table>
+  <div class="repasa" id="repasa" hidden></div>
+  <div class="acciones">
+    <button type="button" class="boton principal" id="btn-fallos">Repetir solo los fallos</button>
+    <button type="button" class="boton" id="btn-todo">Repetir todo</button>
+    <button type="button" class="boton" id="btn-papel">Imprimir test en papel (con soluciones)</button>
+  </div>
+
+  <div class="exportar">
+    <h3>Llévate los resultados</h3>
+    <p>Para guardarlos o para repasar los fallos con un chat de IA.</p>
+    <div class="acciones">
+      <button type="button" class="boton" id="btn-docx">Descargar resultados (Word)</button>
+      <button type="button" class="boton" id="btn-copiar">Copiar para el chat</button>
+    </div>
+    <p class="estado-exportar" id="estado-exportar" role="status" aria-live="polite"></p>
+    <div id="caja-copia" hidden>
+      <label for="texto-copia">El navegador no deja copiar solo: selecciona el texto y cópialo con Ctrl+C (⌘+C en Mac).</label>
+      <textarea id="texto-copia" rows="12" readonly></textarea>
+    </div>
+  </div>
+  </article>
+
+  <section class="revision tarjeta" aria-labelledby="titulo-revision">
+    <h3 id="titulo-revision">Revisión pregunta a pregunta</h3>
+    <div class="filtros" role="group" aria-label="Filtrar la revisión" id="filtros">
+      <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-filtro="fallo" aria-pressed="false">Solo fallos</button>
+      <button type="button" data-filtro="parcial" aria-pressed="false" hidden>Solo parciales</button>
+      <button type="button" data-filtro="blanco" aria-pressed="false">Solo en blanco</button>
+      <button type="button" data-filtro="acierto" aria-pressed="false">Solo correctas</button>
+    </div>
+    <p id="filtro-vacio" hidden>No hay preguntas con este filtro.</p>
+    <ol class="revision-lista" id="revision-lista"></ol>
+  </section>
+</section>
+
+<section id="version-papel" class="solo-papel" aria-hidden="true"></section>
+</main>
+
+<script type="application/json" id="datos-test">{
+ "meta": {
+  "titulo": "Hemostasia: completa los huecos",
+  "asignatura": "Biología",
+  "nivel": "bachillerato",
+  "penalizacion": "ninguna",
+  "dificultad": "progresiva",
+  "banco_palabras": true,
+  "fuente": "fuente-hemostasia.md (texto sintético)",
+  "secciones": [
+   "Objetivo y fases",
+   "Hemostasia primaria",
+   "Coagulación",
+   "Calcio y vitamina K",
+   "Retracción y fibrinólisis",
+   "Frenos y hemofilia"
+  ]
+ },
+ "preguntas": [
+  {
+   "tecnica_distractor": null,
+   "id": "h01",
+   "tipo": "huecos",
+   "nivel_cognitivo": "recordar",
+   "enunciado": "El primer paso tras el corte es el espasmo vascular: el músculo liso del vaso se contrae y reduce su ___.",
+   "correcta": [
+    "diámetro",
+    "calibre"
+   ],
+   "distractores_banco": [
+    "longitud"
+   ],
+   "explicacion": "Al contraerse, el vaso se estrecha y pierde menos sangre. No cambia de largo: cambia de ancho.",
+   "dificultad": 1,
+   "seccion": "Objetivo y fases"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h02",
+   "tipo": "huecos_texto",
+   "nivel_cognitivo": "comprender",
+   "enunciado": "En un vaso sano las plaquetas no se pegan, porque el interior está recubierto por una capa lisa llamada ___. Al romperse el vaso, las capas profundas dejan al aire su ___, y las plaquetas se adhieren a él gracias a una proteína del plasma, el factor de ___.",
+   "correcta": [
+    [
+     "endotelio"
+    ],
+    [
+     "colágeno"
+    ],
+    [
+     "von Willebrand",
+     "Willebrand"
+    ]
+   ],
+   "distractores_banco": [
+    "fibrinógeno"
+   ],
+   "explicacion": "Mientras solo ven endotelio liso, las plaquetas siguen circulando. El colágeno expuesto, con el factor de von Willebrand como puente, es la señal de que hay una herida.",
+   "dificultad": 2,
+   "seccion": "Hemostasia primaria"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h03",
+   "tipo": "huecos",
+   "nivel_cognitivo": "recordar",
+   "enunciado": "Las plaquetas que ya se han pegado liberan ADP y ___, dos señales que atraen a más plaquetas.",
+   "correcta": [
+    "tromboxano A2",
+    "tromboxano"
+   ],
+   "distractores_banco": [
+    "plasminógeno"
+   ],
+   "explicacion": "ADP y tromboxano A2 activan a otras plaquetas: es la retroalimentación positiva que hace crecer el tapón.",
+   "dificultad": 1,
+   "seccion": "Hemostasia primaria"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h04",
+   "tipo": "huecos_texto",
+   "nivel_cognitivo": "ordenar",
+   "enunciado": "La vía extrínseca arranca cuando el factor tisular se une al factor ___, y la intrínseca empieza con el factor ___. Las dos confluyen en el factor ___, que transforma la protrombina en ___.",
+   "correcta": [
+    [
+     "VII",
+     "7",
+     "siete"
+    ],
+    [
+     "XII",
+     "12",
+     "doce"
+    ],
+    [
+     "X",
+     "10",
+     "diez"
+    ],
+    [
+     "trombina"
+    ]
+   ],
+   "distractores_banco": [
+    "VIII"
+   ],
+   "explicacion": "Dos entradas (VII y XII) y un punto de encuentro (X). A partir de ahí la vía es común: protrombina, trombina y fibrina.",
+   "dificultad": 3,
+   "seccion": "Coagulación"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h05",
+   "tipo": "huecos",
+   "nivel_cognitivo": "distinguir",
+   "enunciado": "La trombina convierte una proteína soluble del plasma en filamentos insolubles de ___.",
+   "correcta": [
+    "fibrina"
+   ],
+   "distractores_banco": [
+    "plasmina"
+   ],
+   "explicacion": "El fibrinógeno es soluble y la fibrina no. La plasmina es justo la que rompe esa fibrina días después.",
+   "dificultad": 2,
+   "seccion": "Coagulación"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h06",
+   "tipo": "huecos",
+   "nivel_cognitivo": "comprender",
+   "enunciado": "Sin ___, el hígado no puede fabricar bien los factores II, VII, IX y X, y aparecen sangrados.",
+   "correcta": [
+    "vitamina K",
+    "la vitamina K"
+   ],
+   "distractores_banco": [
+    "calcio"
+   ],
+   "explicacion": "El hígado necesita vitamina K para esos cuatro factores. El calcio también hace falta para coagular, pero en otros pasos.",
+   "dificultad": 2,
+   "seccion": "Calcio y vitamina K"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h07",
+   "tipo": "huecos_texto",
+   "nivel_cognitivo": "ordenar",
+   "enunciado": "Horas después, las plaquetas tiran de los filamentos y el coágulo se ___. Cuando ya no hace falta, el activador tisular transforma ___ en plasmina, y esta degrada ___.",
+   "correcta": [
+    [
+     "retrae",
+     "contrae"
+    ],
+    [
+     "el plasminógeno",
+     "plasminógeno"
+    ],
+    [
+     "la fibrina",
+     "fibrina"
+    ]
+   ],
+   "distractores_banco": [
+    "la trombina"
+   ],
+   "explicacion": "Primero la retracción, que acerca los bordes de la herida; después la fibrinólisis, que retira el tapón cuando el tejido ya está reparado.",
+   "dificultad": 3,
+   "seccion": "Retracción y fibrinólisis"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "h08",
+   "tipo": "huecos",
+   "nivel_cognitivo": "aplicar",
+   "enunciado": "A un niño le sangran durante mucho rato las heridas pequeñas porque le falta el factor VIII: tiene ___ A.",
+   "correcta": [
+    "hemofilia"
+   ],
+   "distractores_banco": [
+    "antitrombina"
+   ],
+   "explicacion": "Sin factor VIII la cadena se interrumpe. La antitrombina es un freno de la coagulación, no un déficit.",
+   "dificultad": 3,
+   "seccion": "Frenos y hemofilia"
+  }
+ ]
+}</script>
+<script id="logica-resultados">
+/* Resumen del intento y exportaciones (Markdown y DOCX). Sin DOM ni dependencias:
+   los tests lo ejecutan tal cual con Node. El DOCX es un ZIP sin compresión
+   (método «stored») con WordprocessingML escrito a mano. */
+(function (global) {
+  "use strict";
+  var ESTADOS = {
+    acierto: { icono: "✓", texto: "Correcta" },
+    fallo: { icono: "✗", texto: "Incorrecta" },
+    blanco: { icono: "—", texto: "En blanco" },
+    parcial: { icono: "◐", texto: "Parcial" }
+  };
+  var PENAL = { "ninguna": 0, "1/3": 1 / 3, "1/4": 1 / 4 };
+
+  // Con varios huecos, numerados: "[hueco 1]", "[hueco 2]"…
+  function sinHuecos(t) {
+    var n = (String(t).match(/_{3,}/g) || []).length, i = 0;
+    return String(t).replace(/_{3,}/g, function () { i++; return n > 1 ? "[hueco " + i + "]" : "[hueco]"; });
+  }
+  function esMulti(p) { return p.tipo === "multirrespuesta"; }
+  function esTexto(p) { return p.tipo === "huecos_texto"; }
+  function esCorta(p) { return p.tipo === "respuesta_corta"; }
+  function normal(s) {
+    return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/[.,;:!?¡¿"'()]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function distancia(a, b) {  // Levenshtein
+    var fila = [], i, j;
+    for (j = 0; j <= b.length; j++) fila[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var ant = fila[0]; fila[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        var t = fila[j];
+        fila[j] = Math.min(fila[j] + 1, fila[j - 1] + 1, ant + (a[i - 1] === b[j - 1] ? 0 : 1));
+        ant = t;
+      }
+    }
+    return fila[b.length];
+  }
+  // Un hueco: no distingue tildes, mayúsculas ni la puntuación de los extremos, y acepta cualquier forma de la
+  // lista. Si falla por una sola letra (un término técnico mal escrito), sugiere la forma buena, pero es un fallo.
+  function corregirHueco(aceptadas, valor) {
+    var v = normal(valor), i;
+    if (!v) return { ok: false, vacio: true, sugerencia: null };
+    for (i = 0; i < aceptadas.length; i++) if (normal(aceptadas[i]) === v) return { ok: true, vacio: false, sugerencia: null };
+    for (i = 0; i < aceptadas.length; i++) {
+      var n = normal(aceptadas[i]);
+      if (n.length >= 3 && distancia(n, v) === 1) return { ok: false, vacio: false, sugerencia: aceptadas[i] };
+    }
+    return { ok: false, vacio: false, sugerencia: null };
+  }
+  // Texto con varios huecos: cada hueco es un punto (peso = nº de huecos); un hueco mal rellenado resta la penalización.
+  function puntuarTexto(p, valores, factor) {
+    var detalle = p.correcta.map(function (aceptadas, i) {
+      var c = corregirHueco(aceptadas, valores[i] || "");
+      c.valor = String(valores[i] || "").trim();
+      return c;
+    });
+    var k = detalle.length;
+    var bien = detalle.filter(function (d) { return d.ok; }).length;
+    var vacios = detalle.filter(function (d) { return d.vacio; }).length;
+    var estado = vacios === k ? "blanco" : bien === k ? "acierto" : bien === 0 ? "fallo" : "parcial";
+    return { estado: estado, puntos: bien - (factor || 0) * (k - bien - vacios), peso: k, aciertos: bien, detalle: detalle };
+  }
+  // Respuesta corta: autoevaluación con los puntos clave; nota = proporción marcada, sin penalización.
+  function puntuarCorta(p, texto, marcados) {
+    if (!String(texto || "").trim()) return { estado: "blanco", puntos: 0 };
+    var k = p.puntos_clave.length, m = marcados.length;
+    return { estado: m === k ? "acierto" : m === 0 ? "fallo" : "parcial", puntos: m / k };
+  }
+  function textos(p, indices) {
+    return indices.slice().sort(function (a, b) { return a - b; }).map(function (i) { return p.opciones[i]; }).join(" · ");
+  }
+  function textoCorrecta(p) {
+    if (p.tipo === "vf") return p.correcta ? "Verdadero" : "Falso";
+    if (p.tipo === "huecos") return p.correcta.join(" / ");
+    if (esMulti(p)) return textos(p, p.correcta);
+    if (esTexto(p)) return p.correcta.map(function (a, i) { return "(" + (i + 1) + ") " + a[0]; }).join(" · ");
+    if (esCorta(p)) return p.respuesta_modelo;
+    return p.opciones[p.correcta];
+  }
+  // "1-2" -> "Marca 1 o 2 respuestas: puede haber una o dos correctas."
+  var NUM = ["", "una", "dos", "tres"];
+  function rango(meta) {
+    var m = /^\s*([1-3])\s*-\s*([1-3])\s*$/.exec(String(meta.correctas_por_pregunta || ""));
+    return m ? [Number(m[1]), Number(m[2])] : [1, 3];
+  }
+  function indicacion(meta, corta) {
+    var r = rango(meta), a = r[0], b = r[1];
+    var cifras = b === a + 1 ? a + " o " + b : "de " + a + " a " + b;
+    var letras = b === a + 1 ? NUM[a] + " o " + NUM[b] : "de " + NUM[a] + " a " + NUM[b];
+    return corta ? "puede haber " + cifras + " correctas" : "Marca " + cifras + " respuestas: puede haber " + letras + " correctas.";
+  }
+  function modoMulti(meta) { return meta.puntuacion_multirrespuesta === "parcial" ? "parcial" : "todo_o_nada"; }
+  // Puntos de una pregunta de varias correctas, como validar.py (puntuar_multi). marcadas: índices originales.
+  //   todo_o_nada: 1 solo si marca exactamente las correctas (un fallo resta la penalización general).
+  //   parcial: +1/k por correcta marcada y -1/k por incorrecta marcada, mínimo 0; sin penalización general.
+  function puntuarMulti(correctas, marcadas, modo) {
+    if (!marcadas.length) return { estado: "blanco", puntos: 0 };
+    var bien = marcadas.filter(function (i) { return correctas.indexOf(i) >= 0; }).length;
+    var mal = marcadas.length - bien;
+    if (modo === "parcial") {
+      var s = Math.max(0, (bien - mal) / correctas.length);
+      return { estado: s >= 1 - 1e-9 ? "acierto" : s <= 1e-9 ? "fallo" : "parcial", puntos: s };
+    }
+    var exacta = mal === 0 && bien === correctas.length;
+    return { estado: exacta ? "acierto" : "fallo", puntos: exacta ? 1 : null };
+  }
+  function detalleMulti(p, marcadas) {
+    var c = p.correcta;
+    return {
+      acertadas: c.filter(function (i) { return marcadas.indexOf(i) >= 0; }),
+      faltan: c.filter(function (i) { return marcadas.indexOf(i) < 0; }),
+      sobran: marcadas.filter(function (i) { return c.indexOf(i) < 0; })
+    };
+  }
+  function slug(t) {
+    return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "") || "test";
+  }
+  function dos(n) { return n < 10 ? "0" + n : String(n); }
+  function fechaISO(d) { return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()); }
+  function fechaHora(d) {
+    return dos(d.getDate()) + "/" + dos(d.getMonth() + 1) + "/" + d.getFullYear() + ", " + dos(d.getHours()) + ":" + dos(d.getMinutes());
+  }
+  function formatoNota(n) {
+    var r = Math.round(n * 100) / 100;
+    return String(r).replace(".", ",");
+  }
+  function plural(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
+
+  // intento: [{ p: pregunta, estado: "acierto"|"fallo"|"blanco"|"parcial", respuesta: texto o null,
+  //            marcadas: índices originales (varias correctas), valores: lo escrito en cada hueco (texto con huecos),
+  //            marcados: puntos clave marcados (respuesta corta), puntos y peso: opcionales }], en el orden en que se hizo.
+  // Sin "puntos", un acierto vale 1, un fallo resta la penalización y el blanco vale 0. Sin "peso", la pregunta vale 1;
+  // un texto con varios huecos vale un punto por hueco.
+  function resumir(meta, intento, fecha) {
+    var factor = PENAL[meta.penalizacion] || 0;
+    var cuenta = { acierto: 0, fallo: 0, blanco: 0, parcial: 0 };
+    var secciones = [], porNombre = {}, suma = 0, pesos = 0, hayMulti = false, hayTexto = false, hayCorta = false;
+    var preguntas = intento.map(function (x, i) {
+      cuenta[x.estado]++;
+      var puntos = typeof x.puntos === "number" ? x.puntos : x.estado === "acierto" ? 1 : x.estado === "fallo" ? -factor : 0;
+      var peso = x.peso || (esTexto(x.p) ? x.p.correcta.length : 1);
+      suma += puntos; pesos += peso;
+      if (esTexto(x.p)) hayTexto = true;
+      if (esCorta(x.p)) hayCorta = true;
+      var s = porNombre[x.p.seccion];
+      if (!s) { s = porNombre[x.p.seccion] = { nombre: x.p.seccion, total: 0, acierto: 0, fallo: 0, blanco: 0, parcial: 0, orden: secciones.length }; secciones.push(s); }
+      s.total++; s[x.estado]++;
+      var multi = esMulti(x.p);
+      if (multi) hayMulti = true;
+      var detalle = null;
+      if (multi && x.marcadas) detalle = detalleMulti(x.p, x.marcadas);
+      if (esTexto(x.p) && x.valores) detalle = puntuarTexto(x.p, x.valores, factor);
+      if (esCorta(x.p)) detalle = { marcados: x.marcados || [] };
+      return { numero: i + 1, p: x.p, estado: x.estado, respuesta: x.respuesta, correcta: textoCorrecta(x.p), puntos: puntos,
+        peso: peso, detalle: detalle };
+    });
+    var n = intento.length;
+    var nota = pesos ? Math.max(0, suma / pesos * 10) : 0;
+    var sinAcertar = function (s) { return s.fallo + s.blanco + s.parcial; };
+    var repasar = secciones.filter(function (s) { return sinAcertar(s) > 0; }).sort(function (a, b) {
+      return sinAcertar(b) - sinAcertar(a) || b.fallo - a.fallo || a.orden - b.orden;
+    });
+    var modo = modoMulti(meta);
+    var textoMulti = !hayMulti ? "" : modo === "parcial"
+      ? " Varias correctas: cada correcta marcada suma y cada incorrecta marcada resta su parte (mínimo 0 por pregunta); no se aplica otra penalización."
+      : " Varias correctas: solo puntúan si marcas exactamente las correctas.";
+    return {
+      titulo: meta.titulo, asignatura: meta.asignatura || "", fecha: fecha, n: n, cuenta: cuenta,
+      nota: nota, notaTexto: formatoNota(nota) + " / 10", modo: modo, indicacion: indicacion(meta, true),
+      lineaRecuento: plural(cuenta.acierto, "correcta", "correctas") +
+        (cuenta.parcial ? " · " + plural(cuenta.parcial, "parcial", "parciales") : "") +
+        " · " + plural(cuenta.fallo, "incorrecta", "incorrectas") + " · " + cuenta.blanco + " en blanco de " + n,
+      penalizacionTexto: (factor ? "Penalización: cada fallo resta " + meta.penalizacion + " de acierto; las preguntas en blanco no restan."
+        : "Sin penalización: los fallos no restan.") + textoMulti +
+        (hayTexto ? " En los textos con varios huecos, cada hueco cuenta un punto." : "") +
+        (hayCorta ? " Las respuestas cortas las has puntuado tú con sus puntos clave y no restan." : ""),
+      preguntas: preguntas, secciones: secciones, repasar: repasar,
+      mensaje: "Te adjunto los resultados de mi test de «" + meta.titulo + "». Explícame los conceptos que he fallado, " +
+        "empezando por la sección con más fallos, y comprueba que los entiendo antes de seguir." +
+        (hayCorta ? " Corrige también mis respuestas escritas, que copio tal cual: me he autoevaluado con los puntos clave " +
+          "y puede que me haya dado por buenas cosas que no lo están." : "")
+    };
+  }
+  function textoRepaso(s) {
+    var partes = [];
+    if (s.fallo) partes.push(plural(s.fallo, "incorrecta", "incorrectas"));
+    if (s.parcial) partes.push(plural(s.parcial, "parcial", "parciales"));
+    if (s.blanco) partes.push(s.blanco + " en blanco");
+    return s.nombre + ": " + (s.fallo + s.blanco + s.parcial) + " de " + s.total + " sin acertar (" + partes.join(", ") + ")";
+  }
+  function sugerir(s) { return "¿quisiste decir «" + s + "»? Una letra cambia el término: cuenta como fallo"; }
+  function puntosClave(q) {
+    return q.p.puntos_clave.map(function (x, i) { return (q.detalle.marcados.indexOf(i) >= 0 ? "✓ " : "○ ") + x; });
+  }
+  // Filas extra de una pregunta en la revisión y en las exportaciones: [nombre, valor].
+  function filasExtra(q, modo) {
+    var f = [];
+    if (esCorta(q.p)) {
+      f.push(["Respuesta modelo", q.p.respuesta_modelo]);
+      if (q.estado !== "blanco") {
+        f.push(["Puntos clave", puntosClave(q).join(" · ")]);
+        f.push(["Autoevaluación", q.detalle.marcados.length + " de " + q.p.puntos_clave.length + " puntos clave"]);
+      }
+      return f;
+    }
+    if (q.estado === "blanco" || q.estado === "acierto") return f;
+    if (esTexto(q.p) && q.detalle) {
+      q.detalle.detalle.forEach(function (d, i) {
+        f.push(["Hueco " + (i + 1), d.ok ? "✓ " + d.valor : "✗ " + (d.vacio ? "(vacío)" : d.valor) + " → " + q.p.correcta[i][0] +
+          (d.sugerencia ? " (" + sugerir(d.sugerencia) + ")" : "")]);
+      });
+      f.push(["Puntos", formatoNota(q.detalle.aciertos) + " de " + q.peso + " huecos"]);
+      return f;
+    }
+    if (q.p.tipo === "huecos" && q.respuesta) {
+      var c = corregirHueco(q.p.correcta, q.respuesta);
+      if (c.sugerencia) f.push(["Ojo", sugerir(c.sugerencia)]);
+      return f;
+    }
+    if (!q.detalle) return f;
+    if (q.detalle.faltan.length) f.push(["Te faltó marcar", textos(q.p, q.detalle.faltan)]);
+    if (q.detalle.sobran.length) f.push(["Marcaste de más", textos(q.p, q.detalle.sobran)]);
+    if (modo === "parcial") f.push(["Puntos", formatoNota(q.puntos) + " de 1"]);
+    return f;
+  }
+  var filasMulti = filasExtra;
+  function enunciadoCon(q, r) {
+    return sinHuecos(q.p.enunciado) + (esMulti(q.p) ? " [" + r.indicacion + "]" : "");
+  }
+  // En verdadero/falso, el enunciado solo no basta: puede ser una afirmación falsa.
+  function enunciadoDominado(q) {
+    var t = sinHuecos(q.p.enunciado);
+    return q.p.tipo === "vf" ? t + " [" + (q.p.correcta ? "verdadero" : "falso") + "]" : t;
+  }
+  function nombreCorrecta(p) { return esMulti(p) ? "Correctas" : esTexto(p) ? "Respuestas" : "Correcta"; }
+  function etiqueta(estado) { return ESTADOS[estado].icono + " " + ESTADOS[estado].texto; }
+  // Las respuestas cortas van aparte, todas, para que alguien las corrija de verdad.
+  function mal(r) { return r.preguntas.filter(function (q) { return q.estado !== "acierto" && !esCorta(q.p); }); }
+  function bien(r) { return r.preguntas.filter(function (q) { return q.estado === "acierto" && !esCorta(q.p); }); }
+  function escritas(r) { return r.preguntas.filter(function (q) { return esCorta(q.p); }); }
+  function etiquetaCorta(q) {
+    return q.estado === "blanco" ? etiqueta("blanco") : "Autoevaluación: " + q.detalle.marcados.length + " de " + q.p.puntos_clave.length;
+  }
+
+  function markdown(r) {
+    var l = ["# Resultados: " + r.titulo, ""];
+    l.push((r.asignatura ? r.asignatura + " · " : "") + "Intento del " + fechaHora(r.fecha));
+    l.push("**Nota: " + r.notaTexto + "** · " + r.lineaRecuento + ". " + r.penalizacionTexto, "");
+    l.push("## Lo que tengo que repasar");
+    if (r.repasar.length) r.repasar.forEach(function (s) { l.push("- " + textoRepaso(s)); });
+    else l.push("- Nada: todas correctas.");
+    var m = mal(r);
+    if (m.length) {
+      l.push("", "## Preguntas que fallé o dejé en blanco");
+      m.forEach(function (q) {
+        l.push("", "### " + q.numero + ". " + etiqueta(q.estado) + " · " + q.p.seccion);
+        if (q.p.contexto) l.push("Caso: " + q.p.contexto);
+        l.push(enunciadoCon(q, r));
+        l.push("- Mi respuesta: " + (q.respuesta === null ? "(en blanco)" : q.respuesta));
+        l.push("- " + nombreCorrecta(q.p) + ": " + q.correcta);
+        filasExtra(q, r.modo).forEach(function (f) { l.push("- " + f[0] + ": " + f[1]); });
+        l.push("- Explicación: " + q.p.explicacion);
+      });
+    }
+    var w = escritas(r);
+    if (w.length) {
+      l.push("", "## Mis respuestas escritas (para corregirlas)");
+      w.forEach(function (q) {
+        l.push("", "### " + q.numero + ". " + etiquetaCorta(q) + " · " + q.p.seccion);
+        if (q.p.contexto) l.push("Caso: " + q.p.contexto);
+        l.push(q.p.enunciado);
+        if (q.respuesta === null) l.push("- Mi respuesta: (en blanco)");
+        else {
+          l.push("- Mi respuesta, tal cual la escribí:");
+          String(q.respuesta).split(/\r?\n/).forEach(function (linea) { l.push("  > " + linea); });
+        }
+        filasExtra(q, r.modo).forEach(function (f) { l.push("- " + f[0] + ": " + f[1]); });
+      });
+    }
+    var b = bien(r);
+    if (b.length) {
+      l.push("", "## Lo que ya domino");
+      b.forEach(function (q) { l.push("- " + enunciadoDominado(q) + " (" + q.p.seccion + ")"); });
+    }
+    l.push("", "## Mensaje para el chat", r.mensaje);
+    return l.join("\n") + "\n";
+  }
+
+  // --- DOCX -------------------------------------------------------------------
+  function esc(s) {
+    return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function hex(c, defecto) {
+    var m = /#?([0-9a-f]{6})/i.exec(String(c || ""));
+    return (m ? m[1] : defecto).toUpperCase();
+  }
+  function tinte(c, f) {  // mezcla el color con blanco: f = parte de color
+    var n = parseInt(c, 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function m(v) { var x = Math.round(v * f + 255 * (1 - f)).toString(16); return x.length < 2 ? "0" + x : x; }
+    return (m(r) + m(g) + m(b)).toUpperCase();
+  }
+  function run(texto, o) {
+    o = o || {};
+    var pr = (o.negrita ? "<w:b/>" : "") + (o.color ? '<w:color w:val="' + o.color + '"/>' : "") + (o.tam ? '<w:sz w:val="' + o.tam + '"/>' : "");
+    return "<w:r>" + (pr ? "<w:rPr>" + pr + "</w:rPr>" : "") + '<w:t xml:space="preserve">' + esc(texto) + "</w:t></w:r>";
+  }
+  function par(runs, o) {
+    o = o || {};
+    var pr = (o.estilo ? '<w:pStyle w:val="' + o.estilo + '"/>' : "") + (o.mantener ? "<w:keepNext/>" : "") +
+      (o.borde ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="' + o.borde + '"/><w:left w:val="single" w:sz="18" w:space="8" w:color="' + o.borde +
+        '"/><w:bottom w:val="single" w:sz="6" w:space="4" w:color="' + o.borde + '"/><w:right w:val="single" w:sz="6" w:space="8" w:color="' + o.borde + '"/></w:pBdr>' : "") +
+      (o.fondo ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fondo + '"/>' : "") +
+      (o.compacto ? '<w:spacing w:before="0" w:after="0"/>' : "") +
+      (o.sangria ? '<w:ind w:left="' + o.sangria + '"/>' : "");
+    return "<w:p>" + (pr ? "<w:pPr>" + pr + "</w:pPr>" : "") + (typeof runs === "string" ? run(runs) : runs.join("")) + "</w:p>";
+  }
+  function etiquetado(nombre, valor, o) { return par([run(nombre + ": ", { negrita: true }), run(valor, o)]); }
+  function vineta(texto) { return par([run("•  "), run(texto)], { sangria: 284 }); }
+  function celda(contenido, ancho, o) {
+    o = o || {};
+    return "<w:tc><w:tcPr><w:tcW w:w=\"" + ancho + "\" w:type=\"dxa\"/>" + (o.fondo ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fondo + '"/>' : "") +
+      "</w:tcPr>" + par([run(contenido, { negrita: o.negrita, color: o.color })], { compacto: true }) + "</w:tc>";
+  }
+  function tablaResumen(r, c) {
+    var anchos = [900, 5400, 2700], gris = tinte(c.texto, 0.3);
+    var bordes = ["top", "left", "bottom", "right", "insideH", "insideV"].map(function (b) {
+      return "<w:" + b + ' w:val="single" w:sz="4" w:space="0" w:color="' + gris + '"/>';
+    }).join("");
+    var x = '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>' + bordes + "</w:tblBorders>" +
+      '<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>' +
+      '<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr><w:tblGrid>' +
+      anchos.map(function (a) { return '<w:gridCol w:w="' + a + '"/>'; }).join("") + "</w:tblGrid>";
+    var cab = tinte(c.def, 0.15);
+    x += "<w:tr><w:trPr><w:tblHeader/></w:trPr>" + celda("Nº", anchos[0], { fondo: cab, negrita: true }) +
+      celda("Sección", anchos[1], { fondo: cab, negrita: true }) + celda("Estado", anchos[2], { fondo: cab, negrita: true }) + "</w:tr>";
+    var color = { acierto: c.ejemplo, fallo: c.ojo, blanco: c.clave, parcial: c.def };
+    r.preguntas.forEach(function (q) {
+      x += "<w:tr>" + celda(String(q.numero), anchos[0]) + celda(q.p.seccion, anchos[1]) +
+        celda(etiqueta(q.estado), anchos[2], { fondo: tinte(color[q.estado], 0.12), negrita: true, color: color[q.estado] }) + "</w:tr>";
+    });
+    return x + "</w:tbl>";
+  }
+  function documentXml(r, c) {
+    var b = [];
+    b.push(par("Resultados: " + r.titulo, { estilo: "Title" }));
+    b.push(par([run((r.asignatura ? r.asignatura + " · " : "") + "Intento del " + fechaHora(r.fecha), { color: tinte(c.texto, 0.75) })]));
+    b.push(par([run("Nota: " + r.notaTexto, { negrita: true, color: c.def, tam: 36 })]));
+    b.push(par([run(r.lineaRecuento + ".", { negrita: true })]));
+    b.push(par(r.penalizacionTexto));
+    b.push(par("Resumen pregunta a pregunta", { estilo: "Heading1" }));
+    b.push(tablaResumen(r, c));
+    b.push(par("Lo que tengo que repasar", { estilo: "Heading1" }));
+    if (r.repasar.length) r.repasar.forEach(function (s) { b.push(vineta(textoRepaso(s))); });
+    else b.push(par("Nada: todas las preguntas están bien."));
+    var m = mal(r);
+    if (m.length) {
+      b.push(par("Preguntas que fallé o dejé en blanco", { estilo: "Heading1" }));
+      var color = { fallo: c.ojo, blanco: c.clave, parcial: c.def };
+      m.forEach(function (q) {
+        b.push(par("Pregunta " + q.numero + " · " + etiqueta(q.estado), { estilo: "Heading2" }));
+        if (q.p.contexto) b.push(etiquetado("Caso", q.p.contexto));
+        b.push(etiquetado("Enunciado", enunciadoCon(q, r)));
+        b.push(etiquetado("Mi respuesta", q.respuesta === null ? "(en blanco)" : q.respuesta, { color: color[q.estado] }));
+        b.push(etiquetado(esMulti(q.p) || esTexto(q.p) ? "Respuestas correctas" : "Respuesta correcta", q.correcta, { color: c.ejemplo }));
+        filasExtra(q, r.modo).forEach(function (f) { b.push(etiquetado(f[0], f[1])); });
+        b.push(etiquetado("Explicación", q.p.explicacion));
+        b.push(etiquetado("Sección", q.p.seccion));
+      });
+    }
+    var w = escritas(r);
+    if (w.length) {
+      b.push(par("Mis respuestas escritas (para corregirlas)", { estilo: "Heading1" }));
+      w.forEach(function (q) {
+        b.push(par("Pregunta " + q.numero + " · " + etiquetaCorta(q), { estilo: "Heading2" }));
+        if (q.p.contexto) b.push(etiquetado("Caso", q.p.contexto));
+        b.push(etiquetado("Pregunta", q.p.enunciado));
+        if (q.respuesta === null) b.push(etiquetado("Mi respuesta", "(en blanco)", { color: c.clave }));
+        else {
+          b.push(par([run("Mi respuesta, tal cual la escribí:", { negrita: true })], { mantener: true }));
+          String(q.respuesta).split(/\r?\n/).forEach(function (linea) {
+            b.push(par([run(linea)], { fondo: tinte(c.def, 0.06), sangria: 284, compacto: true }));
+          });
+        }
+        filasExtra(q, r.modo).forEach(function (f) { b.push(etiquetado(f[0], f[1])); });
+        b.push(etiquetado("Sección", q.p.seccion));
+      });
+    }
+    var ok = bien(r);
+    if (ok.length) {
+      b.push(par("Lo que ya domino", { estilo: "Heading1" }));
+      ok.forEach(function (q) { b.push(vineta(enunciadoDominado(q) + " (" + q.p.seccion + ")")); });
+    }
+    b.push(par("Cómo usar este documento", { estilo: "Heading1" }));
+    b.push(par("Adjunta este documento en un chat de IA (por ejemplo, con la skill tutor-explicativo, o en cualquier otro) y pega este mensaje:"));
+    b.push(par([run(r.mensaje)], { fondo: tinte(c.def, 0.08), borde: c.def }));
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + b.join("") +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>' +
+      "</w:body></w:document>";
+  }
+  function estilosXml(c) {
+    function titulo(id, nombre, nivel, tam, antes) {
+      return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + nombre + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>' +
+        '<w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="' + antes + '" w:after="120"/><w:outlineLvl w:val="' + nivel + '"/></w:pPr>' +
+        '<w:rPr><w:b/><w:color w:val="' + c.def + '"/><w:sz w:val="' + tam + '"/><w:szCs w:val="' + tam + '"/></w:rPr></w:style>';
+    }
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/>' +
+      '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="es-ES"/></w:rPr></w:rPrDefault>' +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="100" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/>' +
+      '<w:rPr><w:color w:val="' + c.texto + '"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="10"/><w:qFormat/>' +
+      '<w:pPr><w:spacing w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="' + c.def + '"/><w:sz w:val="44"/><w:szCs w:val="44"/></w:rPr></w:style>' +
+      titulo("Heading1", "heading 1", 0, 30, 320) + titulo("Heading2", "heading 2", 1, 25, 220) +
+      '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/>' +
+      '<w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/>' +
+      '<w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+      "</w:styles>";
+  }
+  function construirDocx(r, colores) {
+    var c = {
+      texto: hex(colores && colores.texto, "1F1F1F"), def: hex(colores && colores.def, "1F5F8B"),
+      ejemplo: hex(colores && colores.ejemplo, "2E6B30"), ojo: hex(colores && colores.ojo, "A3261B"),
+      clave: hex(colores && colores.clave, "7A4B00")
+    };
+    var fecha = r.fecha.toISOString().replace(/\.\d+Z$/, "Z");
+    var archivos = [
+      ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+        '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'],
+      ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'],
+      ["word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ["word/document.xml", documentXml(r, c)],
+      ["word/styles.xml", estilosXml(c)],
+      ["docProps/core.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" ' +
+        'xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+        "<dc:title>" + esc("Resultados: " + r.titulo) + "</dc:title><dc:language>es-ES</dc:language>" +
+        '<dcterms:created xsi:type="dcterms:W3CDTF">' + fecha + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + fecha +
+        "</dcterms:modified></cp:coreProperties>"]
+    ];
+    return zip(archivos.map(function (a) { return { nombre: a[0], datos: new TextEncoder().encode(a[1]) }; }), r.fecha);
+  }
+  function nombreArchivo(r) { return "resultados-" + slug(r.titulo) + "-" + fechaISO(r.fecha) + ".docx"; }
+
+  // --- ZIP sin compresión -------------------------------------------------------------
+  var TABLA_CRC = (function () {
+    var t = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(datos) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < datos.length; i++) c = TABLA_CRC[(c ^ datos[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zip(archivos, fecha) {
+    var d = fecha || new Date(1980, 0, 1);
+    var hora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    var dia = ((Math.max(d.getFullYear(), 1980) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var partes = [], central = [], desplazamiento = 0;
+    archivos.forEach(function (a) {
+      var nombre = new TextEncoder().encode(a.nombre), crc = crc32(a.datos), tam = a.datos.length;
+      var l = new DataView(new ArrayBuffer(30));
+      l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint16(8, 0, true);
+      l.setUint16(10, hora, true); l.setUint16(12, dia, true); l.setUint32(14, crc, true);
+      l.setUint32(18, tam, true); l.setUint32(22, tam, true); l.setUint16(26, nombre.length, true); l.setUint16(28, 0, true);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, hora, true); c.setUint16(14, dia, true); c.setUint32(16, crc, true);
+      c.setUint32(20, tam, true); c.setUint32(24, tam, true); c.setUint16(28, nombre.length, true);
+      c.setUint32(42, desplazamiento, true);
+      partes.push(new Uint8Array(l.buffer), nombre, a.datos);
+      central.push(new Uint8Array(c.buffer), nombre);
+      desplazamiento += 30 + nombre.length + tam;
+    });
+    var tamCentral = central.reduce(function (s, x) { return s + x.length; }, 0);
+    var fin = new DataView(new ArrayBuffer(22));
+    fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+    fin.setUint32(12, tamCentral, true); fin.setUint32(16, desplazamiento, true);
+    var todo = partes.concat(central, [new Uint8Array(fin.buffer)]);
+    var salida = new Uint8Array(todo.reduce(function (s, x) { return s + x.length; }, 0)), pos = 0;
+    todo.forEach(function (x) { salida.set(x, pos); pos += x.length; });
+    return salida;
+  }
+
+  global.ResultadosTest = {
+    ESTADOS: ESTADOS, resumir: resumir, markdown: markdown, construirDocx: construirDocx,
+    nombreArchivo: nombreArchivo, textoCorrecta: textoCorrecta, sinHuecos: sinHuecos, etiqueta: etiqueta,
+    esMulti: esMulti, puntuarMulti: puntuarMulti, indicacion: indicacion, modoMulti: modoMulti, filasMulti: filasMulti,
+    filasExtra: filasExtra, nombreCorrecta: nombreCorrecta, esTexto: esTexto, esCorta: esCorta, normal: normal,
+    corregirHueco: corregirHueco, puntuarTexto: puntuarTexto, puntuarCorta: puntuarCorta, sugerir: sugerir, PENAL: PENAL,
+    textos: textos, formatoNota: formatoNota
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function () {
+  "use strict";
+  var datos = JSON.parse(document.getElementById("datos-test").textContent);
+  var meta = datos.meta;
+  var todas = datos.preguntas;
+  var LETRAS = "ABCD";
+  var $ = function (id) { return document.getElementById(id); };
+
+  var R = window.ResultadosTest;
+  var lista = [], pos = 0, resultados = {}, respondida = false, ultimo = null;
+
+  function el(tag, clase, texto) {
+    var n = document.createElement(tag);
+    if (clase) n.className = clase;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+  function barajar(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function normal(s) {
+    return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/[.,;:!?¡¿"'()]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function textoCorrecta(p) {
+    if (p.tipo === "vf") return p.correcta ? "Verdadero" : "Falso";
+    if (p.tipo === "huecos") return p.correcta[0];
+    return R.textoCorrecta(p);
+  }
+  function ponerEnunciado(nodo, texto) {
+    nodo.textContent = "";
+    var partes = String(texto).split(/_{3,}/);
+    partes.forEach(function (parte, i) {
+      nodo.appendChild(document.createTextNode(parte));
+      if (i < partes.length - 1) {
+        var h = el("span", "hueco");
+        h.setAttribute("aria-label", "hueco");
+        nodo.appendChild(h);
+      }
+    });
+  }
+
+  // Orden de un intento: si la dificultad es progresiva, se baraja dentro de cada nivel.
+  function ordenar(preguntas) {
+    if (meta.dificultad !== "progresiva") return barajar(preguntas);
+    var grupos = {};
+    preguntas.forEach(function (p) { (grupos[p.dificultad] = grupos[p.dificultad] || []).push(p); });
+    return Object.keys(grupos).sort().reduce(function (acc, k) { return acc.concat(barajar(grupos[k])); }, []);
+  }
+
+  function empezar(preguntas) {
+    lista = ordenar(preguntas).map(function (p) {
+      var orden = p.opciones ? barajar([0, 1, 2, 3]) : null;
+      return { p: p, orden: orden, marcadas: [] };
+    });
+    pos = 0; resultados = {};
+    document.body.classList.remove("terminado");
+    $("pantalla-final").hidden = true;
+    $("pantalla-test").hidden = false;
+    $("progreso").setAttribute("aria-valuemax", String(lista.length));
+    mostrar();
+  }
+
+  function mostrar() {
+    var item = lista[pos], p = item.p;
+    respondida = false;
+    $("barra").style.width = (100 * pos / lista.length) + "%";
+    $("progreso").setAttribute("aria-valuenow", String(pos));
+    $("contador").textContent = "Pregunta " + (pos + 1) + " de " + lista.length;
+    $("contexto").hidden = !p.contexto;
+    $("contexto").textContent = p.contexto || "";
+    ponerEnunciado($("enunciado"), p.enunciado);
+    $("enunciado").dataset.id = p.id;
+    item.marcadas = [];
+    $("indicacion").hidden = !R.esMulti(p);
+    $("indicacion").textContent = R.esMulti(p) ? R.indicacion(meta) : "";
+    $("feedback").className = "feedback";
+    $("feedback").textContent = "";
+    $("btn-siguiente").hidden = true;
+    $("btn-blanco").disabled = false;
+    var zona = $("respuestas");
+    zona.textContent = "";
+    Array.prototype.forEach.call(document.querySelectorAll(".autoeval"), function (n) { n.remove(); });
+
+    if (p.tipo === "huecos") {
+      var caja = el("div", "huecos");
+      var etiqueta = el("label", "", "Tu respuesta:");
+      etiqueta.setAttribute("for", "campo-hueco");
+      var campo = el("input");
+      campo.id = "campo-hueco"; campo.type = "text"; campo.autocomplete = "off";
+      var comprobar = el("button", "boton", "Comprobar");
+      comprobar.type = "button"; comprobar.id = "btn-comprobar";
+      comprobar.addEventListener("click", function () { responderHueco(campo.value); });
+      campo.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); if (!respondida) responderHueco(campo.value); else siguiente(); }
+      });
+      campo.spellcheck = false;
+      caja.appendChild(etiqueta); caja.appendChild(campo); caja.appendChild(comprobar);
+      zona.appendChild(caja);
+      ponerBanco(zona, [p.correcta[0]], p, [campo]);
+    } else if (R.esTexto(p)) {
+      $("enunciado").textContent = "Completa el texto: " + p.correcta.length + " huecos, y cada uno cuenta un punto.";
+      var parrafo = el("p", "texto-huecos"), campos = [];
+      var trozos = String(p.enunciado).split(/_{3,}/);
+      trozos.forEach(function (trozo, i) {
+        parrafo.appendChild(document.createTextNode(trozo));
+        if (i === trozos.length - 1) return;
+        var c = el("input", "hueco-campo");
+        c.type = "text"; c.autocomplete = "off"; c.spellcheck = false;
+        c.setAttribute("aria-label", "Hueco " + (i + 1) + " de " + p.correcta.length);
+        c.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          if (respondida) siguiente();
+          else if (campos[i + 1]) campos[i + 1].focus();
+          else comprobarTexto();
+        });
+        campos.push(c);
+        parrafo.appendChild(c);
+      });
+      zona.appendChild(parrafo);
+      ponerBanco(zona, p.correcta.map(function (a) { return a[0]; }), p, campos);
+      var filaT = el("div", "acciones");
+      filaT.style.marginBottom = "1rem";
+      var comprobarT = el("button", "boton principal");
+      comprobarT.type = "button"; comprobarT.id = "btn-comprobar";
+      comprobarT.appendChild(document.createTextNode("Comprobar "));
+      comprobarT.appendChild(el("kbd", "", "Enter"));
+      comprobarT.addEventListener("click", comprobarTexto);
+      filaT.appendChild(comprobarT);
+      zona.appendChild(filaT);
+    } else if (R.esCorta(p)) {
+      var cajaC = el("div", "corta");
+      var etiquetaC = el("label", "", "Tu respuesta, en 1 o 2 frases:");
+      etiquetaC.setAttribute("for", "campo-corta");
+      var area = el("textarea");
+      area.id = "campo-corta"; area.rows = 4;
+      area.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (respondida) siguiente(); else verRespuesta(); }
+      });
+      var filaC = el("div", "acciones");
+      var ver = el("button", "boton principal");
+      ver.type = "button"; ver.id = "btn-ver";
+      ver.appendChild(document.createTextNode("Ver respuesta "));
+      ver.appendChild(el("kbd", "", "Ctrl+Enter"));
+      ver.addEventListener("click", verRespuesta);
+      filaC.appendChild(ver);
+      cajaC.appendChild(etiquetaC); cajaC.appendChild(area); cajaC.appendChild(filaC);
+      zona.appendChild(cajaC);
+    } else if (R.esMulti(p)) {
+      var lista_ = el("ul", "opciones");
+      lista_.setAttribute("aria-labelledby", "enunciado");
+      lista_.setAttribute("aria-describedby", "indicacion");
+      item.orden.forEach(function (i, k) {
+        var li = el("li");
+        var b = el("button", "opcion");
+        b.type = "button";
+        b.dataset.k = String(k);
+        b.setAttribute("role", "checkbox");
+        b.setAttribute("aria-checked", "false");
+        b.setAttribute("aria-keyshortcuts", String(k + 1));
+        var casilla = el("span", "casilla");
+        casilla.setAttribute("aria-hidden", "true");
+        b.appendChild(casilla);
+        b.appendChild(el("span", "letra", LETRAS[k]));
+        b.appendChild(el("span", "texto", p.opciones[i]));
+        b.appendChild(el("span", "marca", ""));
+        b.addEventListener("click", function () { alternar(k); });
+        li.appendChild(b); lista_.appendChild(li);
+      });
+      zona.appendChild(lista_);
+      var fila = el("div", "acciones");
+      var comprobarM = el("button", "boton principal");
+      comprobarM.type = "button"; comprobarM.id = "btn-comprobar"; comprobarM.disabled = true;
+      comprobarM.appendChild(document.createTextNode("Comprobar "));
+      comprobarM.appendChild(el("kbd", "", "Enter"));
+      comprobarM.addEventListener("click", comprobarMulti);
+      fila.appendChild(comprobarM);
+      fila.style.marginBottom = "1rem";
+      zona.appendChild(fila);
+    } else {
+      var ul = el("ul", "opciones");
+      ul.setAttribute("aria-labelledby", "enunciado");
+      var textos = p.tipo === "vf" ? ["Verdadero", "Falso"] : item.orden.map(function (i) { return p.opciones[i]; });
+      textos.forEach(function (t, k) {
+        var li = el("li");
+        var b = el("button", "opcion");
+        b.type = "button";
+        b.dataset.k = String(k);
+        var tecla = p.tipo === "vf" ? (k === 0 ? "V" : "F") : LETRAS[k];
+        b.appendChild(el("span", "letra", tecla));
+        b.appendChild(el("span", "texto", t));
+        b.appendChild(el("span", "marca", ""));
+        b.setAttribute("aria-keyshortcuts", p.tipo === "vf" ? tecla : String(k + 1));
+        b.addEventListener("click", function () { responderOpcion(k); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      zona.appendChild(ul);
+    }
+    if (R.esTexto(p) || R.esCorta(p)) (zona.querySelector("input, textarea")).focus();
+    else $("enunciado").focus();
+  }
+
+  // Banco de palabras (meta.banco_palabras): las respuestas y 1-2 distractores, barajados. Un clic rellena el
+  // hueco con el foco, o el primero vacío.
+  function ponerBanco(zona, buenas, p, campos) {
+    if (meta.banco_palabras !== true || !p.distractores_banco) return;
+    var caja = el("div", "banco");
+    caja.setAttribute("role", "group");
+    caja.setAttribute("aria-label", "Banco de palabras");
+    caja.appendChild(el("p", "banco-titulo", "Banco de palabras (alguna sobra):"));
+    var ultimo_ = null;
+    campos.forEach(function (c) { c.addEventListener("focus", function () { ultimo_ = c; }); });
+    function marcarUsadas() {
+      var puestas = campos.map(function (c) { return R.normal(c.value); });
+      Array.prototype.forEach.call(caja.querySelectorAll(".chip"), function (b) {
+        b.classList.toggle("usada", puestas.indexOf(R.normal(b.textContent)) >= 0);
+      });
+    }
+    campos.forEach(function (c) { c.addEventListener("input", marcarUsadas); });
+    barajar(buenas.concat(p.distractores_banco)).forEach(function (palabra) {
+      var b = el("button", "chip", palabra);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        if (respondida) return;
+        var destino = ultimo_ && !ultimo_.value.trim() ? ultimo_ : campos.filter(function (c) { return !c.value.trim(); })[0] || ultimo_ || campos[0];
+        destino.value = palabra;
+        marcarUsadas();
+        var i = campos.indexOf(destino), sig = campos.slice(i + 1).concat(campos.slice(0, i)).filter(function (c) { return !c.value.trim(); })[0];
+        (sig || destino).focus();
+      });
+      caja.appendChild(b);
+    });
+    zona.appendChild(caja);
+  }
+
+  function indiceCorrecto(item) {
+    var p = item.p;
+    if (p.tipo === "vf") return p.correcta ? 0 : 1;
+    return item.orden.indexOf(p.correcta);
+  }
+
+  function responderOpcion(k) {
+    if (respondida) return;
+    var item = lista[pos];
+    var ok = indiceCorrecto(item), p = item.p;
+    marcarOpciones(ok, k);
+    var texto = p.tipo === "vf" ? (k === 0 ? "Verdadero" : "Falso") : p.opciones[item.orden[k]];
+    cerrar(k === ok ? "acierto" : "fallo", texto);
+  }
+  function marcarOpciones(ok, elegida) {
+    var botones = $("respuestas").querySelectorAll(".opcion");
+    for (var i = 0; i < botones.length; i++) {
+      botones[i].disabled = true;
+      if (i === ok) {
+        botones[i].classList.add("es-correcta");
+        botones[i].querySelector(".marca").textContent = i === elegida ? "Tu respuesta: correcta" : "Correcta";
+      } else if (i === elegida) {
+        botones[i].classList.add("es-fallo");
+        botones[i].querySelector(".marca").textContent = "Tu respuesta";
+      }
+    }
+  }
+  // Varias correctas: k es la posición en pantalla; item.marcadas guarda posiciones en pantalla.
+  function alternar(k) {
+    if (respondida) return;
+    var item = lista[pos], i = item.marcadas.indexOf(k);
+    if (i >= 0) item.marcadas.splice(i, 1); else item.marcadas.push(k);
+    var b = $("respuestas").querySelectorAll(".opcion")[k];
+    b.setAttribute("aria-checked", i >= 0 ? "false" : "true");
+    $("btn-comprobar").disabled = !item.marcadas.length;
+  }
+  function comprobarMulti() {
+    if (respondida) return;
+    var item = lista[pos], p = item.p;
+    if (!item.marcadas.length) { avisarTest("Marca al menos una opción, o pulsa B para dejarla en blanco."); return; }
+    var originales = item.marcadas.map(function (k) { return item.orden[k]; });
+    var r = R.puntuarMulti(p.correcta, originales, R.modoMulti(meta));
+    marcarMulti(item, item.marcadas);
+    var texto = item.marcadas.slice().sort().map(function (k) { return p.opciones[item.orden[k]]; }).join(" · ");
+    cerrar(r.estado, texto, { marcadas: originales, puntos: r.puntos === null ? undefined : r.puntos });
+  }
+  function marcarMulti(item, marcadas) {
+    var botones = $("respuestas").querySelectorAll(".opcion");
+    for (var k = 0; k < botones.length; k++) {
+      var correcta = item.p.correcta.indexOf(item.orden[k]) >= 0, marcada = marcadas.indexOf(k) >= 0;
+      var b = botones[k], marca = b.querySelector(".marca");
+      b.disabled = true;
+      if (correcta && marcada) { b.classList.add("es-correcta"); marca.textContent = "Correcta · la marcaste"; }
+      else if (correcta) { b.classList.add(marcadas.length ? "es-falta" : "es-correcta"); marca.textContent = marcadas.length ? "Correcta · no la marcaste" : "Correcta"; }
+      else if (marcada) { b.classList.add("es-fallo"); marca.textContent = "Incorrecta · la marcaste"; }
+    }
+    if ($("btn-comprobar")) { $("btn-comprobar").disabled = true; $("btn-comprobar").parentNode.hidden = true; }
+  }
+  function avisarTest(texto) {
+    var fb = $("feedback");
+    fb.className = "feedback blanco";
+    fb.textContent = texto;
+  }
+  function responderHueco(valor) {
+    if (respondida) return;
+    if (!String(valor).trim()) { $("campo-hueco").focus(); return; }
+    var p = lista[pos].p;
+    var c = R.corregirHueco(p.correcta, valor);
+    $("campo-hueco").disabled = true;
+    $("campo-hueco").classList.add(c.ok ? "ok" : "mal");
+    $("btn-comprobar").disabled = true;
+    desactivarBanco();
+    cerrar(c.ok ? "acierto" : "fallo", String(valor).trim(), { sugerencia: c.sugerencia });
+  }
+  function desactivarBanco() {
+    Array.prototype.forEach.call($("respuestas").querySelectorAll(".chip"), function (b) { b.disabled = true; });
+  }
+  function camposTexto() { return Array.prototype.slice.call($("respuestas").querySelectorAll(".hueco-campo")); }
+  function comprobarTexto() {
+    if (respondida) return;
+    var item = lista[pos], p = item.p, campos = camposTexto();
+    var valores = campos.map(function (c) { return c.value; });
+    if (!valores.some(function (v) { return v.trim(); })) {
+      avisarTest("Rellena al menos un hueco, o pulsa B para dejarlo en blanco.");
+      campos[0].focus();
+      return;
+    }
+    var r = R.puntuarTexto(p, valores, R.PENAL[meta.penalizacion] || 0);
+    solucionesTexto(p, campos, r.detalle);
+    var texto = valores.map(function (v, i) { return "(" + (i + 1) + ") " + (v.trim() || "—"); }).join(" · ");
+    var casi = r.detalle.map(function (d, i) { return d.sugerencia ? "Hueco " + (i + 1) + ": ¿quisiste decir «" + d.sugerencia + "»?" : null; })
+      .filter(Boolean);
+    cerrar(r.estado, texto, { valores: valores, puntos: r.puntos, peso: r.peso, aciertos: r.aciertos,
+      casi: casi.length ? casi.join(" ") + " Una letra cambia el término: cuenta como fallo." : null });
+  }
+  function solucionesTexto(p, campos, detalle) {
+    campos.forEach(function (c, i) {
+      c.disabled = true;
+      var d = detalle ? detalle[i] : null;
+      var sol;
+      if (d && d.ok) {
+        c.classList.add("ok");
+        sol = el("span", "hueco-sol ok", "✓ Correcto");
+      } else {
+        if (d && !d.vacio) c.classList.add("mal");
+        sol = el("span", "hueco-sol mal", (d && !d.vacio ? "✗ Era: " : "Era: ") + p.correcta[i][0] +
+          (d && d.sugerencia ? " (por una letra)" : ""));
+      }
+      c.parentNode.insertBefore(sol, c.nextSibling);
+    });
+    desactivarBanco();
+    if ($("btn-comprobar")) $("btn-comprobar").parentNode.hidden = true;
+  }
+
+  // Respuesta corta: el alumno escribe, ve la respuesta modelo y marca qué puntos clave ha incluido.
+  function verRespuesta() {
+    if (respondida) return;
+    var item = lista[pos], p = item.p, texto = $("campo-corta").value.trim();
+    $("campo-corta").readOnly = true;
+    $("btn-ver").parentNode.hidden = true;
+    if (!texto) { cerrar("blanco", null); return; }
+    respondida = true;
+    item.marcados = [];
+    item.texto = texto;
+    var fb = $("feedback");
+    fb.className = "feedback autoeval";
+    fb.textContent = "";
+    fb.appendChild(el("span", "veredicto", "Compara tu respuesta con la modelo."));
+    var modelo = el("p");
+    modelo.appendChild(el("strong", "", "Respuesta modelo: "));
+    modelo.appendChild(document.createTextNode(p.respuesta_modelo));
+    fb.appendChild(modelo);
+    if (p.explicacion) fb.appendChild(el("p", "", p.explicacion));
+    fb.appendChild(el("span", "origen", "Sección: " + p.seccion));
+    var caja = el("div", "autoeval");
+    caja.appendChild(el("p", "autoeval-titulo", "Marca los puntos clave que has incluido en tu respuesta:"));
+    var ul = el("ul", "opciones");
+    p.puntos_clave.forEach(function (punto, k) {
+      var li = el("li");
+      var b = el("button", "opcion punto");
+      b.type = "button";
+      b.setAttribute("role", "checkbox");
+      b.setAttribute("aria-checked", "false");
+      b.setAttribute("aria-keyshortcuts", String(k + 1));
+      var casilla = el("span", "casilla");
+      casilla.setAttribute("aria-hidden", "true");
+      b.appendChild(casilla);
+      b.appendChild(el("span", "letra", String(k + 1)));
+      b.appendChild(el("span", "texto", punto));
+      b.addEventListener("click", function () { alternarPunto(k); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    caja.appendChild(ul);
+    var cuenta = el("p", "autoeval-cuenta");
+    cuenta.id = "autoeval-cuenta";
+    cuenta.setAttribute("aria-live", "polite");
+    caja.appendChild(cuenta);
+    fb.parentNode.insertBefore(caja, fb.nextSibling);  // debajo de la respuesta modelo
+    guardarCorta();
+    $("btn-blanco").disabled = true;
+    $("btn-siguiente").hidden = false;
+    ul.querySelector(".opcion").focus();
+  }
+  function alternarPunto(k) {
+    var item = lista[pos], i = item.marcados.indexOf(k);
+    if (i >= 0) item.marcados.splice(i, 1); else item.marcados.push(k);
+    document.querySelectorAll(".autoeval .punto")[k].setAttribute("aria-checked", i >= 0 ? "false" : "true");
+    guardarCorta();
+  }
+  function guardarCorta() {
+    var item = lista[pos], p = item.p;
+    var r = R.puntuarCorta(p, item.texto, item.marcados);
+    resultados[p.id] = { estado: r.estado, respuesta: item.texto, marcados: item.marcados.slice().sort(), puntos: r.puntos };
+    $("autoeval-cuenta").textContent = "Autoevaluación: " + item.marcados.length + " de " + p.puntos_clave.length + " puntos clave.";
+  }
+  function blanco() {
+    if (respondida) return;
+    var item = lista[pos];
+    if (item.p.tipo === "huecos") {
+      $("campo-hueco").disabled = true; $("btn-comprobar").disabled = true;
+      desactivarBanco();
+    } else if (R.esTexto(item.p)) {
+      solucionesTexto(item.p, camposTexto(), null);
+    } else if (R.esCorta(item.p)) {
+      $("campo-corta").readOnly = true;
+      $("btn-ver").parentNode.hidden = true;
+    } else if (R.esMulti(item.p)) {
+      item.marcadas = [];
+      marcarMulti(item, []);
+    } else {
+      marcarOpciones(indiceCorrecto(item), -1);
+    }
+    cerrar("blanco", null);
+  }
+
+  function cerrar(estado, respuesta, extra) {
+    respondida = true;
+    var p = lista[pos].p;
+    extra = extra || {};
+    resultados[p.id] = { estado: estado, respuesta: respuesta, marcadas: R.esMulti(p) ? (extra.marcadas || []) : undefined,
+      puntos: extra.puntos, valores: extra.valores, peso: extra.peso };
+    var fb = $("feedback");
+    fb.className = "feedback " + estado;
+    fb.textContent = "";
+    var veredicto = { acierto: "Correcto.", fallo: "Incorrecto.", blanco: "En blanco.",
+      parcial: R.esTexto(p) ? "Parcial: " + extra.aciertos + " de " + extra.peso + " huecos."
+        : "Parcial: " + R.formatoNota(extra.puntos || 0) + " de 1 punto." }[estado];
+    fb.appendChild(el("span", "veredicto", veredicto));
+    if (extra.sugerencia) fb.appendChild(el("p", "", "¿Quisiste decir «" + extra.sugerencia + "»? Una letra cambia el término: cuenta como fallo."));
+    if (extra.casi) fb.appendChild(el("p", "", extra.casi));
+    if (R.esCorta(p)) fb.appendChild(el("p", "", "Respuesta modelo: " + p.respuesta_modelo));
+    else if (estado !== "acierto" && !R.esTexto(p)) {
+      fb.appendChild(el("p", "", (R.esMulti(p) && p.correcta.length > 1 ? "Respuestas correctas: " : "Respuesta correcta: ") + textoCorrecta(p)));
+    }
+    if (p.explicacion) fb.appendChild(el("p", "", p.explicacion));
+    fb.appendChild(el("span", "origen", "Sección: " + p.seccion));
+    $("btn-blanco").disabled = true;
+    $("btn-siguiente").hidden = false;
+    $("btn-siguiente").focus();
+  }
+
+  function siguiente() {
+    if (!respondida) return;
+    pos++;
+    if (pos < lista.length) mostrar(); else final();
+  }
+
+  function final() {
+    $("pantalla-test").hidden = true;
+    $("pantalla-final").hidden = false;
+    document.body.classList.add("terminado");
+    $("barra").style.width = "100%";
+    var intento = lista.map(function (item) {
+      var r = resultados[item.p.id];
+      return { p: item.p, estado: r.estado, respuesta: r.respuesta, marcadas: r.marcadas, puntos: r.puntos,
+        valores: r.valores, peso: r.peso, marcados: r.marcados };
+    });
+    ultimo = R.resumir(meta, intento, new Date());
+    $("nota").textContent = ultimo.notaTexto;
+    $("nota").parentNode.style.setProperty("--p", String(Math.round(ultimo.nota * 10)));  // solo visual: el anillo
+    $("resumen-linea").textContent = ultimo.lineaRecuento;
+    $("nota-penalizacion").textContent = ultimo.penalizacionTexto;
+    var cuerpo = $("por-seccion"); cuerpo.textContent = "";
+    ultimo.secciones.forEach(function (s) {
+      var tr = el("tr");
+      tr.appendChild(el("td", "", s.nombre));
+      tr.appendChild(el("td", "", s.acierto + " de " + s.total));
+      cuerpo.appendChild(tr);
+    });
+    var repasa = $("repasa"); repasa.textContent = "";
+    repasa.hidden = !ultimo.repasar.length;
+    if (ultimo.repasar.length) {
+      repasa.appendChild(el("strong", "", "Repasa: "));
+      repasa.appendChild(document.createTextNode(ultimo.repasar.map(function (s) { return s.nombre; }).join(", ") + "."));
+    }
+    var hayFallos = ultimo.cuenta.fallo + ultimo.cuenta.blanco + ultimo.cuenta.parcial > 0;
+    $("btn-fallos").disabled = !hayFallos;
+    $("btn-fallos").title = hayFallos ? "Incluye las que dejaste en blanco" : "No hay fallos que repetir";
+    $("estado-exportar").textContent = "";
+    $("caja-copia").hidden = true;
+    revision(ultimo);
+    $("titulo-final").focus();
+  }
+
+  // Revisión pregunta a pregunta, en el orden del intento.
+  function revision(r) {
+    var ol = $("revision-lista"); ol.textContent = "";
+    r.preguntas.forEach(function (q) {
+      var li = el("li", "rev-item " + q.estado);
+      li.dataset.estado = q.estado;
+      li.dataset.id = q.p.id;
+      var h = el("h4");
+      var b = el("button", "rev-boton");
+      b.type = "button";
+      var idCuerpo = "rev-" + q.numero;
+      b.setAttribute("aria-controls", idCuerpo);
+      b.appendChild(el("span", "rev-num", q.numero + "."));
+      var est = el("span", "rev-estado");
+      var icono = el("span", "", R.ESTADOS[q.estado].icono + " ");
+      icono.setAttribute("aria-hidden", "true");
+      est.appendChild(icono);
+      est.appendChild(document.createTextNode(R.ESTADOS[q.estado].texto));
+      b.appendChild(est);
+      b.appendChild(el("span", "rev-enunciado", R.sinHuecos(q.p.enunciado)));
+      var flecha = el("span", "rev-flecha", "▸");
+      flecha.setAttribute("aria-hidden", "true");
+      b.appendChild(flecha);
+      h.appendChild(b);
+      li.appendChild(h);
+      var c = el("div", "rev-cuerpo");
+      c.id = idCuerpo;
+      if (q.p.contexto) c.appendChild(el("p", "rev-contexto", "Caso: " + q.p.contexto));
+      var dl = el("dl");
+      function fila(nombre, valor, clase) {
+        dl.appendChild(el("dt", "", nombre));
+        dl.appendChild(el("dd", clase || "", valor));
+      }
+      fila("Tu respuesta", q.respuesta === null ? "(en blanco)" : q.respuesta, q.estado === "fallo" || q.estado === "parcial" ? "rev-mia-mal" : "");
+      if (q.estado !== "acierto" && !R.esCorta(q.p)) fila(R.nombreCorrecta(q.p), q.correcta);
+      R.filasExtra(q, r.modo).forEach(function (f) { fila(f[0], f[1]); });
+      if (q.p.explicacion) fila("Explicación", q.p.explicacion);
+      fila("Sección", q.p.seccion);
+      c.appendChild(dl);
+      li.appendChild(c);
+      plegar(b, c, q.estado !== "acierto");
+      b.addEventListener("click", function () { plegar(b, c, b.getAttribute("aria-expanded") !== "true"); });
+      ol.appendChild(li);
+    });
+    var cuenta = { todas: r.n, fallo: r.cuenta.fallo, parcial: r.cuenta.parcial, blanco: r.cuenta.blanco, acierto: r.cuenta.acierto };
+    var nombres = { todas: "Todas", fallo: "Solo fallos", parcial: "Solo parciales", blanco: "Solo en blanco", acierto: "Solo correctas" };
+    Array.prototype.forEach.call($("filtros").querySelectorAll("button"), function (f) {
+      f.textContent = nombres[f.dataset.filtro] + " (" + cuenta[f.dataset.filtro] + ")";
+      if (f.dataset.filtro === "parcial") f.hidden = !cuenta.parcial;
+    });
+    filtrar("todas");
+  }
+  function plegar(boton, cuerpo, abierto) {
+    boton.setAttribute("aria-expanded", abierto ? "true" : "false");
+    cuerpo.hidden = !abierto;
+  }
+  function filtrar(filtro) {
+    var visibles = 0;
+    Array.prototype.forEach.call($("revision-lista").children, function (li) {
+      var ver = filtro === "todas" || li.dataset.estado === filtro;
+      li.hidden = !ver;
+      if (ver) visibles++;
+    });
+    Array.prototype.forEach.call($("filtros").querySelectorAll("button"), function (f) {
+      f.setAttribute("aria-pressed", f.dataset.filtro === filtro ? "true" : "false");
+    });
+    $("filtro-vacio").hidden = visibles > 0;
+  }
+
+  // Imprimir el test en papel desde la pantalla final: sin «terminado», el CSS de impresión
+  // saca la versión de papel; Ctrl+P sigue imprimiendo la revisión.
+  function imprimirPapel() {
+    var cuerpo = document.body;
+    cuerpo.classList.remove("terminado");
+    cuerpo.classList.add("papel");
+    window.addEventListener("afterprint", function volver() {
+      window.removeEventListener("afterprint", volver);
+      cuerpo.classList.remove("papel");
+      if (!$("pantalla-final").hidden) cuerpo.classList.add("terminado");
+    });
+    window.print();
+  }
+
+  // Exportaciones
+  function colores() {
+    var css = getComputedStyle(document.documentElement), c = {};
+    ["texto", "def", "ejemplo", "ojo", "clave"].forEach(function (k) { c[k] = css.getPropertyValue("--" + k).trim(); });
+    return c;
+  }
+  function avisar(texto) {
+    var e = $("estado-exportar");
+    e.textContent = "";
+    setTimeout(function () { e.textContent = texto; }, 30);
+  }
+  function descargarDocx() {
+    if (!ultimo) return;
+    var datos = R.construirDocx(ultimo, colores());
+    var blob = new Blob([datos], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = R.nombreArchivo(ultimo);
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    avisar("Descargado: " + a.download);
+  }
+  function mostrarParaCopiar(texto) {
+    $("caja-copia").hidden = false;
+    var t = $("texto-copia");
+    t.value = texto;
+    t.focus();
+    t.select();
+    avisar("Selecciona el texto del cuadro y cópialo.");
+  }
+  function copiar() {
+    if (!ultimo) return;
+    var texto = R.markdown(ultimo);
+    $("caja-copia").hidden = true;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { avisar("Copiado. Pégalo en el chat."); },
+        function () { mostrarParaCopiar(texto); });
+    } else {
+      mostrarParaCopiar(texto);
+    }
+  }
+
+  function repetirFallos() {
+    var fallidas = lista.map(function (i) { return i.p; }).filter(function (p) { return resultados[p.id].estado !== "acierto"; });
+    if (fallidas.length) empezar(fallidas);
+  }
+
+  // Versión en papel (en el orden del archivo, con hoja de soluciones aparte)
+  function papel() {
+    var cont = $("version-papel");
+    var preg = el("ol");
+    var sol = el("ol");
+    todas.forEach(function (p) {
+      var li = el("li", "papel-pregunta");
+      if (p.contexto) li.appendChild(el("p", "", "Caso: " + p.contexto));
+      var e = el("p");
+      var varios = R.esTexto(p);
+      String(p.enunciado).split(/_{3,}/).forEach(function (parte, i, arr) {
+        e.appendChild(document.createTextNode(parte));
+        if (i < arr.length - 1) e.appendChild(el("span", "papel-linea", varios ? "(" + (i + 1) + ")" : " "));
+      });
+      if (varios) li.appendChild(el("p", "papel-indicacion", "Completa el texto (" + p.correcta.length + " huecos)."));
+      li.appendChild(e);
+      if (meta.banco_palabras === true && p.distractores_banco) {
+        var buenas = p.tipo === "huecos" ? [p.correcta[0]] : p.correcta.map(function (a) { return a[0]; });
+        li.appendChild(el("p", "papel-indicacion", "Banco de palabras: " +
+          buenas.concat(p.distractores_banco).sort(function (a, b) { return R.normal(a) < R.normal(b) ? -1 : 1; }).join(" · ")));
+      }
+      if (R.esCorta(p)) {
+        for (var n = 0; n < 3; n++) li.appendChild(el("p", "papel-renglon", " "));
+      }
+      if (R.esMulti(p)) li.appendChild(el("p", "papel-indicacion", R.indicacion(meta)));
+      if (p.opciones) {
+        var ops = el("ol");
+        p.opciones.forEach(function (o) { ops.appendChild(el("li", "", o)); });
+        li.appendChild(ops);
+      } else if (p.tipo === "vf") {
+        li.appendChild(el("p", "", "(  ) Verdadero     (  ) Falso"));
+      }
+      preg.appendChild(li);
+      var r = p.tipo === "vf" ? (p.correcta ? "Verdadero" : "Falso")
+        : p.tipo === "huecos" ? p.correcta.join(" / ")
+        : R.esTexto(p) ? p.correcta.map(function (a, i) { return "(" + (i + 1) + ") " + a.join(" / "); }).join(" · ")
+        : R.esCorta(p) ? p.respuesta_modelo + " Puntos clave: " + p.puntos_clave.join("; ")
+        : R.esMulti(p) ? p.correcta.slice().sort().map(function (i) { return LETRAS[i] + ") " + p.opciones[i]; }).join("; ")
+        : LETRAS[p.correcta] + ") " + p.opciones[p.correcta];
+      var s = el("li");
+      s.appendChild(el("strong", "", r + ". "));
+      s.appendChild(document.createTextNode((p.explicacion ? p.explicacion + " " : "") + "(Sección: " + p.seccion + ")"));
+      sol.appendChild(s);
+    });
+    cont.appendChild(preg);
+    var hoja = el("div", "soluciones");
+    hoja.appendChild(el("h2", "", "Soluciones"));
+    hoja.appendChild(sol);
+    cont.appendChild(hoja);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ($("pantalla-test").hidden) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;  // los campos gestionan su Enter
+    var p = lista[pos].p;
+    if (e.key === "Enter" && !respondida && (R.esTexto(p) || R.esCorta(p)) && !(t && t.tagName === "BUTTON")) {
+      e.preventDefault();
+      if (R.esTexto(p)) comprobarTexto(); else verRespuesta();
+      return;
+    }
+    if (e.key === "Enter" && respondida && R.esCorta(p) && t && t.classList && t.classList.contains("punto")) {
+      e.preventDefault(); siguiente(); return;   // en los puntos clave, Espacio marca y Enter pasa a la siguiente
+    }
+    if (respondida && R.esCorta(p) && /^[1-4]$/.test(e.key) && Number(e.key) <= p.puntos_clave.length) {
+      e.preventDefault(); alternarPunto(Number(e.key) - 1); return;
+    }
+    if (e.key === "Enter") {
+      // Varias correctas: Enter comprueba también con el foco en una casilla (Espacio la marca).
+      if (!respondida && R.esMulti(p) && !(t && t.tagName === "BUTTON" && !t.classList.contains("opcion"))) {
+        e.preventDefault(); comprobarMulti(); return;
+      }
+      if (t && t.tagName === "BUTTON") return;           // el botón enfocado ya se activa solo
+      if (respondida) { e.preventDefault(); siguiente(); }
+      return;
+    }
+    if (respondida) return;
+    var tecla = e.key.toLowerCase();
+    if (tecla === "b") { e.preventDefault(); blanco(); return; }
+    if (R.esMulti(p)) {
+      if (/^[1-4]$/.test(tecla)) { e.preventDefault(); alternar(Number(tecla) - 1); }
+    } else if (p.tipo === "vf") {
+      if (tecla === "v") responderOpcion(0);
+      else if (tecla === "f") responderOpcion(1);
+    } else if (p.opciones && /^[1-4]$/.test(tecla)) {
+      responderOpcion(Number(tecla) - 1);
+    }
+  });
+
+  $("btn-siguiente").addEventListener("click", siguiente);
+  $("btn-blanco").addEventListener("click", blanco);
+  $("btn-fallos").addEventListener("click", repetirFallos);
+  $("btn-todo").addEventListener("click", function () { empezar(todas); });
+  $("btn-docx").addEventListener("click", descargarDocx);
+  $("btn-papel").addEventListener("click", imprimirPapel);
+  $("btn-copiar").addEventListener("click", copiar);
+  Array.prototype.forEach.call($("filtros").querySelectorAll("button"), function (f) {
+    f.addEventListener("click", function () { filtrar(f.dataset.filtro); });
+  });
+
+  var penal = { "ninguna": "sin penalización", "1/3": "cada fallo resta 1/3", "1/4": "cada fallo resta 1/4" };
+  var hayMulti = todas.some(R.esMulti);
+  $("subtitulo").textContent = meta.asignatura + " · " + todas.length + " preguntas · " + (penal[meta.penalizacion] || "") +
+    (hayMulti ? " · varias correctas: " + (R.modoMulti(meta) === "parcial" ? "puntuación parcial" : "todo o nada") : "");
+  papel();
+  empezar(todas);
+})();
+</script>
+</body>
+</html>

@@ -6,8 +6,9 @@ Uso:
 
 Solo librería estándar. Inyecta el JSON en assets/plantilla-test.html y copia
 los valores de la paleta elegida (tabla PALETAS, más abajo; son los mismos
-colores que usa creador-apuntes). Antes comprueba el esquema con validar.py: si hay errores, no
-genera nada. Los avisos de patrón no bloquean aquí; se corrigen con validar.py.
+colores que usa creador-apuntes). Antes comprueba el esquema con validar.py (y, con varias
+correctas, el reparto de las correctas): si hay errores, no genera nada. Los avisos de patrón
+no bloquean aquí; se corrigen con validar.py.
 
 El HTML resultante incluye la pantalla final con la revisión pregunta a pregunta y
 las exportaciones (DOCX y Markdown), generadas en el navegador por el bloque
@@ -177,7 +178,10 @@ def _validar():
 
 def generar(entrada: Path, salida: Path, paleta: str = "neutra") -> Path:
     datos = json.loads(Path(entrada).read_text(encoding="utf-8"))
-    errores = _validar().errores_esquema(datos)
+    validar = _validar()
+    errores = validar.errores_esquema(datos)
+    if not errores:  # con varias correctas, un reparto que se aprueba a ciegas tampoco se genera
+        errores = validar.errores_reparto(datos)
     if errores:
         raise ValueError("El JSON tiene errores; corrígelos con validar.py:\n  - " + "\n  - ".join(errores))
     plantilla = PLANTILLA.read_text(encoding="utf-8")

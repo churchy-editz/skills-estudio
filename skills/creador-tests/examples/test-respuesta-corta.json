@@ -1,0 +1,111 @@
+{
+ "meta": {
+  "titulo": "Hemostasia: respuestas cortas",
+  "asignatura": "Biología",
+  "nivel": "bachillerato",
+  "penalizacion": "ninguna",
+  "dificultad": "progresiva",
+  "fuente": "fuente-hemostasia.md (texto sintético)",
+  "secciones": [
+   "Objetivo y fases",
+   "Hemostasia primaria",
+   "Coagulación",
+   "Calcio y vitamina K",
+   "Retracción y fibrinólisis",
+   "Frenos y hemofilia"
+  ]
+ },
+ "preguntas": [
+  {
+   "tecnica_distractor": null,
+   "id": "r01",
+   "tipo": "respuesta_corta",
+   "nivel_cognitivo": "comprender",
+   "enunciado": "¿Por qué la vasoconstricción no basta para detener la hemorragia?",
+   "respuesta_modelo": "Porque solo reduce el diámetro del vaso y dura poco: disminuye la sangre que se pierde, pero no tapa el agujero, que necesita el tapón de plaquetas.",
+   "puntos_clave": [
+    "Reduce el diámetro del vaso",
+    "Dura poco",
+    "No tapa el agujero: necesita el tapón de plaquetas"
+   ],
+   "dificultad": 1,
+   "seccion": "Objetivo y fases"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "r02",
+   "tipo": "respuesta_corta",
+   "nivel_cognitivo": "comprender",
+   "enunciado": "Explica por qué la formación del tapón plaquetario es un ejemplo de retroalimentación positiva.",
+   "respuesta_modelo": "Las plaquetas que se pegan liberan ADP y tromboxano A2, que atraen y activan a más plaquetas; cuantas más llegan, más señales se liberan, así que el proceso se amplifica a sí mismo.",
+   "puntos_clave": [
+    "Las plaquetas pegadas liberan ADP y tromboxano A2",
+    "Esas señales atraen y activan a más plaquetas",
+    "Cuantas más plaquetas llegan, más señales: el proceso se amplifica"
+   ],
+   "dificultad": 2,
+   "seccion": "Hemostasia primaria"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "r03",
+   "tipo": "respuesta_corta",
+   "nivel_cognitivo": "distinguir",
+   "enunciado": "¿En qué se diferencian el fibrinógeno y la fibrina?",
+   "respuesta_modelo": "El fibrinógeno es una proteína soluble del plasma; la trombina lo convierte en fibrina, que es insoluble y forma la red de filamentos del coágulo.",
+   "puntos_clave": [
+    "El fibrinógeno es soluble y la fibrina, insoluble",
+    "La trombina convierte el fibrinógeno en fibrina",
+    "La fibrina forma la red del coágulo"
+   ],
+   "dificultad": 2,
+   "seccion": "Coagulación"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "r04",
+   "tipo": "respuesta_corta",
+   "nivel_cognitivo": "aplicar",
+   "contexto": "Una persona con una enfermedad hepática grave tiene sangrados que tardan mucho en parar.",
+   "enunciado": "¿Por qué le cuesta tanto coagular?",
+   "respuesta_modelo": "Porque el hígado fabrica los factores de coagulación II, VII, IX y X, y para hacerlo necesita vitamina K; si el hígado falla, faltan esos factores y la cadena de coagulación no se completa.",
+   "puntos_clave": [
+    "El hígado fabrica los factores II, VII, IX y X",
+    "Para fabricarlos necesita vitamina K",
+    "Sin esos factores la cadena de coagulación no se completa"
+   ],
+   "dificultad": 3,
+   "seccion": "Calcio y vitamina K"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "r05",
+   "tipo": "respuesta_corta",
+   "nivel_cognitivo": "ordenar",
+   "enunciado": "Describe qué le pasa al coágulo desde que se forma hasta que desaparece.",
+   "respuesta_modelo": "Primero se retrae, porque las plaquetas tiran de la fibrina y acercan los bordes de la herida; después, cuando ya no hace falta, la plasmina degrada la fibrina y el coágulo se disuelve.",
+   "puntos_clave": [
+    "Se retrae: las plaquetas tiran de la fibrina",
+    "Los bordes de la herida se acercan",
+    "La plasmina degrada la fibrina y el coágulo se disuelve"
+   ],
+   "dificultad": 2,
+   "seccion": "Retracción y fibrinólisis"
+  },
+  {
+   "tecnica_distractor": null,
+   "id": "r06",
+   "tipo": "respuesta_corta",
+   "nivel_cognitivo": "detectar_error",
+   "contexto": "Un compañero escribe: «La antitrombina y la proteína C activan la coagulación para que el coágulo crezca más deprisa».",
+   "enunciado": "¿Qué error comete y cuál es la función real de esas proteínas?",
+   "respuesta_modelo": "Confunde su función: no activan la coagulación, la frenan, y así evitan que se extienda más allá de la zona dañada.",
+   "puntos_clave": [
+    "No la activan: la frenan",
+    "Evitan que la coagulación se extienda más allá de la zona dañada"
+   ],
+   "dificultad": 3,
+   "seccion": "Frenos y hemofilia"
+  }
+ ]
+}

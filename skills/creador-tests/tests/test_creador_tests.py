@@ -500,6 +500,628 @@ class TestExportarResultados(unittest.TestCase):
         self.assertIn("Te adjunto los resultados de mi test de", self.md)
 
 
+# --- Varias correctas (multirrespuesta) ---------------------------------------------------
+
+MULTIPLE = RAIZ / "examples" / "test-multiple.json"
+PATRON = DATOS / "multirrespuesta-patron.json"   # 24/24 con 2 correctas, 19 en A,B, la A siempre
+
+
+class TestMultirrespuesta(unittest.TestCase):
+    def test_patron_de_la_usuaria_da_error(self):
+        errores, avisos, _, _ = validar.analizar(leer(PATRON))
+        texto = "\n".join(errores)
+        self.assertIn("0 de 24 preguntas tienen 1", texto)
+        self.assertIn("La A es correcta en 24 de 24", texto)
+        self.assertIn("A, B en 19 de 24", texto)
+        self.assertTrue(any("empiezan siempre por la A" in a for a in avisos["multirrespuesta"]))
+        self.assertTrue(any('"A, B"' in a and "7,9/10" in a for a in avisos["estrategia_ciega"]), avisos["estrategia_ciega"])
+        r = validar.reparto_multi(leer(PATRON))
+        ciega = dict(r["ciega"])
+        self.assertGreater(ciega["A, B"], 5)
+        self.assertAlmostEqual(ciega["A, B"], 10 * 19 / 24)
+        salida = ejecutar("validar.py", PATRON)
+        self.assertEqual(salida.returncode, 1)
+        self.assertIn("ERRORES (6)", salida.stdout)
+        self.assertIn('siempre "A, B" 7,9/10', salida.stdout)
+
+    def test_no_se_genera_html_con_el_patron(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(ejecutar("generar_html.py", PATRON, Path(tmp) / "p.html").returncode, 1)
+
+    def test_ejemplo_bien_repartido_sin_avisos(self):
+        errores, avisos, nota, cats = validar.analizar(leer(MULTIPLE))
+        self.assertEqual((errores, avisos, nota), ([], {}, 10.0))
+        self.assertIn("estrategia_ciega", cats)
+        r = validar.reparto_multi(leer(MULTIPLE))
+        self.assertEqual(r["n"], 12)
+        self.assertTrue(4 <= r["por_k"][1] <= 8)
+        self.assertTrue(all(nota <= 5 for _, nota in r["ciega"]))
+        self.assertEqual(ejecutar("validar.py", MULTIPLE).returncode, 0)
+
+    def test_puntuacion_todo_o_nada_y_parcial(self):
+        p = validar.puntuar_multi
+        self.assertEqual(p({0, 2}, {0, 2}, "todo_o_nada"), 1)
+        self.assertEqual(p({0, 2}, {0}, "todo_o_nada"), 0)
+        self.assertEqual(p({0, 2}, {0, 1, 2}, "todo_o_nada"), 0)
+        self.assertEqual(p({0, 2}, {0}, "parcial"), 0.5)
+        self.assertEqual(p({0, 2}, {0, 1, 2}, "parcial"), 0.5)
+        self.assertEqual(p({0, 2}, {0, 1}, "parcial"), 0)       # +1/2 -1/2
+        self.assertEqual(p({0, 2}, {1, 3}, "parcial"), 0)       # mínimo 0
+        self.assertEqual(p({1}, {1, 2}, "parcial"), 0)
+        self.assertAlmostEqual(p({0, 1, 3}, {0, 1}, "parcial"), 2 / 3)
+        self.assertEqual(p({0, 2}, set(), "parcial"), 0)
+
+    def _con(self, cambio) -> list[str]:
+        datos = copy.deepcopy(leer(MULTIPLE))
+        cambio(datos)
+        return validar.errores_esquema(datos)
+
+    def test_errores_de_esquema(self):
+        def todas(d): d["preguntas"][1]["correcta"] = [0, 1, 2, 3]
+        def fuera_de_rango(d): d["preguntas"][1]["correcta"] = [0, 1, 2]
+        def sin_rango(d): del d["meta"]["correctas_por_pregunta"]
+        def dice_cuantas(d): d["preguntas"][1]["enunciado"] = "Señala las dos respuestas correctas sobre el objetivo."
+        def tecnica_mal(d): d["preguntas"][1]["tecnica_distractor"] = [None, "generalizacion", "dato_parcial", None]
+        def lista_en_multiple(d): d["preguntas"][1]["tipo"] = "multiple"
+        for cambio, texto in [(todas, "como mucho 3"), (fuera_de_rango, "fuera de meta.correctas_por_pregunta"),
+                              (sin_rango, "correctas_por_pregunta es obligatoria"), (dice_cuantas, "cuántas correctas"),
+                              (tecnica_mal, "null en la posición de cada correcta"),
+                              (lista_en_multiple, "usa el tipo 'multirrespuesta'")]:
+            with self.subTest(cambio.__name__):
+                self.assertTrue(any(texto in e for e in self._con(cambio)), self._con(cambio))
+
+    def test_reglas_antirrepeticion_tambien_aplican(self):
+        datos = copy.deepcopy(leer(MULTIPLE))
+        p = datos["preguntas"][1]                 # correctas A y C
+        p["opciones"][3] = "Nunca"               # muy corta, y absoluta solo en un distractor
+        avisos = validar.avisos_patron(datos)
+        self.assertTrue(any("p02" in a for a in avisos.get("longitud_opciones", [])), avisos)
+        self.assertTrue(any("p02" in a and "nunca" in a for a in avisos.get("absolutas", [])), avisos)
+
+    def test_contiguas_siempre(self):
+        datos = copy.deepcopy(leer(MULTIPLE))
+        for p in datos["preguntas"]:
+            if len(p["correcta"]) == 2:
+                p["correcta"] = [1, 2]
+                p["tecnica_distractor"] = ["concepto_vecino", None, None, "dato_parcial"]
+        avisos = validar.avisos_patron(datos)
+        self.assertTrue(any("letras seguidas" in a for a in avisos["multirrespuesta"]))
+
+    def test_exportar(self):
+        datos = leer(MULTIPLE)
+        avisos = io.StringIO()
+        with contextlib.redirect_stderr(avisos):
+            gift = exportar.a_gift(datos)
+            kahoot = exportar.a_kahoot(datos)
+        self.assertIn("\t~%50%Tapar cuanto antes", gift)
+        self.assertIn("\t~%-50%Impedir de forma definitiva", gift)
+        self.assertIn("\t~%100%El músculo liso", gift)        # una correcta: casillas igualmente (sin "=")
+        self.assertNotIn("\t=", gift)
+        self.assertIn("(puede haber 1 o 2 correctas)", gift)
+        self.assertIn("GIFT no admite \"todo o nada\"", avisos.getvalue())
+        self.assertEqual(len(list(csv.reader(io.StringIO(kahoot)))), 1)  # solo la cabecera
+        self.assertIn("omitidas 12 de varias correctas", avisos.getvalue())
+        parcial = copy.deepcopy(datos)
+        parcial["meta"]["puntuacion_multirrespuesta"] = "parcial"
+        avisos = io.StringIO()
+        with contextlib.redirect_stderr(avisos):
+            exportar.a_gift(parcial)
+        self.assertEqual(avisos.getvalue(), "")
+        anki = exportar.a_anki(datos)
+        self.assertIn("A) Tapar cuanto antes el agujero del vaso; C) Retirar el tapón", anki)
+        quizlet = exportar.a_quizlet(datos).splitlines()
+        self.assertEqual(len(quizlet), 12)
+        self.assertTrue(all(l.count("\t") == 1 for l in quizlet))
+
+    @unittest.skipUnless(importlib.util.find_spec("docx"), "python-docx no instalado")
+    def test_exportar_docx(self):
+        from docx import Document
+        with tempfile.TemporaryDirectory() as tmp:
+            salida = exportar.exportar(MULTIPLE, "docx", Path(tmp) / "t.docx")
+            texto = "\n".join(p.text for p in Document(str(salida)).paragraphs)
+        self.assertIn("(puede haber 1 o 2 correctas)", texto)
+        self.assertIn("A) Factores II y VII; D) Factores IX y X", texto)
+
+
+class TestPuntuacionMultiEnJs(unittest.TestCase):
+    """La lógica del HTML (Node) puntúa igual que validar.py y resume bien el intento."""
+
+    @classmethod
+    def setUpClass(cls):
+        exigir(shutil.which("node"), "Node.js")
+        with tempfile.TemporaryDirectory() as tmp:
+            html_test = generar_html.generar(MULTIPLE, Path(tmp) / "m.html", "ciencias")
+            r = subprocess.run(["node", str(HARNESS.with_name("puntuar_multi.js")), str(html_test)],
+                               check=True, capture_output=True, text=True, encoding="utf-8")
+        cls.res = json.loads(r.stdout)
+
+    def test_igual_que_python(self):
+        for c in self.res["casos"]:
+            with self.subTest(c):
+                esperado = validar.puntuar_multi(set(c["correctas"]), set(c["marcadas"]), c["modo"])
+                puntos = c["puntos"] if c["puntos"] is not None else 0
+                self.assertAlmostEqual(puntos, esperado)
+                if not c["marcadas"]:
+                    self.assertEqual(c["estado"], "blanco")
+                elif esperado == 1:
+                    self.assertEqual(c["estado"], "acierto")
+                elif esperado == 0:
+                    self.assertEqual(c["estado"], "fallo")
+                else:
+                    self.assertEqual(c["estado"], "parcial")
+
+    def test_nota_del_intento(self):
+        # Parcial: (1 + 0,5 + 0 + 0) / 4; la penalización 1/3 no se aplica a estas preguntas.
+        self.assertEqual(self.res["parcial"]["nota"], "3,75 / 10")
+        self.assertEqual(self.res["parcial"]["linea"], "1 correcta · 1 parcial · 1 incorrecta · 1 en blanco de 4")
+        # Todo o nada: (1 - 1/3 - 1/3 + 0) / 4.
+        self.assertEqual(self.res["todo_o_nada"]["nota"], "0,83 / 10")
+        self.assertIn("solo puntúan si marcas exactamente las correctas", self.res["todo_o_nada"]["penalizacion"])
+        md = self.res["parcial"]["markdown"]
+        self.assertIn("### 2. ◐ Parcial · S", md)
+        self.assertIn("- Te faltó marcar: c\n- Puntos: 0,5 de 1", md)
+        self.assertIn("- Marcaste de más: c", md)
+        self.assertIn("[puede haber 1 o 2 correctas]", md)
+        self.assertEqual(self.res["indicaciones"][0], "Marca 1 o 2 respuestas: puede haber una o dos correctas.")
+
+
+# Responde las de varias correctas: i % 4 == 0 exactas con el teclado (1-4 y Enter); 1, todas las
+# correctas y una incorrecta con clics; 2, en blanco con B; 3, solo la primera correcta. Guarda en
+# <body data-multi> lo marcado y las marcas que pone cada opción tras comprobar.
+CONDUCTOR_MULTI = """<script>
+(function () {
+  var datos = JSON.parse(document.getElementById("datos-test").textContent);
+  var porEnunciado = {};
+  datos.preguntas.forEach(function (p) { porEnunciado[p.enunciado.replace(/\\s+/g, " ").trim()] = p; });
+  function tecla(k) { document.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); }
+  var registro = [];
+  var n = Number(document.getElementById("progreso").getAttribute("aria-valuemax"));
+  for (var i = 0; i < n; i++) {
+    var p = porEnunciado[document.getElementById("enunciado").textContent.replace(/\\s+/g, " ").trim()];
+    var botones = document.querySelectorAll("#respuestas .opcion");
+    var orig = [];
+    for (var k = 0; k < botones.length; k++) orig.push(p.opciones.indexOf(botones[k].querySelector(".texto").textContent));
+    var indicacion = document.getElementById("indicacion").textContent;
+    var casillas = Array.prototype.every.call(botones, function (b) { return b.getAttribute("role") === "checkbox"; });
+    var quiero = [], modo = i % 4;
+    if (modo === 0) quiero = p.correcta.slice();
+    if (modo === 1) quiero = p.correcta.concat([[0, 1, 2, 3].filter(function (x) { return p.correcta.indexOf(x) < 0; })[0]]);
+    if (modo === 3) quiero = [p.correcta[0]];
+    var pos = quiero.map(function (o) { return orig.indexOf(o); });
+    if (modo === 0) { pos.forEach(function (k) { tecla(String(k + 1)); }); tecla("Enter"); }
+    else if (modo === 2) tecla("b");
+    else { pos.forEach(function (k) { botones[k].click(); }); document.getElementById("btn-comprobar").click(); }
+    var marcas = {};
+    for (k = 0; k < botones.length; k++) {
+      var c = ["es-correcta", "es-falta", "es-fallo"].filter(function (x) { return botones[k].classList.contains(x); });
+      marcas[orig[k]] = [c[0] || "", botones[k].querySelector(".marca").textContent];
+    }
+    registro.push({ id: p.id, marcadas: quiero, marcas: marcas, indicacion: indicacion, casillas: casillas,
+      veredicto: document.querySelector("#feedback .veredicto").textContent });
+    document.getElementById("btn-siguiente").click();
+  }
+  document.body.dataset.multi = JSON.stringify(registro);
+})();
+</script>"""
+
+
+class TestMultirrespuestaEnNavegador(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        exigir(navegador(), "Chrome, Chromium o Edge (o la variable CHROME con su ruta)")
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.datos = {p["id"]: p for p in leer(MULTIPLE)["preguntas"]}
+        cls.doms = {}
+        for modo in ("todo_o_nada", "parcial"):
+            fuente = leer(MULTIPLE)
+            fuente["meta"]["puntuacion_multirrespuesta"] = modo
+            entrada = Path(cls.tmp.name) / f"{modo}.json"
+            entrada.write_text(json.dumps(fuente, ensure_ascii=False), encoding="utf-8")
+            pagina = generar_html.generar(entrada, Path(cls.tmp.name) / f"{modo}.html", "ciencias")
+            texto = pagina.read_text(encoding="utf-8")
+            cierre = texto.rfind("</body>")
+            pagina.write_text(texto[:cierre] + CONDUCTOR_MULTI + texto[cierre:], encoding="utf-8")
+            with tempfile.TemporaryDirectory() as perfil:
+                r = subprocess.run([navegador(), "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-data-dir={perfil}",
+                                    "--virtual-time-budget=5000", "--dump-dom", pagina.resolve().as_uri()],
+                                   capture_output=True, timeout=120)
+            cls.doms[modo] = r.stdout.decode("utf-8", "replace")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def registro(self, modo):
+        return json.loads(html.unescape(re.search(r'data-multi="([^"]*)"', self.doms[modo]).group(1)))
+
+    def test_casillas_y_marcas_tras_comprobar(self):
+        registro = self.registro("todo_o_nada")
+        self.assertEqual(len(registro), 12)
+        for r in registro:
+            p = self.datos[r["id"]]
+            with self.subTest(r["id"]):
+                self.assertTrue(r["casillas"])
+                self.assertEqual(r["indicacion"], "Marca 1 o 2 respuestas: puede haber una o dos correctas.")
+                for o in range(4):
+                    clase, texto = r["marcas"][str(o)]
+                    buena, marcada = o in p["correcta"], o in r["marcadas"]
+                    if buena and marcada:
+                        self.assertEqual((clase, texto), ("es-correcta", "Correcta · la marcaste"))
+                    elif buena:
+                        self.assertEqual((clase, texto), ("es-falta", "Correcta · no la marcaste") if r["marcadas"]
+                                         else ("es-correcta", "Correcta"))
+                    elif marcada:
+                        self.assertEqual((clase, texto), ("es-fallo", "Incorrecta · la marcaste"))
+                    else:
+                        self.assertEqual((clase, texto), ("", ""))
+
+    def _estados(self, modo):
+        esperados = []
+        for r in self.registro(modo):
+            p = self.datos[r["id"]]
+            puntos = validar.puntuar_multi(set(p["correcta"]), set(r["marcadas"]), modo)
+            esperados.append("blanco" if not r["marcadas"] else "acierto" if puntos == 1
+                             else "fallo" if puntos == 0 else "parcial")
+        return esperados
+
+    def test_revision_y_nota(self):
+        for modo in ("todo_o_nada", "parcial"):
+            with self.subTest(modo):
+                dom = self.doms[modo]
+                items = items_revision(dom)
+                esperados = self._estados(modo)
+                self.assertEqual([i["estado"] for i in items], esperados)
+                registro = self.registro(modo)
+                veredictos = {"acierto": "Correcto.", "fallo": "Incorrecto.", "blanco": "En blanco."}
+                for r, e in zip(registro, esperados):
+                    self.assertEqual(r["veredicto"], veredictos.get(e, "Parcial: 0,5 de 1 punto."))
+                puntos = [validar.puntuar_multi(set(self.datos[r["id"]]["correcta"]), set(r["marcadas"]), modo)
+                          for r in registro]
+                nota = re.search(r'id="nota">(.*?)<', dom).group(1)
+                self.assertEqual(nota, f"{round(sum(puntos) / 12 * 10, 2):g}".replace(".", ",") + " / 10")
+                for i in items:
+                    if i["estado"] in ("fallo", "parcial"):
+                        p = self.datos[i["id"]]
+                        self.assertEqual(i["filas"]["Correctas"], " · ".join(p["opciones"][k] for k in sorted(p["correcta"])))
+                        self.assertTrue("Te faltó marcar" in i["filas"] or "Marcaste de más" in i["filas"])
+        self.assertIn("parcial", self._estados("parcial"))
+        self.assertNotIn("parcial", self._estados("todo_o_nada"))
+        self.assertRegex(self.doms["parcial"], r'data-filtro="parcial" aria-pressed="false">Solo parciales \(\d+\)')
+
+
+# --- Solo huecos y respuesta corta -------------------------------------------------------
+
+HUECOS = RAIZ / "examples" / "test-huecos.json"
+CORTA = RAIZ / "examples" / "test-respuesta-corta.json"
+
+
+class TestHuecosYCortaValidar(unittest.TestCase):
+    def test_ejemplos_sin_avisos(self):
+        for fuente in (HUECOS, CORTA):
+            with self.subTest(fuente.name):
+                errores, avisos, nota, cats = validar.analizar(leer(fuente))
+                self.assertEqual((errores, avisos, nota), ([], {}, 10.0))
+        self.assertIn("huecos", validar.analizar(leer(HUECOS))[3])
+        self.assertIn("respuesta_corta", validar.analizar(leer(CORTA))[3])
+        self.assertNotIn("tecnica_distractor", validar.analizar(leer(CORTA))[3])
+
+    def _huecos(self, cambio):
+        datos = copy.deepcopy(leer(HUECOS))
+        cambio(datos)
+        return validar.errores_esquema(datos), (validar.avisos_patron(datos) if not validar.errores_esquema(datos) else {})
+
+    def test_errores_de_esquema_huecos(self):
+        def pocos(d): d["preguntas"][1]["enunciado"] = "Solo ___ y ___ huecos."; d["preguntas"][1]["correcta"] = [["a"], ["b"]]
+        def desalineada(d): d["preguntas"][1]["correcta"] = [["endotelio"], ["colágeno"]]
+        def sin_distractores(d): del d["preguntas"][0]["distractores_banco"]
+        def distractor_correcto(d): d["preguntas"][0]["distractores_banco"] = ["calibre"]
+        def sin_banco(d): d["meta"]["banco_palabras"] = False; del d["preguntas"][0]["distractores_banco"]
+        casos = [(pocos, "entre 3 y 6 huecos"), (desalineada, "una lista de respuestas aceptadas por hueco"),
+                 (sin_distractores, "distractores_banco"), (distractor_correcto, "es una respuesta aceptada")]
+        for cambio, texto in casos:
+            with self.subTest(cambio.__name__):
+                errores, _ = self._huecos(cambio)
+                self.assertTrue(any(texto in e for e in errores), errores)
+        self.assertEqual(self._huecos(sin_banco)[0], [])   # sin banco, los distractores no hacen falta
+
+    def test_avisos_huecos(self):
+        def trivial(d): d["preguntas"][0]["enunciado"] = "El músculo liso ___ contrae y reduce su diámetro."; d["preguntas"][0]["correcta"] = ["se"]
+        def ya_escrito(d): d["preguntas"][4]["enunciado"] = "La trombina convierte el fibrinógeno en filamentos de ___, y la fibrina forma la red."
+        def articulo(d): d["preguntas"][4]["enunciado"] = "La trombina convierte una proteína soluble en la ___."
+        for cambio, texto in [(trivial, "no es un concepto clave"), (ya_escrito, "ya aparece escrito"),
+                              (articulo, "justo delante")]:
+            with self.subTest(cambio.__name__):
+                errores, avisos = self._huecos(cambio)
+                self.assertEqual(errores, [])
+                self.assertTrue(any(texto in a for a in avisos.get("huecos", [])), avisos)
+        # Sin banco de palabras, el artículo delante no permite elegir entre opciones: no avisa.
+        def articulo_sin_banco(d):
+            articulo(d)
+            d["meta"]["banco_palabras"] = False
+        self.assertNotIn("huecos", self._huecos(articulo_sin_banco)[1])
+
+    def _corta(self, cambio):
+        datos = copy.deepcopy(leer(CORTA))
+        cambio(datos["preguntas"][0])
+        errores = validar.errores_esquema(datos)
+        return errores, ({} if errores else validar.avisos_patron(datos))
+
+    def test_errores_y_avisos_respuesta_corta(self):
+        def sin_modelo(q): del q["respuesta_modelo"]
+        def un_punto(q): q["puntos_clave"] = ["Reduce el diámetro del vaso"]
+        def cinco(q): q["puntos_clave"] = q["puntos_clave"] + ["Dura muy poco tiempo", "Es un espasmo vascular"]
+        def fuera_del_modelo(q): q["puntos_clave"][1] = "Lo provoca la adrenalina"
+        def con_correcta(q): q["correcta"] = ["x"]
+        for cambio, texto in [(sin_modelo, "respuesta_modelo"), (un_punto, "de 2 a 4"), (cinco, "de 2 a 4"),
+                              (fuera_del_modelo, "no está en la respuesta modelo"), (con_correcta, "no lleva 'correcta'")]:
+            with self.subTest(cambio.__name__):
+                self.assertTrue(any(texto in e for e in self._corta(cambio)[0]), self._corta(cambio)[0])
+        def generico(q): q["puntos_clave"][0] = "Reduce el diámetro del vaso, etc."   # está en el modelo, pero es vago
+        errores, avisos = self._corta(generico)
+        self.assertEqual(errores, [])
+        self.assertTrue(any("genérico" in a for a in avisos["respuesta_corta"]), avisos)
+
+    def test_exportar(self):
+        avisos = io.StringIO()
+        with contextlib.redirect_stderr(avisos):
+            gift_h = exportar.a_gift(leer(HUECOS))
+            gift_c = exportar.a_gift(leer(CORTA))
+            exportar.a_kahoot(leer(HUECOS))
+            exportar.a_kahoot(leer(CORTA))
+        for n in range(1, 5):
+            self.assertIn(f"::h04-{n}::", gift_h)
+        self.assertIn("se une al factor (1) {=VII =7 =siete####", gift_h)
+        self.assertIn("se une al factor (1) …, y la intrínseca empieza con el factor (2) {=XII", gift_h)
+        self.assertIn("::r01::¿Por qué la vasoconstricción no basta para detener la hemorragia? {####Respuesta modelo\\: ", gift_c)
+        self.assertEqual(gift_c.count("::r0"), 6)
+        self.assertIn("omitidas 8 de huecos", avisos.getvalue())
+        self.assertIn("omitidas 6 de respuesta corta", avisos.getvalue())
+        anki = exportar.a_anki(leer(HUECOS))
+        self.assertIn("(1) _____", anki)
+        self.assertIn("Banco de palabras: ", anki)
+        self.assertIn("(1) endotelio · (2) colágeno · (3) von Willebrand / Willebrand", anki)
+        quizlet = exportar.a_quizlet(leer(CORTA)).splitlines()
+        self.assertEqual(len(quizlet), 6)
+        self.assertIn("Puntos clave: Reduce el diámetro del vaso; Dura poco;", quizlet[0])
+
+    @unittest.skipUnless(importlib.util.find_spec("docx"), "python-docx no instalado")
+    def test_exportar_docx(self):
+        from docx import Document
+        with tempfile.TemporaryDirectory() as tmp:
+            texto = "\n".join(p.text for p in Document(str(exportar.exportar(HUECOS, "docx", Path(tmp) / "h.docx"))).paragraphs)
+            corta = "\n".join(p.text for p in Document(str(exportar.exportar(CORTA, "docx", Path(tmp) / "c.docx"))).paragraphs)
+        self.assertIn("(1) ______________", texto)
+        self.assertIn("Banco de palabras:", texto)
+        self.assertIn("_" * 70, corta)
+        self.assertIn("Puntos clave: Reduce el diámetro del vaso", corta)
+
+
+class TestHuecosYCortaEnJs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        exigir(shutil.which("node"), "Node.js")
+        with tempfile.TemporaryDirectory() as tmp:
+            html_test = generar_html.generar(HUECOS, Path(tmp) / "h.html", "ciencias")
+            r = subprocess.run(["node", str(HARNESS.with_name("puntuar_huecos_corta.js")), str(html_test)],
+                               check=True, capture_output=True, text=True, encoding="utf-8")
+        cls.res = json.loads(r.stdout)
+
+    def test_correccion_de_huecos(self):
+        h = {(c["valor"], c["aceptadas"][0]): c for c in self.res["huecos"]}
+        self.assertTrue(h[("FIBRINOGENO", "fibrinógeno")]["ok"])                  # sin tildes ni mayúsculas
+        self.assertTrue(h[("  fibrinógeno. ", "fibrinógeno")]["ok"])             # puntuación y espacios de los extremos
+        self.assertTrue(h[("Tromboxano", "tromboxano A2")]["ok"])                # sinónimo de la lista
+        self.assertTrue(h[("7", "VII")]["ok"])
+        for valor in ("fibrinojeno", "plasminogenos"):                           # una letra: fallo con sugerencia
+            c = next(x for x in self.res["huecos"] if x["valor"] == valor)
+            self.assertFalse(c["ok"])
+            self.assertEqual(c["sugerencia"], c["aceptadas"][0])
+        self.assertIsNone(h[("trombina", "plasmina")]["sugerencia"])
+        self.assertIsNone(h[("Y", "X")]["sugerencia"])                           # palabras de 1-2 letras: sin sugerencia
+        self.assertTrue(h[("", "fibrina")]["vacio"])
+
+    def test_texto_cada_hueco_puntua(self):
+        t = self.res["texto"]
+        self.assertEqual((t["estado"], t["peso"], t["aciertos"]), ("parcial", 4, 2))
+        self.assertAlmostEqual(t["puntos"], 2 - 1 / 3)                            # el mal rellenado resta; el vacío no
+        self.assertEqual(t["detalle"][2]["sugerencia"], "tres")
+
+    def test_respuesta_corta_autoevaluacion(self):
+        en_blanco, escrita = self.res["corta"]
+        self.assertTrue(all(c["estado"] == "blanco" for c in en_blanco))
+        self.assertEqual([c["estado"] for c in escrita], ["fallo", "parcial", "parcial", "acierto"])
+        self.assertAlmostEqual(escrita[2]["puntos"], 2 / 3)
+
+    def test_resumen_y_markdown(self):
+        r = self.res["resumen"]
+        # Pesos: texto 4 + corta 1 + corta 1 + hueco 1 = 7. Puntos: 2 - 1/3 + 2/3 + 0 - 1/3 = 2.
+        self.assertEqual(r["nota"], "2,86 / 10")
+        self.assertIn("cada hueco cuenta un punto", r["penalizacion"])
+        self.assertIn("Corrige también mis respuestas escritas", r["mensaje"])
+        md = self.res["markdown"]
+        self.assertIn("## Mis respuestas escritas (para corregirlas)", md)
+        self.assertIn("- Mi respuesta, tal cual la escribí:\n  > Porque A.\n  > Y también B, creo.", md)
+        self.assertIn("- Puntos clave: ✓ A · ✓ B · ○ C", md)
+        self.assertIn("a [hueco 1] b [hueco 2] c [hueco 3] d [hueco 4].", md)
+        self.assertIn("- Hueco 3: ✗ tes → tres (¿quisiste decir «tres»?", md)
+        self.assertIn("- Ojo: ¿quisiste decir «fibrinógeno»?", md)
+        fallé = md.split("## Preguntas que fallé o dejé en blanco")[1].split("## Mis respuestas escritas")[0]
+        self.assertNotIn("¿Por qué?", fallé)                                    # las escritas van aparte
+        self.assertEqual(self.res["sinHuecos"], ["a [hueco] b", "a [hueco 1] b [hueco 2] c"])
+
+    @unittest.skipUnless(importlib.util.find_spec("docx"), "python-docx no instalado")
+    def test_docx(self):
+        import base64
+        from docx import Document
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "r.docx"
+            ruta.write_bytes(base64.b64decode(self.res["docx"]))
+            with zipfile.ZipFile(ruta) as z:
+                self.assertIsNone(z.testzip())
+            parrafos = [(p.style.name, p.text) for p in Document(str(ruta)).paragraphs]
+        h1 = [t for s, t in parrafos if s == "Heading 1"]
+        self.assertIn("Mis respuestas escritas (para corregirlas)", h1)
+        textos = [t for _, t in parrafos]
+        self.assertIn("Porque A.", textos)
+        self.assertIn("Y también B, creo.", textos)                             # una línea por párrafo, tal cual
+
+
+# Contesta el test de huecos: sueltos (i % 4) 0 bien escrito sin tildes y en mayúsculas, 1 con el banco,
+# 2 con una letra mal, 3 en blanco; textos (i % 2) 0 todo bien con Enter entre huecos, 1 el primero con el
+# banco, el segundo con una letra mal y el resto vacíos. Respuesta corta (i % 3): 0 escribe y marca todos los
+# puntos con el teclado, 1 escribe y marca el primero con clic, 2 en blanco.
+CONDUCTOR_HUECOS = """<script>
+(function () {
+  var datos = JSON.parse(document.getElementById("datos-test").textContent);
+  var por = {};
+  datos.preguntas.forEach(function (p) { por[p.id] = p; });
+  function tecla(k, en) { (en || document).dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); }
+  function sinTildes(s) { return s.normalize("NFD").replace(/[\\u0300-\\u036f]/g, ""); }
+  function chip(palabra) {
+    var c = Array.prototype.filter.call(document.querySelectorAll(".chip"), function (b) { return b.textContent === palabra; })[0];
+    c.click();
+  }
+  function malUnaLetra(s) { return s.slice(0, -1) + (s.slice(-1) === "x" ? "y" : "x"); }
+  var registro = [], cuentas = { huecos: 0, huecos_texto: 0, respuesta_corta: 0 };
+  var n = Number(document.getElementById("progreso").getAttribute("aria-valuemax"));
+  for (var k = 0; k < n; k++) {
+    var p = por[document.getElementById("enunciado").dataset.id], i = cuentas[p.tipo]++, r = { id: p.id, tipo: p.tipo };
+    if (p.tipo === "huecos") {
+      var modo = i % 4; r.modo = modo;
+      if (modo === 3) document.getElementById("btn-blanco").click();
+      else {
+        if (modo === 1) chip(p.correcta[0]);
+        else document.getElementById("campo-hueco").value = modo === 0 ? sinTildes(p.correcta[0]).toUpperCase() : malUnaLetra(p.correcta[0]);
+        document.getElementById("btn-comprobar").click();
+      }
+      r.banco = Array.prototype.map.call(document.querySelectorAll(".chip"), function (b) { return b.textContent; });
+    } else if (p.tipo === "huecos_texto") {
+      var campos = document.querySelectorAll(".hueco-campo");
+      r.modo = i % 2;
+      if (r.modo === 0) {
+        for (var j = 0; j < campos.length; j++) { campos[j].focus(); campos[j].value = p.correcta[j][0]; tecla("Enter", campos[j]); }
+        r.foco_tras_enter = document.activeElement && document.activeElement.className;
+      } else {
+        campos[0].focus(); chip(p.correcta[0][0]);
+        campos[1].value = malUnaLetra(p.correcta[1][0]);
+        document.getElementById("btn-comprobar").click();
+      }
+      r.soluciones = Array.prototype.map.call(document.querySelectorAll(".hueco-sol"), function (s) { return s.textContent; });
+      r.valores = Array.prototype.map.call(campos, function (c) { return c.value; });
+    } else {
+      r.modo = i % 3;
+      r.texto = r.modo === 2 ? "" : "Mi respuesta " + (k + 1) + ":\\nlínea dos.";
+      document.getElementById("campo-corta").value = r.texto;
+      document.getElementById("btn-ver").click();
+      if (r.modo === 0) for (var m = 1; m <= p.puntos_clave.length; m++) tecla(String(m));
+      if (r.modo === 1) document.querySelectorAll(".autoeval .punto")[0].click();
+      r.cuenta = (document.getElementById("autoeval-cuenta") || {}).textContent || null;
+    }
+    r.feedback = document.getElementById("feedback").textContent;
+    registro.push(r);
+    document.getElementById("btn-siguiente").click();
+  }
+  document.body.dataset.registro = JSON.stringify(registro);
+})();
+</script>"""
+
+
+def conducir(fuente: Path, carpeta: Path) -> str:
+    pagina = generar_html.generar(fuente, carpeta / (fuente.stem + ".html"), "ciencias")
+    texto = pagina.read_text(encoding="utf-8")
+    cierre = texto.rfind("</body>")
+    pagina.write_text(texto[:cierre] + CONDUCTOR_HUECOS + texto[cierre:], encoding="utf-8")
+    with tempfile.TemporaryDirectory() as perfil:
+        r = subprocess.run([navegador(), "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-data-dir={perfil}",
+                            "--virtual-time-budget=5000", "--dump-dom", pagina.resolve().as_uri()],
+                           capture_output=True, timeout=120)
+    return r.stdout.decode("utf-8", "replace")
+
+
+class TestHuecosYCortaEnNavegador(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        exigir(navegador(), "Chrome, Chromium o Edge (o la variable CHROME con su ruta)")
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.dom_h = conducir(HUECOS, Path(cls.tmp.name))
+        cls.dom_c = conducir(CORTA, Path(cls.tmp.name))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    @staticmethod
+    def registro(dom):
+        return json.loads(html.unescape(re.search(r'data-registro="([^"]*)"', dom).group(1)))
+
+    def test_huecos(self):
+        datos = {p["id"]: p for p in leer(HUECOS)["preguntas"]}
+        registro = self.registro(self.dom_h)
+        self.assertEqual(len(registro), 8)
+        esperado, puntos, pesos = {}, 0, 0
+        for r in registro:
+            p = datos[r["id"]]
+            with self.subTest(r["id"]):
+                if r["tipo"] == "huecos":
+                    # Banco: la respuesta y sus distractores, sin nada más.
+                    self.assertEqual(sorted(r["banco"]), sorted([p["correcta"][0]] + p["distractores_banco"]))
+                    esperado[r["id"]] = ["acierto", "acierto", "fallo", "blanco"][r["modo"]]
+                    puntos += r["modo"] in (0, 1)
+                    pesos += 1
+                    if r["modo"] == 2:
+                        self.assertIn(f"¿Quisiste decir «{p['correcta'][0]}»?", r["feedback"])
+                else:
+                    k = len(p["correcta"])
+                    pesos += k
+                    if r["modo"] == 0:
+                        esperado[r["id"]] = "acierto"
+                        puntos += k
+                        self.assertEqual(r["soluciones"], ["✓ Correcto"] * k)
+                    else:
+                        esperado[r["id"]] = "parcial"
+                        puntos += 1
+                        self.assertEqual(r["valores"][0], p["correcta"][0][0])   # puesto con el banco
+                        self.assertEqual(r["soluciones"][0], "✓ Correcto")
+                        self.assertEqual(r["soluciones"][1], f"✗ Era: {p['correcta'][1][0]} (por una letra)")
+                        self.assertTrue(all(s.startswith("Era: ") for s in r["soluciones"][2:]))
+                        self.assertIn(f"Parcial: 1 de {k} huecos.", r["feedback"])
+                        self.assertIn(f"Hueco 2: ¿quisiste decir «{p['correcta'][1][0]}»?", r["feedback"])
+        items = items_revision(self.dom_h)
+        self.assertEqual({i["id"]: i["estado"] for i in items}, esperado)
+        for i in items:
+            if i["estado"] == "parcial":
+                self.assertIn("Hueco 1", i["filas"])
+                self.assertIn("Puntos", i["filas"])
+        nota = re.search(r'id="nota">(.*?)<', self.dom_h).group(1)
+        self.assertEqual(nota, f"{round(puntos / pesos * 10, 2):g}".replace(".", ",") + " / 10")
+
+    def test_respuesta_corta(self):
+        datos = {p["id"]: p for p in leer(CORTA)["preguntas"]}
+        registro = self.registro(self.dom_c)
+        self.assertEqual(len(registro), 6)
+        items = {i["id"]: i for i in items_revision(self.dom_c)}
+        puntos = 0
+        for r in registro:
+            p, i = datos[r["id"]], items[r["id"]]
+            k = len(p["puntos_clave"])
+            with self.subTest(r["id"]):
+                self.assertEqual(i["filas"]["Respuesta modelo"], p["respuesta_modelo"])
+                if r["modo"] == 2:
+                    self.assertEqual(i["estado"], "blanco")
+                    self.assertEqual(i["filas"]["Tu respuesta"], "(en blanco)")
+                    continue
+                self.assertIn(p["respuesta_modelo"], r["feedback"])
+                # Tal cual, con su salto de línea (el volcado del DOM de Chrome en Windows lo da como CRLF).
+                self.assertEqual(i["filas"]["Tu respuesta"].replace("\r\n", "\n"), r["texto"])
+                marcados = k if r["modo"] == 0 else 1
+                self.assertEqual(r["cuenta"], f"Autoevaluación: {marcados} de {k} puntos clave.")
+                self.assertEqual(i["filas"]["Autoevaluación"], f"{marcados} de {k} puntos clave")
+                self.assertEqual(i["estado"], "acierto" if marcados == k else "parcial")
+                puntos += marcados / k
+        nota = re.search(r'id="nota">(.*?)<', self.dom_c).group(1)
+        self.assertEqual(nota, f"{round(puntos / 6 * 10, 2):g}".replace(".", ",") + " / 10")
+
+
 class TestPaletasClaroYOscuro(unittest.TestCase):
     """Cada paleta por asignatura tiene modo oscuro, y las dos variantes pasan AA en todas las combinaciones de la plantilla."""
 

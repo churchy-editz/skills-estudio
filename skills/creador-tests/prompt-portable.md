@@ -4,7 +4,7 @@
 
 Estas son las instrucciones completas de la skill, en un solo texto para usarlas en un chat sin soporte de skills (un GPT, un Gem o un proyecto). Donde se habla de scripts (`scripts/…`): si puedes ejecutar código pero no tienes los scripts, o no puedes ejecutar código, aplica a mano las comprobaciones de la sección «Si no puedes ejecutar código», al final de las instrucciones. Los archivos de referencia van como anexos al final.
 
-**Cuándo usarla:** Crea tests para aprender a partir de material de estudio (PDF, DOCX, texto, fotos o los apuntes de creador-apuntes en HTML, DOCX o Markdown). Cada pregunta explica por qué la correcta lo es y por qué falla el distractor más tentador, y las opciones falsas son errores reales de alumno. Mezcla opción múltiple, verdadero/falso, huecos y casos prácticos, y valida la variedad para que el test no tenga forma de molde. Entrega un HTML interactivo (nota, repaso por secciones, repetir fallos, versión imprimible) y el JSON, exportable a Moodle, Kahoot, Anki, Quizlet o Word. Usar cuando el usuario diga "hazme un test de este tema", "genera preguntas tipo test", "examen de prueba de estos apuntes", "quiero practicar con preguntas", "make a quiz from this" o "practice exam questions", o pida un test, un simulacro o preguntas de repaso para estudiar u opositar.
+**Cuándo usarla:** Crea tests para aprender a partir de material de estudio (PDF, DOCX, texto, fotos o los apuntes de creador-apuntes en HTML, DOCX o Markdown). Cada pregunta explica por qué la correcta lo es y por qué falla el distractor más tentador, y las opciones falsas son errores reales de alumno. Mezcla opción múltiple (una o varias correctas), verdadero/falso, huecos, casos prácticos y respuesta corta, y valida la variedad para que el test no tenga forma de molde. Entrega un HTML interactivo (nota, repaso por secciones, repetir fallos, versión imprimible) y el JSON, exportable a Moodle, Kahoot, Anki, Quizlet o Word. Usar cuando el usuario diga "hazme un test de este tema", "genera preguntas tipo test", "examen de prueba de estos apuntes", "quiero practicar con preguntas", "make a quiz from this" o "practice exam questions", o pida un test, un simulacro o preguntas de repaso para estudiar u opositar.
 
 **Requisitos:** Python 3.11 o posterior para validar, generar el HTML y exportar; python-docx solo para exportar a Word.
 
@@ -25,12 +25,14 @@ Acepta PDF, DOCX, texto pegado, fotos de apuntes y los apuntes de creador-apunte
 Hacer UNA pregunta con los valores por defecto y omitir lo que el usuario ya haya dicho:
 
 > ¿Cómo quieres el test? (si te vale el defecto, responde "ok")
-> - Tipos: opción múltiple / verdadero-falso / huecos / casos prácticos / mezcla [defecto: opción múltiple]
+> - Tipos: opción múltiple (1 correcta) / varias correctas (1-2 o 1-3) / verdadero-falso / huecos / casos prácticos / respuesta corta / solo huecos / mezcla [defecto: opción múltiple]
 > - Nº de preguntas [defecto: ~N] (1 por cada 150 palabras del material, entre 10 y 40)
 > - Dificultad: fácil / media / difícil / progresiva [defecto: progresiva]
 > - Penalización por fallo: ninguna / -1/3 / -1/4 [defecto: ninguna]
 
 - N se calcula antes de preguntar y se da como número.
+- Solo si elige solo huecos, añadir a la misma pregunta: "Huecos: sueltos (una frase, un hueco) / texto con varios huecos (un párrafo de 3-6, cada hueco puntúa) / los dos [defecto: los dos]; banco de palabras: sí / no [defecto: sí en ESO y Bachillerato, no en universidad]".
+- Solo si elige varias correctas, añadir a la misma pregunta: "Puntuación: todo o nada (punto solo si marcas exactamente las correctas) / parcial (+1/k por correcta marcada, −1/k por incorrecta, mínimo 0) [defecto: todo o nada]".
 - Si se detecta una oposición, sugerir -1/3 en esa línea.
 - Si no responde o dice "ok", se usan los valores por defecto.
 
@@ -54,7 +56,7 @@ El plan no se entrega. Sirve para que la variedad salga del diseño y no de reto
 
 ### 5. Generar el JSON
 
-Escribir `test-<tema>.json` según el anexo `esquema.md` (`<tema>` en minúsculas, con guiones y sin tildes). Con dificultad progresiva, poner `"dificultad": "progresiva"` en `meta`. Incluir siempre `meta.secciones`.
+Escribir `test-<tema>.json` según el anexo `esquema.md` (`<tema>` en minúsculas, con guiones y sin tildes). Con dificultad progresiva, poner `"dificultad": "progresiva"` en `meta`. Incluir siempre `meta.secciones`. Con varias correctas, el tipo es `multirrespuesta` y `meta` lleva `correctas_por_pregunta` (lo pedido, p. ej. `"1-2"`) y `puntuacion_multirrespuesta`. Un texto con varios huecos es `huecos_texto`; con banco de palabras, `meta.banco_palabras: true` y cada pregunta de huecos lleva 1-2 `distractores_banco`. La respuesta corta es `respuesta_corta`, con `respuesta_modelo` y 2-4 `puntos_clave`.
 
 ### 6. Validar
 
@@ -77,6 +79,9 @@ python scripts/generar_html.py test-<tema>.json test-<tema>.html --paleta <asign
 
 Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra`, `ciencias`, `matematicas`, `historia`, `lengua`, `idiomas`, `derecho`, `economia` y `arte`. Son los mismos colores que usa creador-apuntes, para que apuntes y test combinen. También acepta el nombre de la asignatura (`biologia`, `filosofia`…). El HTML es autocontenido y funciona así:
 - Una pregunta cada vez, con barra de progreso. Se maneja con teclado (`1`-`4`, `V`/`F`, `Enter`, `B` para dejar en blanco) y es accesible (ARIA, foco visible, contraste AA).
+- Huecos: no distingue tildes ni mayúsculas y acepta los sinónimos de la lista. Si falla por una letra, dice "¿Quisiste decir…?" y cuenta como fallo. En un texto con varios huecos, cada hueco es un punto. El banco de palabras rellena el hueco con un clic.
+- Respuesta corta: el alumno escribe, pulsa "Ver respuesta" y marca qué puntos clave ha incluido; la nota de la pregunta es la proporción marcada. Las exportaciones copian lo que escribió tal cual, aparte, para que alguien (por ejemplo, tutor-explicativo) lo corrija de verdad.
+- Varias correctas: casillas, el rango ("Marca 1 o 2 respuestas") bajo el enunciado y botón "Comprobar". El feedback marca con icono y texto las correctas marcadas, las que faltaron y las incorrectas marcadas. Con puntuación parcial aparece el estado "Parcial".
 - Baraja las preguntas y las opciones en cada intento. Con dificultad progresiva, solo baraja dentro de cada nivel.
 - Feedback inmediato con la explicación y la sección de origen.
 - Al final: nota sobre 10 con la penalización, "X correctas · Y incorrectas · Z en blanco de N", desglose por sección ("Repasa: …"), "Repetir solo los fallos" y "Repetir todo", y una revisión pregunta a pregunta: estado con icono y texto, tu respuesta y la correcta con el texto completo, explicación y sección, con filtros por estado y las falladas desplegadas.
@@ -97,6 +102,8 @@ Detalle y ejemplos en el anexo `reglas-preguntas.md`.
 - Nada que no esté en la fuente: ni datos, ni conceptos, ni casos que contradigan el material.
 - Explicación de 1-2 frases: por qué la correcta lo es y por qué falla el distractor más tentador.
 - Cada pregunta lleva la sección de origen en `seccion`.
+- Huecos: el hueco es un concepto clave del tema, nunca un artículo o una palabra de relleno, y la frase no lo delata (ni escrito en otro sitio del texto ni con un artículo delante si hay banco). Los distractores del banco son términos del mismo tema.
+- Respuesta corta: preguntas que piden explicar, comparar o aplicar en 1-2 frases. Los puntos clave son concretos ("la trombina convierte el fibrinógeno en fibrina", no "explica bien el proceso") y todos están en la respuesta modelo.
 
 ### 10. Antirrepetición
 
@@ -106,6 +113,7 @@ Detalle, límites y ejemplos en el anexo `variedad.md`.
 - **Longitud:** la correcta no es la más larga en más del 30 % de las preguntas, y las opciones de una misma pregunta tienen longitud parecida.
 - **Posición:** repartir las correctas entre A y D, sin que ninguna letra pase del 35 % ni haya rachas de 3. Reparto irregular, no uniforme: ninguna letra >35%, pero tampoco todas iguales. En V/F, entre el 40 y el 60 % verdaderas.
 - **Pistas:** sin concordancias que delaten (género, número, "un/una" al final del enunciado). Sin "siempre", "nunca", "todos" o "ninguno" solo en los distractores. Sin una palabra del enunciado que solo se repita en la correcta.
+- **Varias correctas** (`multirrespuesta`): el reparto se planifica antes de redactar, como la posición. Con "1-2", entre el 35 y el 65 % de las preguntas con 1 correcta; cada letra correcta en el 15-60 % de las preguntas; ninguna combinación (p. ej. A+B) en más del 30 %; ni siempre letras seguidas ni siempre empezando por la A. Marcar siempre la combinación más frecuente o "solo A" no puede pasar de 5/10. Los tres primeros son ERROR en `validar.py`, no aviso. El enunciado no dice cuántas correctas tiene esa pregunta ni lo delata con el número gramatical ("¿Qué proteína…?" sugiere una); el rango lo pone el HTML.
 - **Explicaciones:** cada una empieza distinto. Nada de "Esto es así porque…" en todas.
 - **Entre tests:** si el usuario pide otro test del mismo material, no repetir enunciados ni el plan cognitivo. Cambiar el ángulo: más casos donde antes hubo datos, otras secciones como protagonistas, otros distractores.
 
@@ -134,7 +142,9 @@ Word necesita python-docx; si falta, el script da el comando `pip` exacto.
 1. Exportar una primera vez. El script lista las preguntas que no caben y su longitud.
 2. Copiar el test a `test-<tema>-kahoot.json` y reescribir solo esas preguntas para que quepan sin cambiar el sentido. Se quitan rodeos y datos que no deciden la respuesta, se resume el contexto de los casos y las opciones pasan a formato "X: …". La correcta y las técnicas de distractor no cambian.
 3. Validar `test-<tema>-kahoot.json` con `validar.py`, con el tope de la sección 6. Acortar no puede delatar la correcta.
-4. Exportar desde `test-<tema>-kahoot.json`. Solo se omiten las de huecos, que Kahoot no admite. Al usuario se le dice el número exacto: "Exportadas 10 de 12; omitidas 2 de huecos (p03, p08)".
+4. Exportar desde `test-<tema>-kahoot.json`. Solo se omiten las de huecos y las de respuesta corta, que Kahoot no admite, y las de varias correctas: en Kahoot basta con elegir una de las correctas.
+
+En GIFT, un texto con varios huecos sale como una pregunta por hueco y la respuesta corta, como pregunta de ensayo con la respuesta modelo y los puntos clave de retroalimentación. Al usuario se le dice el número exacto: "Exportadas 10 de 12; omitidas 2 de huecos (p03, p08)".
 
 ## Si no puedes ejecutar código
 
@@ -176,20 +186,26 @@ Un test es un archivo `test-<tema>.json` con dos claves: `meta` y `preguntas`. `
 | `fuente` | texto | sí | Archivo o material del que salen las preguntas |
 | `dificultad` | texto | no | `facil`, `media`, `dificil` o `progresiva`. Con `progresiva`, el HTML baraja solo dentro de cada nivel de dificultad para que el orden siga subiendo |
 | `secciones` | lista de textos | no | Secciones del material. Si está, el validador avisa de las secciones sin preguntas |
+| `correctas_por_pregunta` | texto | con `multirrespuesta` | Lo pedido: `"1-2"`, `"1-3"` o `"2-3"`. Nunca todas ni ninguna |
+| `puntuacion_multirrespuesta` | texto | no | `todo_o_nada` (defecto) o `parcial`. Ver "Varias correctas" |
+| `banco_palabras` | booleano | no | `true`: las preguntas de huecos muestran un banco con las respuestas y sus `distractores_banco`. Sin la clave, no hay banco |
 
 #### preguntas[]
 
 | Clave | Tipo | Tipos que la usan | Notas |
 |---|---|---|---|
 | `id` | texto | todos | Único: `p01`, `p02`… |
-| `tipo` | texto | todos | `multiple`, `vf`, `huecos`, `caso` |
+| `tipo` | texto | todos | `multiple` (una correcta), `multirrespuesta` (varias correctas), `vf`, `huecos` (un hueco), `huecos_texto` (párrafo de 3-6 huecos), `caso`, `respuesta_corta` |
 | `nivel_cognitivo` | texto | todos | `recordar`, `comprender`, `distinguir`, `aplicar`, `detectar_error`, `ordenar` |
 | `tecnica_distractor` | lista, texto o null | todos | Ver abajo |
 | `enunciado` | texto | todos | En huecos, con exactamente un `___` |
-| `contexto` | texto | solo `caso` | La situación. Prohibido en los demás tipos |
-| `opciones` | lista de 4 textos | `multiple`, `caso` | Sin repetidas y sin "todas/ninguna de las anteriores" |
-| `correcta` | según tipo | todos | `multiple`/`caso`: índice 0-3. `vf`: `true`/`false`. `huecos`: lista de respuestas aceptadas |
-| `explicacion` | texto | todos | 1-2 frases: por qué la correcta lo es y por qué falla el distractor más tentador |
+| `contexto` | texto | `caso` (obligatorio), `multirrespuesta` y `respuesta_corta` (opcional) | La situación. Prohibido en los demás tipos |
+| `opciones` | lista de 4 textos | `multiple`, `multirrespuesta`, `caso` | Sin repetidas y sin "todas/ninguna de las anteriores" |
+| `correcta` | según tipo | todos | `multiple`/`caso`: índice 0-3. `multirrespuesta`: lista de índices distintos (entre 1 y 3, dentro de `correctas_por_pregunta`). `vf`: `true`/`false`. `huecos`: lista de respuestas aceptadas. `huecos_texto`: una lista de respuestas aceptadas por hueco, en orden. `respuesta_corta`: no lleva |
+| `distractores_banco` | lista de 1-2 textos | `huecos`, `huecos_texto` | Obligatoria si `meta.banco_palabras` es `true`. Palabras del tema que no van en ningún hueco |
+| `respuesta_modelo` | texto | `respuesta_corta` | 1-2 frases que contienen todos los puntos clave |
+| `puntos_clave` | lista de 2-4 textos | `respuesta_corta` | Lo que tiene que aparecer en una buena respuesta, concreto. El alumno marca cuáles ha incluido |
+| `explicacion` | texto | todos (opcional en `respuesta_corta`) | 1-2 frases: por qué la correcta lo es y por qué falla el distractor más tentador |
 | `dificultad` | entero | todos | 1, 2 o 3 |
 | `seccion` | texto | todos | Sección del material de la que sale. Si `meta.secciones` existe, tiene que coincidir con una de ellas |
 
@@ -197,15 +213,33 @@ Un test es un archivo `test-<tema>.json` con dos claves: `meta` y `preguntas`. `
 
 Dice con qué técnica se construyó cada opción falsa (catálogo en `variedad.md`).
 
-- `multiple` y `caso`: lista de 4 elementos alineada con `opciones`, con `null` en la posición de la correcta.
+- `multiple`, `multirrespuesta` y `caso`: lista de 4 elementos alineada con `opciones`, con `null` en la posición de cada correcta.
 - `vf`: si el enunciado es falso, la técnica de la trampa que contiene (texto). Si es verdadero, `null`.
-- `huecos`: `null`.
+- `huecos`, `huecos_texto` y `respuesta_corta`: `null`.
 
 Técnicas válidas: `concepto_vecino`, `inversion_causa_efecto`, `dato_parcial`, `generalizacion`, `error_calculo`, `cifra_cercana`, `orden_alterado`, `intercambio`, `funcion_opuesta`.
 
 ##### Huecos
 
-La comparación del HTML no distingue tildes ni mayúsculas, e ignora la puntuación de los extremos. Hay que incluir todas las formas válidas: sinónimos aceptados por la fuente, cifra y número escrito, número romano y arábigo.
+La comparación del HTML no distingue tildes ni mayúsculas, e ignora la puntuación de los extremos. Hay que incluir todas las formas válidas: sinónimos aceptados por la fuente, cifra y número escrito, número romano y arábigo. Si la respuesta está a una letra de una forma aceptada (de 3 letras o más), el HTML dice "¿Quisiste decir…?" y lo cuenta como fallo: en un término técnico, una letra cambia el significado.
+
+- `huecos_texto`: el enunciado es el párrafo, con 3-6 `___`. Cada hueco es un punto de la nota (la pregunta pesa tanto como huecos tiene); un hueco mal rellenado resta la penalización y uno vacío no.
+- Banco de palabras: el HTML muestra la primera forma de cada respuesta y los `distractores_banco`, barajados. Si la respuesta lleva artículo para no delatar el género ("la fibrina"), el artículo va dentro del hueco y en el banco.
+- `validar.py` avisa si un hueco es una palabra trivial, si la respuesta ya está escrita en el texto o si, con banco, va justo detrás de un artículo.
+
+##### Respuesta corta
+
+El HTML no puede corregir texto libre, así que el alumno se autoevalúa: escribe, pulsa "Ver respuesta", ve la respuesta modelo y marca los puntos clave que ha incluido. La nota de la pregunta es la proporción marcada, sin penalización. Las exportaciones del resultado copian su respuesta tal cual en una sección aparte para que un tutor la corrija. `validar.py` exige respuesta modelo y 2-4 puntos clave contenidos en ella (error) y avisa de los genéricos ("lo explica con claridad").
+
+##### Varias correctas
+
+- El enunciado nunca dice cuántas correctas tiene esa pregunta ("señala las dos…" es error) ni lo delata con el número gramatical. El HTML y las exportaciones añaden el rango de `meta`: "Marca 1 o 2 respuestas: puede haber una o dos correctas".
+- Puntuación por pregunta (k = nº de correctas de esa pregunta):
+  - `todo_o_nada`: 1 punto solo si se marcan exactamente las correctas. Si no, es un fallo y resta la penalización de `meta`.
+  - `parcial`: +1/k por cada correcta marcada y −1/k por cada incorrecta marcada, con mínimo 0. Ya penaliza por sí misma, así que no se le aplica la penalización de `meta`. Entre 0 y 1 cuenta como "Parcial".
+  - Sin nada marcado, en blanco.
+- `validar.py` trata como ERROR el reparto que se aprueba sin leer (umbrales en `variedad.md`), y `generar_html.py` no genera el HTML.
+- Exportación: GIFT con casillas y pesos ±100/k % (Moodle no tiene "todo o nada" en GIFT: se avisa). Kahoot las omite: allí basta con elegir una de las correctas. Anki, Quizlet y Word dan todas las correctas.
 
 #### Un ejemplo de cada tipo
 
@@ -274,8 +308,50 @@ Contenido genérico, solo para mostrar la forma.
       "explicacion": "El aire húmedo toca el cristal frío y su vapor se condensa. El hielo no puede atravesar el vidrio.",
       "dificultad": 3,
       "seccion": "Evaporación y condensación"
+    },
+    {
+      "id": "p05",
+      "tipo": "multirrespuesta",
+      "nivel_cognitivo": "distinguir",
+      "tecnica_distractor": [null, "concepto_vecino", null, "inversion_causa_efecto"],
+      "enunciado": "¿Qué procesos devuelven agua a la atmósfera?",
+      "opciones": ["Evaporación", "Precipitación", "Transpiración de las plantas", "Condensación en las nubes"],
+      "correcta": [0, 2],
+      "explicacion": "Evaporarse y transpirar pasan agua líquida a vapor. La condensación hace lo contrario: el vapor ya está arriba y vuelve a líquido.",
+      "dificultad": 2,
+      "seccion": "Evaporación y condensación"
     }
   ]
+}
+```
+
+Esa última pregunta necesita en `meta` `"correctas_por_pregunta": "1-2"` (y, si se quiere, `"puntuacion_multirrespuesta": "parcial"`).
+
+Un texto con varios huecos (con `"banco_palabras": true` en `meta`) y una respuesta corta:
+
+```json
+{
+  "id": "p06",
+  "tipo": "huecos_texto",
+  "nivel_cognitivo": "ordenar",
+  "tecnica_distractor": null,
+  "enunciado": "El sol calienta el agua del mar, que pasa a vapor por ___. Al subir se enfría y forma nubes por ___, y vuelve al suelo en forma de ___.",
+  "correcta": [["evaporación"], ["condensación"], ["precipitación", "lluvia"]],
+  "distractores_banco": ["sublimación"],
+  "explicacion": "Primero el agua pasa a vapor, luego el vapor vuelve a gotas en las nubes y, por último, cae.",
+  "dificultad": 2,
+  "seccion": "Precipitación"
+},
+{
+  "id": "p07",
+  "tipo": "respuesta_corta",
+  "nivel_cognitivo": "comprender",
+  "tecnica_distractor": null,
+  "enunciado": "¿Por qué se moja por fuera un vaso con hielo en un día caluroso?",
+  "respuesta_modelo": "Porque el vapor de agua del aire se enfría al tocar el cristal frío y se condensa en gotas; el agua no sale del vaso.",
+  "puntos_clave": ["El vapor de agua del aire se enfría al tocar el cristal", "Se condensa en gotas", "El agua no sale del vaso"],
+  "dificultad": 2,
+  "seccion": "Evaporación y condensación"
 }
 ```
 
@@ -454,6 +530,22 @@ Un test en el que todas las preguntas tienen la misma forma se responde por reco
 | Enunciado que termina en artículo | 0 | `pista_gramatical` |
 | Explicaciones con las mismas 3 primeras palabras | máx. 2 | `explicaciones` |
 | Secciones de `meta.secciones` sin preguntas | 0 | `secciones` |
+| Varias correctas: siempre letras seguidas, o siempre empezando por la A | prohibido | `multirrespuesta` |
+| Varias correctas: nota marcando siempre la combinación más frecuente, o "solo A" | ≤ 5/10 | `estrategia_ciega` |
+| Hueco con una palabra trivial (artículo, preposición, "es", "muy"…) | 0 | `huecos` |
+| Respuesta del hueco ya escrita en el enunciado | 0 | `huecos` |
+| Con banco de palabras, artículo justo delante del hueco | 0 | `huecos` |
+| Punto clave genérico en respuesta corta ("lo explica con claridad", "pone un ejemplo") | 0 | `respuesta_corta` |
+
+Con varias correctas, además, estos tres son **ERROR** (no aviso) y bloquean el HTML:
+
+| Qué | Límite |
+|---|---|
+| Nº de correctas | Cada valor permitido entre 0,7/m y 1,3/m de las preguntas (m = valores posibles). Con "1-2": 35-65 % con 1 correcta. Con pocas preguntas se redondea a favor |
+| Cada letra correcta (≥ 8 preguntas) | En el 15-60 % de las preguntas |
+| Una misma combinación (A+B, C…) | ≤ 30 % (mín. 2 preguntas) |
+
+Las demás reglas también valen para este tipo. En longitud, cuenta como "la correcta es la más larga" que todas las correctas sean más largas que todas las incorrectas. Las palabras absolutas y las del enunciado se miran en las incorrectas frente a las correctas.
 
 La puntuación "Variedad: X/10" es la proporción de categorías sin avisos. Se entrega con 10/10: los avisos no se ignoran.
 
@@ -491,6 +583,16 @@ Variar también la forma de las opciones entre preguntas: términos sueltos, cif
 | `funcion_opuesta` | Lo que hace justo lo contrario | un activador en lugar de un inhibidor |
 
 En las preguntas de orden es normal que los tres distractores sean `orden_alterado`. El resto del test compensa.
+
+#### Solo huecos y respuesta corta
+
+Un test solo de huecos tiende al molde: todas las frases con la misma forma y todas de "recordar". Variar el nivel cognitivo también aquí: huecos que piden la consecuencia ("por eso la sangre ___"), el paso siguiente de una secuencia o el término que distingue dos conceptos. Alternar huecos sueltos y textos con varios huecos, y no poner siempre el hueco al final de la frase.
+
+En respuesta corta, rotar lo que se pide: explicar un porqué, comparar dos conceptos, aplicar a un caso, ordenar un proceso, corregir una afirmación errónea.
+
+#### Varias correctas: planificar el reparto
+
+Igual que la posición de la correcta, el reparto se decide en el plan, no al redactar. Con 12 preguntas y "1-2", por ejemplo: 5 con una correcta y 7 con dos; las de dos, en combinaciones distintas (A+C, B+D, C+D, A+D…), no siempre seguidas ni empezando por la A. El informe de `validar.py` muestra el reparto y la nota que sacaría quien marcase siempre lo mismo.
 
 #### Niveles cognitivos
 
