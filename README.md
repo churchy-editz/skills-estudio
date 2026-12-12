@@ -118,7 +118,7 @@ Usa los zips de la página de Releases, no el botón «Code > Download ZIP» de 
 **ChatGPT y Gemini.** Cada skill trae dos portables en su carpeta (`skills/<skill>/`), pensados para chats sin soporte de skills:
 
 1. Crea un GPT o un Gem y pega el contenido de `prompt-portable-lite.md` en el campo de instrucciones. Son menos de 7.500 caracteres: el flujo, las reglas duras, el formato de salida y las comprobaciones principales.
-2. Sube `prompt-portable.md` como archivo de conocimiento. Lleva la skill completa, con todas sus referencias y plantillas, y las instrucciones cortas remiten a él.
+2. Sube `prompt-portable.md` como archivo de conocimiento. Lleva la skill completa, con todas sus referencias y plantillas, y las instrucciones cortas remiten a él. En creador-tests, sube también `assets/plantilla-test.html`: con ella el chat genera el test interactivo en HTML sin ejecutar código.
 
 Sin ejecución de código, los dos indican qué comprobaciones hacer a mano.
 

@@ -88,10 +88,13 @@ Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra
 - Dos exportaciones, sin conexión: "Descargar resultados (Word)", un DOCX con lo que hay que repasar, las falladas y un mensaje listo para un chat (por ejemplo, con tutor-explicativo), y "Copiar para el chat", lo mismo en Markdown.
 - Al imprimir: durante el test, versión en papel con la hoja de soluciones aparte; con el test terminado, la nota y la revisión completa.
 
-### 8. Sin código o sin archivos
+### 8. Entrega: siempre el HTML interactivo
 
-- Sin ejecución de código: entregar el JSON y el test en Markdown, con las preguntas y, al final, las soluciones con su explicación. Aplicar a mano las comprobaciones de `variedad.md`.
-- Sin archivos: solo el Markdown.
+El test se entrega siempre como HTML interactivo, en cualquier entorno (Claude Code, Claude.ai, Gemini, ChatGPT…), sin preguntar si se quiere así. Solo se da en texto en el chat si el usuario lo pide expresamente ("dámelo en texto", "sin HTML").
+
+1. Con ejecución de código: `generar_html.py`, como en la sección 7.
+2. Sin ejecución de código: generar el HTML igualmente. Leer el anexo `plantilla-test.html` y cambiar la cadena exacta `/*DATOS*/` (aparece una sola vez, en `<script type="application/json" id="datos-test">/*DATOS*/</script>`) por el JSON del test, escribiendo cada `<` del JSON como `\u003c`. No se toca nada más de la plantilla: sale con la paleta neutra y el título lo pone la propia plantilla. Antes, aplicar a mano las comprobaciones de `variedad.md`. Entregarlo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas.
+3. Solo si nada de eso es posible: avisar en una línea de que este chat no permite generar el test interactivo y entregarlo en Markdown, con las soluciones y su explicación al final.
 
 ### 9. Calidad de cada pregunta
 
@@ -127,7 +130,7 @@ Además del validador:
 
 ### 12. Entrega
 
-Dar las rutas del HTML y del JSON y el informe de variedad en una línea. Terminar con una sola línea que ofrezca exportar:
+Dar el HTML (ruta, archivo o bloque, según la sección 8), el JSON y el informe de variedad en una línea. Terminar con una sola línea que ofrezca exportar:
 "Si te sirve, lo exporto a Moodle (GIFT), Kahoot (CSV), Anki, Quizlet o a un Word imprimible con las soluciones aparte."
 
 Exportar solo lo que se pida:
@@ -150,9 +153,8 @@ En GIFT, un texto con varios huecos sale como una pregunta por hueco y la respue
 
 `scripts/validar.py` comprueba el test; `generar_html.py` y `exportar.py` producen los archivos. Sin código:
 
-- **Versión interactiva:** el HTML del test (con la nota, la revisión y las exportaciones) solo se genera ejecutando `scripts/generar_html.py`, que usa una plantilla que no va en este portable. Sin código se entrega el test en Markdown.
-
-- **Formato de entrega:** el JSON (si se pueden crear archivos) y el test en Markdown con las soluciones y sus explicaciones al final, como dice la sección 8. Los formatos de exportación (GIFT, CSV de Kahoot…) solo se escriben a mano si el usuario los pide.
+- **Entrega, siempre el HTML interactivo (sección 8):** la plantilla `plantilla-test.html` no va dentro de este portable por tamaño; se sube aparte, como segundo archivo de conocimiento. Léela y cambia la cadena exacta `/*DATOS*/` (aparece una sola vez) por el JSON del test, con cada `<` escrito como `\u003c`, sin tocar nada más. Entrégalo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas. Solo si la plantilla no está entre tus archivos o no hay forma de entregar el HTML, avisa en una línea de que este chat no permite generar el test interactivo y entrega el test en Markdown con las soluciones al final. En texto también, si el usuario lo pide expresamente.
+- **Exportaciones:** los formatos GIFT, CSV de Kahoot, etc. solo se escriben a mano si el usuario los pide.
 - **Errores, que hay que corregir siempre:** cada pregunta tiene `id` único, `tipo`, `nivel_cognitivo`, `enunciado`, `explicacion`, `dificultad` (1-3) y `seccion`; las de opción múltiple y casos, 4 opciones distintas y `correcta` entre 0 y 3; las de huecos, exactamente un `___`; ninguna opción es "todas/ninguna de las anteriores".
 - **Variedad (límites de la tabla del anexo `variedad.md`):**
   - como mucho 2 enunciados con las mismas 3 primeras palabras;

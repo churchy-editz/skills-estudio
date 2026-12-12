@@ -6,7 +6,19 @@ Uso:
 
 Solo librería estándar. Inyecta el JSON en assets/plantilla-test.html y copia
 los valores de la paleta elegida (tabla PALETAS, más abajo; son los mismos
-colores que usa creador-apuntes). Antes comprueba el esquema con validar.py (y, con varias
+colores que usa creador-apuntes).
+
+Marcador del JSON (el único que hace falta rellenar): la cadena exacta /*DATOS*/, que
+aparece una sola vez en la plantilla, dentro de
+    <script type="application/json" id="datos-test">/*DATOS*/</script>
+Se sustituye por el JSON del test tal cual, escribiendo cada "<" como "\\u003c" para que
+ningún texto pueda cerrar la etiqueta <script>. Sin poder ejecutar este script, el HTML
+se genera a mano igual: leer la plantilla, cambiar /*DATOS*/ por el JSON y no tocar nada
+más. Sale con la paleta neutra, que ya va en la plantilla entre las marcas
+"/* paleta clara: inicio */ … fin" y "/* paleta oscura: inicio */ … fin"; este script
+solo cambia ese bloque si se elige otra paleta. El título lo pone el JavaScript de la
+plantilla a partir de meta.titulo. Con --paleta neutra, el resultado es idéntico byte a
+byte a la inserción a mano (lo comprueba test_insercion_a_mano_igual_que_el_script). Antes comprueba el esquema con validar.py (y, con varias
 correctas, el reparto de las correctas): si hay errores, no genera nada. Los avisos de patrón
 no bloquean aquí; se corrigen con validar.py.
 
@@ -17,9 +29,9 @@ las exportaciones (DOCX y Markdown), generadas en el navegador por el bloque
 from __future__ import annotations
 
 import argparse
-import html
 import importlib.util
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -176,6 +188,17 @@ def _validar():
     return modulo
 
 
+MARCADOR = "/*DATOS*/"
+
+
+def insertar_datos(plantilla: str, datos: dict) -> str:
+    """Cambia el marcador /*DATOS*/ por el JSON; "<" se escapa para que ningún texto cierre el <script>."""
+    if plantilla.count(MARCADOR) != 1:
+        raise ValueError(f"La plantilla tiene que tener el marcador {MARCADOR} exactamente una vez.")
+    bloque = json.dumps(datos, ensure_ascii=False, indent=1).replace("<", "\\u003c")
+    return plantilla.replace(MARCADOR, bloque)
+
+
 def generar(entrada: Path, salida: Path, paleta: str = "neutra") -> Path:
     datos = json.loads(Path(entrada).read_text(encoding="utf-8"))
     validar = _validar()
@@ -189,14 +212,11 @@ def generar(entrada: Path, salida: Path, paleta: str = "neutra") -> Path:
         fallos = verificar_contraste(v)
         if fallos:  # no debería pasar con las paletas de la tabla; protege ante cambios en ella
             raise ValueError(f"La paleta «{paleta}» no llega a AA en modo {modo}: " + "; ".join(fallos))
-    # "<" se escapa para que ningún texto pueda cerrar la etiqueta <script>.
-    bloque = json.dumps(datos, ensure_ascii=False, indent=1).replace("<", "\\u003c")
-    resultado = (
-        plantilla.replace("/*PALETA*/", paleta_css(paleta))
-        .replace("/*PALETA_OSCURA*/", paleta_css_oscura(paleta))
-        .replace("<!--TITULO-->", html.escape(datos["meta"]["titulo"]))
-        .replace("/*DATOS*/", bloque)
-    )
+    resultado = insertar_datos(plantilla, datos)
+    resultado = re.sub(r"(/\* paleta clara: inicio \*/\n).*?(\n/\* paleta clara: fin \*/)",
+                       lambda m: m.group(1) + paleta_css(paleta) + m.group(2), resultado, count=1, flags=re.S)
+    resultado = re.sub(r"(/\* paleta oscura: inicio \*/\n).*?(\n/\* paleta oscura: fin \*/)",
+                       lambda m: m.group(1) + paleta_css_oscura(paleta) + m.group(2), resultado, count=1, flags=re.S)
     salida = Path(salida)
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(resultado, encoding="utf-8")

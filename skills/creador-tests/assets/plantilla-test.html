@@ -3,21 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><!--TITULO--></title>
+<title>Test</title>
 <style>
 /* Diseño «Tarjeta»: cada pantalla es una tarjeta sobre un fondo teñido con el color de la asignatura.
    Radios: tarjetas 20px, controles 12px, etiquetas y filtros en píldora.
-   Colores: los rellena generar_html.py (paleta por asignatura, modo claro y oscuro, contraste AA
-   verificado en verificar_contraste()); aquí solo se tiñe con color-mix hasta el 14 % como mucho. */
+   Colores: entre las marcas «paleta clara/oscura: inicio … fin» va la paleta neutra, para que la plantilla
+   funcione tal cual con solo insertar el JSON en su marcador (ver generar_html.py). generar_html.py cambia ese bloque por la paleta
+   de la asignatura (modo claro y oscuro, contraste AA verificado en verificar_contraste()); aquí solo se tiñe
+   con color-mix hasta el 14 % como mucho. */
 :root {
-/*PALETA*/
+/* paleta clara: inicio */
+  --fondo: #ffffff;
+  --texto: #1f1f1f;
+  --def: #1f5f8b;
+  --ejemplo: #2e6b30;
+  --ojo: #a3261b;
+  --clave: #7a4b00;
+  --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --pagina: #eff4f7;
+  --texto-suave: #646464;
+  --linea: #dbdbdb;
+  --pista: #e0e9ef;
+  --sobre: #ffffff;
+/* paleta clara: fin */
   --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
   --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-/*PALETA_OSCURA*/
+/* paleta oscura: inicio */
+    --fondo: #1a1a1a;
+    --pagina: #131313;
+    --texto: #e9e9e9;
+    --def: #7da2bc;
+    --ejemplo: #82a683;
+    --ojo: #cf8e88;
+    --clave: #b59a70;
+    --texto-suave: #969696;
+    --linea: #383838;
+    --pista: #30383e;
+    --sobre: #131313;
+/* paleta oscura: fin */
     --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
   }
 }
@@ -268,7 +295,7 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
 <body>
 <main>
 <header>
-  <h1 id="titulo"><!--TITULO--></h1>
+  <h1 id="titulo"></h1>
   <p class="subtitulo" id="subtitulo"></p>
 </header>
 
@@ -1603,6 +1630,9 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
   });
 
   var penal = { "ninguna": "sin penalización", "1/3": "cada fallo resta 1/3", "1/4": "cada fallo resta 1/4" };
+  // El título sale del JSON: a la plantilla solo hay que insertarle el JSON.
+  document.title = meta.titulo;
+  $("titulo").textContent = meta.titulo;
   var hayMulti = todas.some(R.esMulti);
   $("subtitulo").textContent = meta.asignatura + " · " + todas.length + " preguntas · " + (penal[meta.penalizacion] || "") +
     (hayMulti ? " · varias correctas: " + (R.modoMulti(meta) === "parcial" ? "puntuación parcial" : "todo o nada") : "");

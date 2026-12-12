@@ -1122,6 +1122,64 @@ class TestHuecosYCortaEnNavegador(unittest.TestCase):
         self.assertEqual(nota, f"{round(puntos / 6 * 10, 2):g}".replace(".", ",") + " / 10")
 
 
+class TestInsercionAMano(unittest.TestCase):
+    """Sin poder ejecutar código, el HTML se hace leyendo la plantilla y cambiando /*DATOS*/ por el JSON."""
+
+    PLANTILLA = RAIZ / "assets" / "plantilla-test.html"
+
+    @staticmethod
+    def a_mano(plantilla: str, datos: dict, **json_args) -> str:
+        args = {"ensure_ascii": False, "indent": 1, **json_args}
+        return plantilla.replace("/*DATOS*/", json.dumps(datos, **args).replace("<", "\\u003c"))
+
+    def test_marcador_unico_y_plantilla_completa(self):
+        plantilla = self.PLANTILLA.read_text(encoding="utf-8")
+        self.assertEqual(plantilla.count("/*DATOS*/"), 1)
+        self.assertEqual(generar_html.MARCADOR, "/*DATOS*/")
+        self.assertIn('<script type="application/json" id="datos-test">/*DATOS*/</script>', plantilla)
+        # No queda ningún otro hueco por rellenar: la paleta neutra ya va puesta y el título lo pone el JS.
+        self.assertNotRegex(plantilla, r"/\*[A-Z_]+\*/(?<!/\*DATOS\*/)|<!--[A-Z_]+-->")
+        claro, _ = generar_html.colores("neutra")
+        for k, v in claro.items():
+            self.assertIn(f"--{k}: {v};", plantilla)
+
+    def test_insercion_a_mano_igual_que_el_script(self):
+        plantilla = self.PLANTILLA.read_text(encoding="utf-8")
+        for fuente in (EJEMPLO, MULTIPLE, HUECOS, CORTA, CORRECTO):
+            with self.subTest(fuente.name), tempfile.TemporaryDirectory() as tmp:
+                datos = leer(fuente)
+                script = generar_html.generar(fuente, Path(tmp) / "t.html", "neutra").read_text(encoding="utf-8")
+                self.assertEqual(self.a_mano(plantilla, datos), script)
+
+    def test_otro_formato_de_json_da_los_mismos_datos(self):
+        # Un agente puede escribir el JSON sin sangría: el HTML cambia solo en ese bloque y los datos son los mismos.
+        plantilla = self.PLANTILLA.read_text(encoding="utf-8")
+        datos = leer(EJEMPLO)
+        datos["preguntas"][0]["explicacion"] = "Ojo con </script> aquí."
+        compacto = self.a_mano(plantilla, datos, indent=None, separators=(",", ":"))
+        self.assertEqual(datos_incrustados(compacto), datos)
+        antes, despues = plantilla.split("/*DATOS*/")
+        self.assertTrue(compacto.startswith(antes) and compacto.endswith(despues))
+        self.assertNotIn("</script> aquí", compacto)
+
+    def test_funciona_en_el_navegador(self):
+        exigir(navegador(), "Chrome, Chromium o Edge (o la variable CHROME con su ruta)")
+        datos = leer(HUECOS)
+        with tempfile.TemporaryDirectory() as tmp:
+            pagina = Path(tmp) / "a-mano.html"
+            pagina.write_text(self.a_mano(self.PLANTILLA.read_text(encoding="utf-8"), datos), encoding="utf-8")
+            with tempfile.TemporaryDirectory() as perfil:
+                r = subprocess.run([navegador(), "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-data-dir={perfil}",
+                                    "--virtual-time-budget=3000", "--dump-dom", pagina.resolve().as_uri()],
+                                   capture_output=True, timeout=120)
+        dom = r.stdout.decode("utf-8", "replace")
+        titulo = html.escape(datos["meta"]["titulo"], quote=False)
+        self.assertIn(f"<title>{titulo}</title>", dom)
+        self.assertIn(f'<h1 id="titulo">{titulo}</h1>', dom)
+        self.assertIn("Pregunta 1 de 8", dom)
+        self.assertRegex(dom, r'id="enunciado"[^>]*data-id="h0\d"')
+
+
 class TestPaletasClaroYOscuro(unittest.TestCase):
     """Cada paleta por asignatura tiene modo oscuro, y las dos variantes pasan AA en todas las combinaciones de la plantilla."""
 

@@ -79,9 +79,8 @@ Esta skill no tiene validador automático; su único script (`scripts/html_a_doc
     "creador-tests": """\
 `scripts/validar.py` comprueba el test; `generar_html.py` y `exportar.py` producen los archivos. Sin código:
 
-- **Versión interactiva:** el HTML del test (con la nota, la revisión y las exportaciones) solo se genera ejecutando `scripts/generar_html.py`, que usa una plantilla que no va en este portable. Sin código se entrega el test en Markdown.
-
-- **Formato de entrega:** el JSON (si se pueden crear archivos) y el test en Markdown con las soluciones y sus explicaciones al final, como dice la sección 8. Los formatos de exportación (GIFT, CSV de Kahoot…) solo se escriben a mano si el usuario los pide.
+- **Entrega, siempre el HTML interactivo (sección 8):** la plantilla `plantilla-test.html` no va dentro de este portable por tamaño; se sube aparte, como segundo archivo de conocimiento. Léela y cambia la cadena exacta `/*DATOS*/` (aparece una sola vez) por el JSON del test, con cada `<` escrito como `\\u003c`, sin tocar nada más. Entrégalo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas. Solo si la plantilla no está entre tus archivos o no hay forma de entregar el HTML, avisa en una línea de que este chat no permite generar el test interactivo y entrega el test en Markdown con las soluciones al final. En texto también, si el usuario lo pide expresamente.
+- **Exportaciones:** los formatos GIFT, CSV de Kahoot, etc. solo se escriben a mano si el usuario los pide.
 - **Errores, que hay que corregir siempre:** cada pregunta tiene `id` único, `tipo`, `nivel_cognitivo`, `enunciado`, `explicacion`, `dificultad` (1-3) y `seccion`; las de opción múltiple y casos, 4 opciones distintas y `correcta` entre 0 y 3; las de huecos, exactamente un `___`; ninguna opción es "todas/ninguna de las anteriores".
 - **Variedad (límites de la tabla del anexo `variedad.md`):**
   - como mucho 2 enunciados con las mismas 3 primeras palabras;

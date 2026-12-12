@@ -97,10 +97,13 @@ Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra
 - Dos exportaciones, sin conexión: "Descargar resultados (Word)", un DOCX con lo que hay que repasar, las falladas y un mensaje listo para un chat (por ejemplo, con tutor-explicativo), y "Copiar para el chat", lo mismo en Markdown.
 - Al imprimir: durante el test, versión en papel con la hoja de soluciones aparte; con el test terminado, la nota y la revisión completa.
 
-## 8. Sin código o sin archivos
+## 8. Entrega: siempre el HTML interactivo
 
-- Sin ejecución de código: entregar el JSON y el test en Markdown, con las preguntas y, al final, las soluciones con su explicación. Aplicar a mano las comprobaciones de `variedad.md`.
-- Sin archivos: solo el Markdown.
+El test se entrega siempre como HTML interactivo, en cualquier entorno (Claude Code, Claude.ai, Gemini, ChatGPT…), sin preguntar si se quiere así. Solo se da en texto en el chat si el usuario lo pide expresamente ("dámelo en texto", "sin HTML").
+
+1. Con ejecución de código: `generar_html.py`, como en la sección 7.
+2. Sin ejecución de código: generar el HTML igualmente. Leer `assets/plantilla-test.html` y cambiar la cadena exacta `/*DATOS*/` (aparece una sola vez, en `<script type="application/json" id="datos-test">/*DATOS*/</script>`) por el JSON del test, escribiendo cada `<` del JSON como `\u003c`. No se toca nada más de la plantilla: sale con la paleta neutra y el título lo pone la propia plantilla. Antes, aplicar a mano las comprobaciones de `variedad.md`. Entregarlo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas.
+3. Solo si nada de eso es posible: avisar en una línea de que este chat no permite generar el test interactivo y entregarlo en Markdown, con las soluciones y su explicación al final.
 
 ## 9. Calidad de cada pregunta
 
@@ -136,7 +139,7 @@ Además del validador:
 
 ## 12. Entrega
 
-Dar las rutas del HTML y del JSON y el informe de variedad en una línea. Terminar con una sola línea que ofrezca exportar:
+Dar el HTML (ruta, archivo o bloque, según la sección 8), el JSON y el informe de variedad en una línea. Terminar con una sola línea que ofrezca exportar:
 "Si te sirve, lo exporto a Moodle (GIFT), Kahoot (CSV), Anki, Quizlet o a un Word imprimible con las soluciones aparte."
 
 Exportar solo lo que se pida:

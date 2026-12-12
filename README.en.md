@@ -120,7 +120,7 @@ Use the zips from the Releases page, not GitHub's "Code > Download ZIP" button: 
 **ChatGPT and Gemini.** Each skill ships two portable files in its folder (`skills/<skill>/`), meant for chats without skill support:
 
 1. Create a GPT or a Gem and paste the contents of `prompt-portable-lite.md` into the instructions field. The text stays under 7,500 characters: the workflow, the hard rules, the output format and the main checks.
-2. Upload `prompt-portable.md` as a knowledge file. This one holds the whole skill, with all its references and templates, and the short instructions point to it.
+2. Upload `prompt-portable.md` as a knowledge file. This one holds the whole skill, with all its references and templates, and the short instructions point to it. For creador-tests, also upload `assets/plantilla-test.html`: with it the chat builds the interactive HTML test without running code.
 
 Without code execution, both files say which checks to do by hand.
 

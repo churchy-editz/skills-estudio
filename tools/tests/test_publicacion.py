@@ -64,7 +64,9 @@ class TestPortables(unittest.TestCase):
         texto = portables.generar(REPO / "skills" / "creador-tests")
         self.assertNotIn("## Anexo: `plantilla-test.html`", texto)
         self.assertNotIn("<!DOCTYPE html>", texto)
-        self.assertIn("ejecutando `scripts/generar_html.py`", texto)
+        # Va aparte, como segundo archivo de conocimiento, para generar el HTML sin código.
+        self.assertIn("se sube aparte, como segundo archivo de conocimiento", texto)
+        self.assertIn("cambia la cadena exacta `/*DATOS*/`", texto)
         self.assertLess(len(texto), 60000)
 
     def test_detecta_portable_desactualizado(self):
