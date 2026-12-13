@@ -1,4 +1,4 @@
-<!-- huella-skill: cc46be88ab6c -->
+<!-- huella-skill: ac513eb79515 -->
 ## Flujo
 
 1. Lee el material entero y cuenta sus palabras. Fotos o escaneos: transcribe primero; lo ilegible no se pregunta. Si son apuntes con cajas "Dato clave" u "Ojo", eso es lo que más conviene preguntar.
@@ -27,7 +27,7 @@
 - La correcta es la opción más larga en el 30 % de las preguntas o menos. En cada pregunta, la opción más larga mide como mucho el doble que la más corta.
 - Ninguna letra es la correcta en más del 35 % de las preguntas, sin rachas de 3 iguales. Con 8 o más preguntas de opciones, el reparto tampoco puede ser perfectamente uniforme.
 - En verdadero/falso, entre el 40 y el 60 % son verdaderas.
-- Varias correctas: con "1-2", entre el 35 y el 65 % con una correcta; cada letra correcta en el 15-60 % de las preguntas; ninguna combinación (A+B…) en más del 30 %; ni siempre seguidas ni siempre desde la A. Marcar siempre lo mismo no puede pasar de 5/10. El enunciado no dice cuántas hay en esa pregunta: solo el rango ("puede haber 1 o 2 correctas").
+- Varias correctas: con "1-2", 35-65 % con una correcta; cada letra correcta en el 20-45 % (con 12 o más); ninguna combinación (A+B…) en más del 30 %; ni siempre seguidas ni desde la A. Marcando siempre lo mismo, máx. 5/10. Enunciado neutro ("Sobre X:", "Señala lo que corresponde a…"): nunca "dos", "ambas" ni "X y Y"; plurales o dos partes, a veces con 1 correcta.
 - Ningún nivel cognitivo ni técnica de distractor pasa del 40 %. Negativas como mucho el 10 %, con "NO" en mayúsculas.
 - Sin pistas: "siempre/nunca/todos/ninguno" no aparecen solo en distractores; ninguna palabra del enunciado se repite solo en la correcta; ningún enunciado termina en artículo.
 

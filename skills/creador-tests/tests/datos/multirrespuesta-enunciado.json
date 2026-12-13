@@ -1,0 +1,601 @@
+{
+ "meta": {
+  "titulo": "Patrón de la segunda prueba: el enunciado delata cuántas correctas",
+  "asignatura": "Bioquímica",
+  "nivel": "universidad",
+  "penalizacion": "ninguna",
+  "correctas_por_pregunta": "1-2",
+  "fuente": "sintético (reproduce un test real: 11 de una correcta con enunciado en singular, 13 de dos con enunciado de dos partes; D en el 54 %, B en el 17 %)"
+ },
+ "preguntas": [
+  {
+   "id": "b01",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    "concepto_vecino",
+    "dato_parcial",
+    "funcion_opuesta",
+    null
+   ],
+   "enunciado": "¿Qué enzima limita la velocidad de la glucólisis?",
+   "opciones": [
+    "Opción 1 sobre la glucólisis, caso 1",
+    "Opción 2 sobre la glucólisis, caso 1",
+    "Opción 3 sobre la glucólisis, caso 1",
+    "Opción 4 sobre la glucólisis, caso 1"
+   ],
+   "correcta": [
+    3
+   ],
+   "explicacion": "Explicación 1 de la glucólisis.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b02",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    null,
+    "funcion_opuesta",
+    "generalizacion",
+    null
+   ],
+   "enunciado": "Biosíntesis y función del producto de la gluconeogénesis:",
+   "opciones": [
+    "Opción 1 sobre la gluconeogénesis, caso 2",
+    "Opción 2 sobre la gluconeogénesis, caso 2",
+    "Opción 3 sobre la gluconeogénesis, caso 2",
+    "Opción 4 sobre la gluconeogénesis, caso 2"
+   ],
+   "correcta": [
+    0,
+    3
+   ],
+   "explicacion": "Explicación 2 de la gluconeogénesis.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b03",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    "funcion_opuesta",
+    "generalizacion",
+    "intercambio",
+    null
+   ],
+   "enunciado": "¿Qué cofactor necesita la ciclo de Krebs?",
+   "opciones": [
+    "Opción 1 sobre la ciclo de Krebs, caso 3",
+    "Opción 2 sobre la ciclo de Krebs, caso 3",
+    "Opción 3 sobre la ciclo de Krebs, caso 3",
+    "Opción 4 sobre la ciclo de Krebs, caso 3"
+   ],
+   "correcta": [
+    3
+   ],
+   "explicacion": "Explicación 3 de la ciclo de Krebs.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b04",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    null,
+    "intercambio",
+    "cifra_cercana",
+    null
+   ],
+   "enunciado": "¿Qué ambas consecuencias tiene bloquear la beta-oxidación?",
+   "opciones": [
+    "Opción 1 sobre la beta-oxidación, caso 4",
+    "Opción 2 sobre la beta-oxidación, caso 4",
+    "Opción 3 sobre la beta-oxidación, caso 4",
+    "Opción 4 sobre la beta-oxidación, caso 4"
+   ],
+   "correcta": [
+    0,
+    3
+   ],
+   "explicacion": "Explicación 4 de la beta-oxidación.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b05",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    "intercambio",
+    "cifra_cercana",
+    "inversion_causa_efecto",
+    null
+   ],
+   "enunciado": "¿Qué enzima limita la velocidad de la ciclo de la urea?",
+   "opciones": [
+    "Opción 1 sobre la ciclo de la urea, caso 5",
+    "Opción 2 sobre la ciclo de la urea, caso 5",
+    "Opción 3 sobre la ciclo de la urea, caso 5",
+    "Opción 4 sobre la ciclo de la urea, caso 5"
+   ],
+   "correcta": [
+    3
+   ],
+   "explicacion": "Explicación 5 de la ciclo de la urea.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b06",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    null,
+    "inversion_causa_efecto",
+    "orden_alterado",
+    null
+   ],
+   "enunciado": "Biosíntesis y función del producto de la síntesis de colesterol:",
+   "opciones": [
+    "Opción 1 sobre la síntesis de colesterol, caso 6",
+    "Opción 2 sobre la síntesis de colesterol, caso 6",
+    "Opción 3 sobre la síntesis de colesterol, caso 6",
+    "Opción 4 sobre la síntesis de colesterol, caso 6"
+   ],
+   "correcta": [
+    0,
+    3
+   ],
+   "explicacion": "Explicación 6 de la síntesis de colesterol.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b07",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    "inversion_causa_efecto",
+    "orden_alterado",
+    "concepto_vecino",
+    null
+   ],
+   "enunciado": "¿Qué cofactor necesita la vía de las pentosas?",
+   "opciones": [
+    "Opción 1 sobre la vía de las pentosas, caso 7",
+    "Opción 2 sobre la vía de las pentosas, caso 7",
+    "Opción 3 sobre la vía de las pentosas, caso 7",
+    "Opción 4 sobre la vía de las pentosas, caso 7"
+   ],
+   "correcta": [
+    3
+   ],
+   "explicacion": "Explicación 7 de la vía de las pentosas.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b08",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    null,
+    "concepto_vecino",
+    "dato_parcial",
+    null
+   ],
+   "enunciado": "¿Qué ambas consecuencias tiene bloquear la glucogenólisis?",
+   "opciones": [
+    "Opción 1 sobre la glucogenólisis, caso 8",
+    "Opción 2 sobre la glucogenólisis, caso 8",
+    "Opción 3 sobre la glucogenólisis, caso 8",
+    "Opción 4 sobre la glucogenólisis, caso 8"
+   ],
+   "correcta": [
+    0,
+    3
+   ],
+   "explicacion": "Explicación 8 de la glucogenólisis.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b09",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    null,
+    "dato_parcial",
+    "funcion_opuesta",
+    "generalizacion"
+   ],
+   "enunciado": "¿Qué enzima limita la velocidad de la glucogenogénesis?",
+   "opciones": [
+    "Opción 1 sobre la glucogenogénesis, caso 9",
+    "Opción 2 sobre la glucogenogénesis, caso 9",
+    "Opción 3 sobre la glucogenogénesis, caso 9",
+    "Opción 4 sobre la glucogenogénesis, caso 9"
+   ],
+   "correcta": [
+    0
+   ],
+   "explicacion": "Explicación 9 de la glucogenogénesis.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b10",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    "dato_parcial",
+    "funcion_opuesta",
+    null,
+    null
+   ],
+   "enunciado": "Biosíntesis y función del producto de la transaminación:",
+   "opciones": [
+    "Opción 1 sobre la transaminación, caso 10",
+    "Opción 2 sobre la transaminación, caso 10",
+    "Opción 3 sobre la transaminación, caso 10",
+    "Opción 4 sobre la transaminación, caso 10"
+   ],
+   "correcta": [
+    2,
+    3
+   ],
+   "explicacion": "Explicación 10 de la transaminación.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b11",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    null,
+    "generalizacion",
+    "intercambio",
+    "cifra_cercana"
+   ],
+   "enunciado": "¿Qué cofactor necesita la cetogénesis?",
+   "opciones": [
+    "Opción 1 sobre la cetogénesis, caso 11",
+    "Opción 2 sobre la cetogénesis, caso 11",
+    "Opción 3 sobre la cetogénesis, caso 11",
+    "Opción 4 sobre la cetogénesis, caso 11"
+   ],
+   "correcta": [
+    0
+   ],
+   "explicacion": "Explicación 11 de la cetogénesis.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b12",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    "generalizacion",
+    "intercambio",
+    null,
+    null
+   ],
+   "enunciado": "¿Qué ambas consecuencias tiene bloquear la lipogénesis?",
+   "opciones": [
+    "Opción 1 sobre la lipogénesis, caso 12",
+    "Opción 2 sobre la lipogénesis, caso 12",
+    "Opción 3 sobre la lipogénesis, caso 12",
+    "Opción 4 sobre la lipogénesis, caso 12"
+   ],
+   "correcta": [
+    2,
+    3
+   ],
+   "explicacion": "Explicación 12 de la lipogénesis.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b13",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    null,
+    "cifra_cercana",
+    "inversion_causa_efecto",
+    "orden_alterado"
+   ],
+   "enunciado": "¿Qué enzima limita la velocidad de la fosforilación oxidativa?",
+   "opciones": [
+    "Opción 1 sobre la fosforilación oxidativa, caso 13",
+    "Opción 2 sobre la fosforilación oxidativa, caso 13",
+    "Opción 3 sobre la fosforilación oxidativa, caso 13",
+    "Opción 4 sobre la fosforilación oxidativa, caso 13"
+   ],
+   "correcta": [
+    0
+   ],
+   "explicacion": "Explicación 13 de la fosforilación oxidativa.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b14",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    "cifra_cercana",
+    "inversion_causa_efecto",
+    null,
+    null
+   ],
+   "enunciado": "Biosíntesis y función del producto de la síntesis de purinas:",
+   "opciones": [
+    "Opción 1 sobre la síntesis de purinas, caso 14",
+    "Opción 2 sobre la síntesis de purinas, caso 14",
+    "Opción 3 sobre la síntesis de purinas, caso 14",
+    "Opción 4 sobre la síntesis de purinas, caso 14"
+   ],
+   "correcta": [
+    2,
+    3
+   ],
+   "explicacion": "Explicación 14 de la síntesis de purinas.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b15",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    "inversion_causa_efecto",
+    "orden_alterado",
+    null,
+    "dato_parcial"
+   ],
+   "enunciado": "¿Qué cofactor necesita la síntesis de pirimidinas?",
+   "opciones": [
+    "Opción 1 sobre la síntesis de pirimidinas, caso 15",
+    "Opción 2 sobre la síntesis de pirimidinas, caso 15",
+    "Opción 3 sobre la síntesis de pirimidinas, caso 15",
+    "Opción 4 sobre la síntesis de pirimidinas, caso 15"
+   ],
+   "correcta": [
+    2
+   ],
+   "explicacion": "Explicación 15 de la síntesis de pirimidinas.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b16",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    null,
+    "concepto_vecino",
+    null,
+    "funcion_opuesta"
+   ],
+   "enunciado": "¿Qué ambas consecuencias tiene bloquear la ciclo del glioxilato?",
+   "opciones": [
+    "Opción 1 sobre la ciclo del glioxilato, caso 16",
+    "Opción 2 sobre la ciclo del glioxilato, caso 16",
+    "Opción 3 sobre la ciclo del glioxilato, caso 16",
+    "Opción 4 sobre la ciclo del glioxilato, caso 16"
+   ],
+   "correcta": [
+    0,
+    2
+   ],
+   "explicacion": "Explicación 16 de la ciclo del glioxilato.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b17",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    "concepto_vecino",
+    "dato_parcial",
+    null,
+    "generalizacion"
+   ],
+   "enunciado": "¿Qué enzima limita la velocidad de la degradación del hemo?",
+   "opciones": [
+    "Opción 1 sobre la degradación del hemo, caso 17",
+    "Opción 2 sobre la degradación del hemo, caso 17",
+    "Opción 3 sobre la degradación del hemo, caso 17",
+    "Opción 4 sobre la degradación del hemo, caso 17"
+   ],
+   "correcta": [
+    2
+   ],
+   "explicacion": "Explicación 17 de la degradación del hemo.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b18",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    null,
+    "funcion_opuesta",
+    null,
+    "intercambio"
+   ],
+   "enunciado": "Biosíntesis y función del producto de la síntesis de hemo:",
+   "opciones": [
+    "Opción 1 sobre la síntesis de hemo, caso 18",
+    "Opción 2 sobre la síntesis de hemo, caso 18",
+    "Opción 3 sobre la síntesis de hemo, caso 18",
+    "Opción 4 sobre la síntesis de hemo, caso 18"
+   ],
+   "correcta": [
+    0,
+    2
+   ],
+   "explicacion": "Explicación 18 de la síntesis de hemo.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b19",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "recordar",
+   "tecnica_distractor": [
+    "funcion_opuesta",
+    "generalizacion",
+    null,
+    "cifra_cercana"
+   ],
+   "enunciado": "¿Qué cofactor necesita la metabolismo del etanol?",
+   "opciones": [
+    "Opción 1 sobre la metabolismo del etanol, caso 19",
+    "Opción 2 sobre la metabolismo del etanol, caso 19",
+    "Opción 3 sobre la metabolismo del etanol, caso 19",
+    "Opción 4 sobre la metabolismo del etanol, caso 19"
+   ],
+   "correcta": [
+    2
+   ],
+   "explicacion": "Explicación 19 de la metabolismo del etanol.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b20",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "comprender",
+   "tecnica_distractor": [
+    null,
+    "intercambio",
+    null,
+    "inversion_causa_efecto"
+   ],
+   "enunciado": "¿Qué ambas consecuencias tiene bloquear la ciclo de Cori?",
+   "opciones": [
+    "Opción 1 sobre la ciclo de Cori, caso 20",
+    "Opción 2 sobre la ciclo de Cori, caso 20",
+    "Opción 3 sobre la ciclo de Cori, caso 20",
+    "Opción 4 sobre la ciclo de Cori, caso 20"
+   ],
+   "correcta": [
+    0,
+    2
+   ],
+   "explicacion": "Explicación 20 de la ciclo de Cori.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b21",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "distinguir",
+   "tecnica_distractor": [
+    "intercambio",
+    null,
+    "inversion_causa_efecto",
+    "orden_alterado"
+   ],
+   "enunciado": "¿Qué enzima limita la velocidad de la lanzadera malato-aspartato?",
+   "opciones": [
+    "Opción 1 sobre la lanzadera malato-aspartato, caso 21",
+    "Opción 2 sobre la lanzadera malato-aspartato, caso 21",
+    "Opción 3 sobre la lanzadera malato-aspartato, caso 21",
+    "Opción 4 sobre la lanzadera malato-aspartato, caso 21"
+   ],
+   "correcta": [
+    1
+   ],
+   "explicacion": "Explicación 21 de la lanzadera malato-aspartato.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b22",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "aplicar",
+   "tecnica_distractor": [
+    "cifra_cercana",
+    null,
+    "orden_alterado",
+    null
+   ],
+   "enunciado": "Biosíntesis y función del producto de la síntesis de ácidos biliares:",
+   "opciones": [
+    "Opción 1 sobre la síntesis de ácidos biliares, caso 22",
+    "Opción 2 sobre la síntesis de ácidos biliares, caso 22",
+    "Opción 3 sobre la síntesis de ácidos biliares, caso 22",
+    "Opción 4 sobre la síntesis de ácidos biliares, caso 22"
+   ],
+   "correcta": [
+    1,
+    3
+   ],
+   "explicacion": "Explicación 22 de la síntesis de ácidos biliares.",
+   "dificultad": 1,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b23",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "detectar_error",
+   "tecnica_distractor": [
+    "inversion_causa_efecto",
+    null,
+    "concepto_vecino",
+    null
+   ],
+   "enunciado": "¿Cómo se obtiene y se interconvierte el sustrato de la metabolismo del glucógeno muscular?",
+   "opciones": [
+    "Opción 1 sobre la metabolismo del glucógeno muscular, caso 23",
+    "Opción 2 sobre la metabolismo del glucógeno muscular, caso 23",
+    "Opción 3 sobre la metabolismo del glucógeno muscular, caso 23",
+    "Opción 4 sobre la metabolismo del glucógeno muscular, caso 23"
+   ],
+   "correcta": [
+    1,
+    3
+   ],
+   "explicacion": "Explicación 23 de la metabolismo del glucógeno muscular.",
+   "dificultad": 2,
+   "seccion": "Metabolismo"
+  },
+  {
+   "id": "b24",
+   "tipo": "multirrespuesta",
+   "nivel_cognitivo": "ordenar",
+   "tecnica_distractor": [
+    "orden_alterado",
+    null,
+    null,
+    "funcion_opuesta"
+   ],
+   "enunciado": "¿Qué ambas consecuencias tiene bloquear la síntesis de esfingolípidos?",
+   "opciones": [
+    "Opción 1 sobre la síntesis de esfingolípidos, caso 24",
+    "Opción 2 sobre la síntesis de esfingolípidos, caso 24",
+    "Opción 3 sobre la síntesis de esfingolípidos, caso 24",
+    "Opción 4 sobre la síntesis de esfingolípidos, caso 24"
+   ],
+   "correcta": [
+    1,
+    2
+   ],
+   "explicacion": "Explicación 24 de la síntesis de esfingolípidos.",
+   "dificultad": 3,
+   "seccion": "Metabolismo"
+  }
+ ]
+}

@@ -89,8 +89,25 @@ MAX_TECNICA = 0.40
 MAX_NEGATIVAS = 0.10
 # Varias correctas (multirrespuesta)
 REPARTO_K = (0.7, 1.3)        # cada número de correctas permitido: entre 0,7/m y 1,3/m (m = valores posibles; con "1-2", 35-65 %)
-LETRA_MULTI = (0.15, 0.60)    # cada letra correcta en el 15-60 % de las preguntas (con >= MIN_LETRAS_MULTI)
+LETRA_MULTI = (0.15, 0.60)    # con 8-11 preguntas: cada letra correcta en el 15-60 % de las preguntas
 MIN_LETRAS_MULTI = 8
+# Con >= MIN_LETRAS_ESTRICTO preguntas: con "1-2", cada letra correcta en el 20-45 % de las preguntas. Con
+# otro rango, los dos límites se escalan con la media esperada por letra ((a+b)/2 correctas entre 4 letras,
+# 37,5 % con "1-2"): con "1-3", 26,7-60 %.
+LETRA_ESTRICTO = (0.20, 0.45)
+MIN_LETRAS_ESTRICTO = 12
+MAX_PREDECIBLE = 0.70         # el nº de correctas no se adivina por la gramática del enunciado en más del 70 %
+MIN_PREDECIBLE = 6
+# Señales de "dos" en el enunciado de una multirrespuesta: número, "ambos", dos partes unidas por "y",
+# o la pregunta en plural ("¿Qué enzimas…?", "¿Cuáles…?").
+DOS_EN_ENUNCIADO = re.compile(r"\b(dos|ambas|ambos|sendas|sendos|doble|par de)\b|\s(y|e)\s|\bcuales\b")
+# Tras "qué" en la pregunta: verbos y pronombres frecuentes, que no dicen nada del número de correctas.
+NEUTRAS_TRAS_QUE = {
+    "es", "son", "ocurre", "pasa", "sucede", "hace", "hay", "tiene", "le", "les", "se", "lo", "la", "me", "te",
+    "nos", "falla", "sirve", "forma", "degrada", "distingue", "provoca", "produce", "explica", "significa", "indica",
+    "causa", "permite", "impide", "cambia", "convierte", "regula", "determina", "caracteriza", "diferencia",
+    "corresponde", "debe", "puede", "esta", "estan", "habria", "pasaria", "ocurriria", "de", "del", "a", "en",
+}
 MAX_COMBINACION = 0.30        # una misma combinación de correctas
 MAX_CIEGA = 5.0               # nota máxima (sobre 10) respondiendo siempre lo mismo
 CUANTAS_EXACTAS = re.compile(
@@ -203,6 +220,37 @@ def nota_ciega(multis, marcadas: set[int], modo: str) -> float:
     if not multis:
         return 0.0
     return 10 * sum(puntuar_multi(correctas_de(p), marcadas, modo) for p in multis) / len(multis)
+
+
+def pista_numero(enunciado: str) -> int | None:
+    """Lo que la gramática del enunciado sugiere: 2 (dos partes, plural), 1 (singular) o None (neutro)."""
+    texto = normalizar(enunciado)
+    pregunta = texto.rsplit(".", 1)[-1] if "?" not in texto else texto[texto.rfind("¿") + 1:] if "¿" in texto else texto
+    if DOS_EN_ENUNCIADO.search(pregunta):
+        return 2
+    m = re.search(r"\b(cual|que)\s+([a-z]+)", pregunta)
+    if m:
+        if m.group(1) == "cual":
+            return 1
+        palabra = m.group(2)
+        # "-an"/"-en": verbo en plural ("¿Qué liberan?"), habla del sujeto, no de las respuestas.
+        if palabra not in NEUTRAS_TRAS_QUE and len(palabra) > 3 and not palabra.endswith(("an", "en")):
+            return 2 if palabra.endswith("s") else 1
+    return None
+
+
+def prediccion_por_enunciado(multis) -> tuple[float, list[str]]:
+    """Acierto de la mejor regla gramatical para adivinar cuántas correctas hay, y los ids que delata."""
+    pistas = [(p, pista_numero(p["enunciado"]), len(correctas_de(p))) for p in multis]
+    # Regla 1: "suena a dos" -> 2; si no, 1. Regla 2: "suena a una" -> 1; si no, 2.
+    regla1 = [k == (2 if pista == 2 else 1) for _, pista, k in pistas]
+    regla2 = [k == (1 if pista == 1 else 2) for _, pista, k in pistas]
+    mejor = max(regla1, regla2, key=sum)
+    delatadas = [p["id"] for (p, pista, k), ok in zip(pistas, mejor) if ok and pista is not None]
+    # Si la gramática no añade nada a "marcar siempre el número más frecuente", no delata (eso lo mide el reparto).
+    base = max(Counter(k for _, _, k in pistas).values()) / len(pistas)
+    acierto = sum(mejor) / len(pistas)
+    return (acierto if acierto > base else 0.0), delatadas
 
 
 def reparto_multi(datos) -> dict | None:
@@ -434,14 +482,20 @@ def errores_reparto(datos) -> list[str]:
                 f"(deben ser entre {minimo} y {maximo}, {bajo:.0%}-{alto:.0%})"
                 + (f": {ids(grupo)}" if grupo else "")
             )
+    if n >= MIN_LETRAS_ESTRICTO:
+        escala = (a + b) / 8 / 0.375
+        pmin, pmax = LETRA_ESTRICTO[0] * escala, LETRA_ESTRICTO[1] * escala
+        lmin, lmax = math.ceil(pmin * n - 1e-9), math.floor(pmax * n + 1e-9)
+    elif n >= MIN_LETRAS_MULTI:
+        pmin, pmax = LETRA_MULTI
+        lmin, lmax = math.floor(pmin * n), math.ceil(pmax * n)
     if n >= MIN_LETRAS_MULTI:
-        lmin, lmax = math.floor(LETRA_MULTI[0] * n), math.ceil(LETRA_MULTI[1] * n)
         for i, letra in enumerate(LETRAS):
             veces = r["letras"].get(i, 0)
             if not lmin <= veces <= lmax:
                 err.append(
-                    f"[letras] La {letra} es correcta en {veces} de {n} preguntas "
-                    f"(debe estar entre {lmin} y {lmax}, {LETRA_MULTI[0]:.0%}-{LETRA_MULTI[1]:.0%})"
+                    f"[letras] La {letra} es correcta en {veces} de {n} preguntas ({veces / n:.0%}; "
+                    f"debe estar entre {lmin} y {lmax}, {pmin:.0%}-{pmax:.0%})"
                 )
     cmax = max(2, math.floor(MAX_COMBINACION * n))
     for combo, veces in r["combos"].most_common():
@@ -679,6 +733,15 @@ def avisos_patron(datos) -> dict[str, list[str]]:
         empiezan_a = [p for p in r["multis"] if min(correctas_de(p)) == 0]
         if r["n"] >= 3 and len(empiezan_a) == r["n"]:
             av["multirrespuesta"].append(f"Las correctas empiezan siempre por la A ({r['n']} de {r['n']} preguntas)")
+        if r["n"] >= MIN_PREDECIBLE:
+            acierto, delatadas = prediccion_por_enunciado(r["multis"])
+            if acierto > MAX_PREDECIBLE:
+                av["multirrespuesta"].append(
+                    f"Por la gramática del enunciado se adivina cuántas correctas hay en el {acierto:.0%} de las preguntas "
+                    f"(máx. {MAX_PREDECIBLE:.0%}): las de dos partes (\"dos\", \"X y Y\", plural) tienen 2 y las de "
+                    f"singular, 1. Usa enunciados neutros (\"Sobre X:\", \"Señala lo que corresponde a…\") y mezcla. "
+                    f"Delatan: {ids(delatadas)}"
+                )
         for nombre, nota in r["ciega"]:
             if nota > MAX_CIEGA:
                 av["estrategia_ciega"].append(
@@ -733,6 +796,8 @@ def resumen_multi(datos) -> list[str]:
         f"  Letra correcta (preguntas en que lo es): {letras}",
         f"  Combinaciones: {combos}",
         f"  Respuesta a ciegas: {ciega}",
+        f"  Nº de correctas adivinado por la gramática del enunciado: "
+        f"{prediccion_por_enunciado(r['multis'])[0]:.0%} (máx. {MAX_PREDECIBLE:.0%})",
     ]
 
 

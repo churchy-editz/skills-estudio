@@ -22,15 +22,22 @@
    "id": "p01",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "recordar",
-   "tecnica_distractor": ["concepto_vecino", null, "funcion_opuesta", "dato_parcial"],
-   "enunciado": "¿Qué ocurre en el primer instante tras cortarse con un papel?",
+   "tecnica_distractor": [
+    "concepto_vecino",
+    null,
+    "funcion_opuesta",
+    "dato_parcial"
+   ],
+   "enunciado": "¿Qué cambios se producen en el primer instante tras cortarse con un papel?",
    "opciones": [
     "Se forma la red de fibrina",
     "El músculo liso del vaso se contrae",
     "La plasmina disuelve el tapón",
     "Las plaquetas llegan al colágeno"
    ],
-   "correcta": [1],
+   "correcta": [
+    1
+   ],
    "explicacion": "La primera respuesta es el espasmo vascular, casi instantáneo. Las plaquetas llegan después: el espasmo les da tiempo, no las sustituye.",
    "dificultad": 1,
    "seccion": "Objetivo y fases"
@@ -39,7 +46,12 @@
    "id": "p02",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "comprender",
-   "tecnica_distractor": [null, "generalizacion", null, "inversion_causa_efecto"],
+   "tecnica_distractor": [
+    null,
+    "generalizacion",
+    null,
+    "inversion_causa_efecto"
+   ],
    "enunciado": "La hemostasia persigue un objetivo doble. ¿Qué forma parte de ese objetivo?",
    "opciones": [
     "Tapar cuanto antes el agujero del vaso",
@@ -47,7 +59,10 @@
     "Retirar el tapón cuando el daño está reparado",
     "Mantener la sangre parada en todo el cuerpo"
    ],
-   "correcta": [0, 2],
+   "correcta": [
+    0,
+    2
+   ],
    "explicacion": "Cerrar rápido y, después, retirar el tapón para que la sangre circule. Bloquear el flujo de forma permanente sería un coágulo donde no debe estar.",
    "dificultad": 1,
    "seccion": "Objetivo y fases"
@@ -56,7 +71,12 @@
    "id": "p03",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "recordar",
-   "tecnica_distractor": ["concepto_vecino", "dato_parcial", "concepto_vecino", null],
+   "tecnica_distractor": [
+    "concepto_vecino",
+    "dato_parcial",
+    "concepto_vecino",
+    null
+   ],
    "enunciado": "Cuando el vaso se rompe, las plaquetas se adhieren al colágeno expuesto. ¿Qué les sirve de puente?",
    "opciones": [
     "El fibrinógeno del plasma",
@@ -64,7 +84,9 @@
     "La antitrombina de la sangre",
     "El factor de von Willebrand"
    ],
-   "correcta": [3],
+   "correcta": [
+    3
+   ],
    "explicacion": "El factor de von Willebrand une plaquetas y colágeno. El tromboxano A2 lo liberan las plaquetas ya pegadas para llamar a otras, así que llega más tarde.",
    "dificultad": 1,
    "seccion": "Hemostasia primaria"
@@ -73,7 +95,12 @@
    "id": "p04",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "comprender",
-   "tecnica_distractor": ["dato_parcial", null, "funcion_opuesta", null],
+   "tecnica_distractor": [
+    "dato_parcial",
+    null,
+    "funcion_opuesta",
+    null
+   ],
    "enunciado": "En un vaso sano las plaquetas circulan sin pegarse. ¿A qué se debe?",
    "opciones": [
     "A que son fragmentos sin núcleo",
@@ -81,7 +108,10 @@
     "A que la antitrombina las mantiene sueltas",
     "A que el colágeno queda oculto bajo la pared"
    ],
-   "correcta": [1, 3],
+   "correcta": [
+    1,
+    3
+   ],
    "explicacion": "Sin rotura, solo ven endotelio liso y el colágeno sigue tapado. No tener núcleo es cierto, pero no explica por qué no se adhieren.",
    "dificultad": 1,
    "seccion": "Hemostasia primaria"
@@ -90,7 +120,12 @@
    "id": "p05",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "distinguir",
-   "tecnica_distractor": [null, null, "concepto_vecino", "inversion_causa_efecto"],
+   "tecnica_distractor": [
+    null,
+    null,
+    "concepto_vecino",
+    "inversion_causa_efecto"
+   ],
    "enunciado": "Una vez pegadas, las plaquetas liberan señales que llaman a otras. ¿Qué liberan?",
    "opciones": [
     "ADP",
@@ -98,7 +133,10 @@
     "Plasminógeno",
     "Factor tisular"
    ],
-   "correcta": [0, 1],
+   "correcta": [
+    0,
+    1
+   ],
    "explicacion": "ADP y tromboxano A2 atraen y activan a más plaquetas. El factor tisular sale de los tejidos dañados y arranca la vía extrínseca, no la agregación.",
    "dificultad": 2,
    "seccion": "Hemostasia primaria"
@@ -107,7 +145,12 @@
    "id": "p06",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "distinguir",
-   "tecnica_distractor": ["intercambio", "cifra_cercana", null, "concepto_vecino"],
+   "tecnica_distractor": [
+    "intercambio",
+    "cifra_cercana",
+    null,
+    "concepto_vecino"
+   ],
    "enunciado": "¿Qué distingue el arranque de la vía extrínseca del de la intrínseca?",
    "opciones": [
     "La extrínseca empieza por el factor XII",
@@ -115,7 +158,9 @@
     "La extrínseca empieza con el factor tisular",
     "La extrínseca empieza con la trombina activada"
    ],
-   "correcta": [2],
+   "correcta": [
+    2
+   ],
    "explicacion": "El factor tisular de los tejidos dañados se une al VII y abre la vía extrínseca. El XII es el de la intrínseca, y el X es donde las dos confluyen.",
    "dificultad": 2,
    "seccion": "Coagulación"
@@ -124,7 +169,12 @@
    "id": "p07",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "ordenar",
-   "tecnica_distractor": ["orden_alterado", "inversion_causa_efecto", null, null],
+   "tecnica_distractor": [
+    "orden_alterado",
+    "inversion_causa_efecto",
+    null,
+    null
+   ],
    "enunciado": "Fíjate en la vía común de la coagulación. ¿Qué pasos aparecen en su orden real?",
    "opciones": [
     "Fibrina → fibrinógeno",
@@ -132,7 +182,10 @@
     "Factor X activado → trombina",
     "Fibrinógeno → fibrina"
    ],
-   "correcta": [2, 3],
+   "correcta": [
+    2,
+    3
+   ],
    "explicacion": "El X activado convierte la protrombina en trombina y esta pasa el fibrinógeno soluble a fibrina. Las otras dos flechas invierten el proceso.",
    "dificultad": 2,
    "seccion": "Coagulación"
@@ -141,15 +194,23 @@
    "id": "p08",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "aplicar",
-   "tecnica_distractor": [null, "concepto_vecino", "dato_parcial", null],
-   "enunciado": "Un paciente con una enfermedad hepática grave sangra con facilidad. ¿Qué factores se fabrican peor?",
+   "tecnica_distractor": [
+    null,
+    "concepto_vecino",
+    "dato_parcial",
+    null
+   ],
+   "enunciado": "Un paciente con una enfermedad hepática grave sangra con facilidad. Señala lo que su hígado fabrica peor.",
    "opciones": [
     "Factores II y VII",
     "Factores VIII y XII",
     "Calcio y fibrinógeno",
     "Factores IX y X"
    ],
-   "correcta": [0, 3],
+   "correcta": [
+    0,
+    3
+   ],
    "explicacion": "El hígado necesita vitamina K para fabricar el II, el VII, el IX y el X. El calcio también hace falta para coagular, pero no lo fabrica el hígado.",
    "dificultad": 2,
    "seccion": "Calcio y vitamina K"
@@ -158,7 +219,12 @@
    "id": "p09",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "recordar",
-   "tecnica_distractor": [null, "concepto_vecino", "funcion_opuesta", "concepto_vecino"],
+   "tecnica_distractor": [
+    null,
+    "concepto_vecino",
+    "funcion_opuesta",
+    "concepto_vecino"
+   ],
    "enunciado": "Durante la fibrinólisis, ¿qué degrada la fibrina?",
    "opciones": [
     "La plasmina",
@@ -166,7 +232,9 @@
     "El factor XIII",
     "La proteína C"
    ],
-   "correcta": [0],
+   "correcta": [
+    0
+   ],
    "explicacion": "El activador tisular convierte el plasminógeno en plasmina, que rompe la fibrina. El factor XIII hace lo contrario: une los filamentos y refuerza la red.",
    "dificultad": 1,
    "seccion": "Retracción y fibrinólisis"
@@ -175,16 +243,24 @@
    "id": "p10",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "detectar_error",
-   "tecnica_distractor": ["inversion_causa_efecto", null, null, "funcion_opuesta"],
+   "tecnica_distractor": [
+    "inversion_causa_efecto",
+    null,
+    null,
+    "funcion_opuesta"
+   ],
    "contexto": "Un compañero resume así lo que pasa horas después del corte: «El coágulo se retrae porque la fibrina empuja a las plaquetas, los bordes de la herida se separan y entra suero».",
-   "enunciado": "¿Qué partes de su resumen están equivocadas?",
+   "enunciado": "Sobre su resumen, ¿qué está equivocado?",
    "opciones": [
     "Que el coágulo llegue a retraerse",
     "Quién tira de quién en la retracción",
     "Hacia dónde van los extremos y el líquido",
     "Que esto ocurra horas después"
    ],
-   "correcta": [1, 2],
+   "correcta": [
+    1,
+    2
+   ],
    "explicacion": "Son las plaquetas las que tiran de la fibrina, y con eso los bordes se acercan y el suero sale. Que haya retracción, y horas después, es correcto.",
    "dificultad": 3,
    "seccion": "Retracción y fibrinólisis"
@@ -193,7 +269,12 @@
    "id": "p11",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "aplicar",
-   "tecnica_distractor": ["concepto_vecino", null, "dato_parcial", "funcion_opuesta"],
+   "tecnica_distractor": [
+    "concepto_vecino",
+    null,
+    "dato_parcial",
+    "funcion_opuesta"
+   ],
    "contexto": "A un niño le siguen sangrando durante mucho rato las heridas pequeñas. El análisis muestra que le falta el factor VIII.",
    "enunciado": "¿Qué le está pasando?",
    "opciones": [
@@ -202,7 +283,9 @@
     "Su espasmo vascular dura demasiado poco",
     "Le sobran antitrombina y proteína C"
    ],
-   "correcta": [1],
+   "correcta": [
+    1
+   ],
    "explicacion": "Es una hemofilia A: sin factor VIII la cascada se corta y el coágulo no se completa. La antitrombina y la proteína C frenan, pero aquí no sobran.",
    "dificultad": 3,
    "seccion": "Frenos y hemofilia"
@@ -211,7 +294,12 @@
    "id": "p12",
    "tipo": "multirrespuesta",
    "nivel_cognitivo": "detectar_error",
-   "tecnica_distractor": [null, "cifra_cercana", null, "intercambio"],
+   "tecnica_distractor": [
+    null,
+    "cifra_cercana",
+    null,
+    "intercambio"
+   ],
    "enunciado": "Revisa estas frases sobre la coagulación. ¿Qué es correcto?",
    "opciones": [
     "Los factores circulan inactivos y se activan en cadena",
@@ -219,7 +307,10 @@
     "La red de fibrina atrapa glóbulos rojos y plaquetas",
     "El fibrinógeno es insoluble y la fibrina, soluble"
    ],
-   "correcta": [0, 2],
+   "correcta": [
+    0,
+    2
+   ],
    "explicacion": "Ese encadenamiento amplifica una señal pequeña, y la red atrapa células para formar el coágulo. Quien une los filamentos es el XIII, no el VIII.",
    "dificultad": 3,
    "seccion": "Coagulación"

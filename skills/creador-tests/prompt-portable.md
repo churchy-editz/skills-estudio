@@ -122,7 +122,8 @@ Detalle, límites y ejemplos en el anexo `variedad.md`.
 - **Longitud:** la correcta no es la más larga en más del 30 % de las preguntas, y las opciones de una misma pregunta tienen longitud parecida.
 - **Posición:** repartir las correctas entre A y D, sin que ninguna letra pase del 35 % ni haya rachas de 3. Reparto irregular, no uniforme: ninguna letra >35%, pero tampoco todas iguales. En V/F, entre el 40 y el 60 % verdaderas.
 - **Pistas:** sin concordancias que delaten (género, número, "un/una" al final del enunciado). Sin "siempre", "nunca", "todos" o "ninguno" solo en los distractores. Sin una palabra del enunciado que solo se repita en la correcta.
-- **Varias correctas** (`multirrespuesta`): el reparto se planifica antes de redactar, como la posición. Con "1-2", entre el 35 y el 65 % de las preguntas con 1 correcta; cada letra correcta en el 15-60 % de las preguntas; ninguna combinación (p. ej. A+B) en más del 30 %; ni siempre letras seguidas ni siempre empezando por la A. Marcar siempre la combinación más frecuente o "solo A" no puede pasar de 5/10. Los tres primeros son ERROR en `validar.py`, no aviso. El enunciado no dice cuántas correctas tiene esa pregunta ni lo delata con el número gramatical ("¿Qué proteína…?" sugiere una); el rango lo pone el HTML.
+- **Varias correctas** (`multirrespuesta`): el reparto se planifica antes de redactar, como la posición. Con "1-2", entre el 35 y el 65 % de las preguntas con 1 correcta; cada letra correcta en el 20-45 % de las preguntas (con 12 o más; con menos, 15-60 %); ninguna combinación (p. ej. A+B) en más del 30 %; ni siempre letras seguidas ni siempre empezando por la A. Marcar siempre la combinación más frecuente o "solo A" no puede pasar de 5/10. Los tres primeros son ERROR en `validar.py`, no aviso.
+- **Enunciado neutro en varias correctas:** no dice cuántas correctas tiene esa pregunta ni lo delata con la gramática. Formas neutras: "Sobre X:", "Respecto a…", "Señala lo que corresponde a…". Nunca "dos", "ambas" ni una enumeración "X y Y" que encaje justo con dos correctas. Si alguno queda en plural o en dos partes, mezclar: enunciados de dos partes que a veces tienen 1 correcta y en singular que a veces tienen 2. `validar.py` avisa si el número de correctas se adivina por el enunciado en más del 70 % de las preguntas. El rango lo pone el HTML.
 - **Explicaciones:** cada una empieza distinto. Nada de "Esto es así porque…" en todas.
 - **Entre tests:** si el usuario pide otro test del mismo material, no repetir enunciados ni el plan cognitivo. Cambiar el ángulo: más casos donde antes hubo datos, otras secciones como protagonistas, otros distractores.
 
@@ -540,6 +541,7 @@ Un test en el que todas las preguntas tienen la misma forma se responde por reco
 | Secciones de `meta.secciones` sin preguntas | 0 | `secciones` |
 | Varias correctas: siempre letras seguidas, o siempre empezando por la A | prohibido | `multirrespuesta` |
 | Varias correctas: nota marcando siempre la combinación más frecuente, o "solo A" | ≤ 5/10 | `estrategia_ciega` |
+| Varias correctas: nº de correctas adivinado por la gramática del enunciado (dos partes o plural → 2; singular → 1) | ≤ 70 %, y solo si supera a marcar siempre el número más frecuente | `multirrespuesta` |
 | Hueco con una palabra trivial (artículo, preposición, "es", "muy"…) | 0 | `huecos` |
 | Respuesta del hueco ya escrita en el enunciado | 0 | `huecos` |
 | Con banco de palabras, artículo justo delante del hueco | 0 | `huecos` |
@@ -550,7 +552,8 @@ Con varias correctas, además, estos tres son **ERROR** (no aviso) y bloquean el
 | Qué | Límite |
 |---|---|
 | Nº de correctas | Cada valor permitido entre 0,7/m y 1,3/m de las preguntas (m = valores posibles). Con "1-2": 35-65 % con 1 correcta. Con pocas preguntas se redondea a favor |
-| Cada letra correcta (≥ 8 preguntas) | En el 15-60 % de las preguntas |
+| Cada letra correcta (≥ 12 preguntas) | En el 20-45 % de las preguntas con "1-2" (con "1-3", 26,7-60 %: los límites crecen con la media de correctas) |
+| Cada letra correcta (8-11 preguntas) | En el 15-60 % de las preguntas |
 | Una misma combinación (A+B, C…) | ≤ 30 % (mín. 2 preguntas) |
 
 Las demás reglas también valen para este tipo. En longitud, cuenta como "la correcta es la más larga" que todas las correctas sean más largas que todas las incorrectas. Las palabras absolutas y las del enunciado se miran en las incorrectas frente a las correctas.
@@ -601,6 +604,16 @@ En respuesta corta, rotar lo que se pide: explicar un porqué, comparar dos conc
 #### Varias correctas: planificar el reparto
 
 Igual que la posición de la correcta, el reparto se decide en el plan, no al redactar. Con 12 preguntas y "1-2", por ejemplo: 5 con una correcta y 7 con dos; las de dos, en combinaciones distintas (A+C, B+D, C+D, A+D…), no siempre seguidas ni empezando por la A. El informe de `validar.py` muestra el reparto y la nota que sacaría quien marcase siempre lo mismo.
+
+El enunciado tampoco puede delatar cuántas hay. Si las de dos correctas se piden con dos partes ("¿Qué dos estrategias…?", "Biosíntesis y función de…", "¿Cómo se obtiene y se interconvierte…?") y las de una en singular ("¿Qué enzima…?"), el alumno acierta cuántas marcar sin saber el tema.
+
+| En molde | Neutro |
+|---|---|
+| ¿Qué dos estrategias regulan la glucólisis? | Sobre la regulación de la glucólisis: |
+| Biosíntesis y función del colesterol: | Respecto al colesterol, señala lo que es cierto. |
+| ¿Qué enzima limita la velocidad del ciclo de Krebs? | ¿Qué controla la velocidad del ciclo de Krebs? |
+
+Nunca "dos", "ambas" ni una enumeración "X y Y" que encaje justo con dos correctas. Si un enunciado en plural o en dos partes es lo natural, que a veces tenga 1 correcta; y uno en singular, a veces 2.
 
 #### Niveles cognitivos
 

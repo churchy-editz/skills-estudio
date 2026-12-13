@@ -521,8 +521,60 @@ class TestMultirrespuesta(unittest.TestCase):
         self.assertAlmostEqual(ciega["A, B"], 10 * 19 / 24)
         salida = ejecutar("validar.py", PATRON)
         self.assertEqual(salida.returncode, 1)
-        self.assertIn("ERRORES (6)", salida.stdout)
+        self.assertIn("ERRORES (7)", salida.stdout)  # 4 de letras: la regla de 20-45 % con 12 o más preguntas
         self.assertIn('siempre "A, B" 7,9/10', salida.stdout)
+
+    def test_enunciado_delata_el_numero_de_correctas(self):
+        # Segunda prueba real: reparto bueno (11 con una, 13 con dos), pero las de dos correctas tienen
+        # enunciados de dos partes y las de una, en singular; D en el 54 % y B en el 17 %.
+        datos = leer(DATOS / "multirrespuesta-enunciado.json")
+        errores, avisos, _, _ = validar.analizar(datos)
+        self.assertFalse(any("[reparto]" in e for e in errores))
+        self.assertTrue(any("La D es correcta en 13 de 24" in e for e in errores), errores)
+        self.assertTrue(any("La B es correcta en 4 de 24" in e for e in errores), errores)
+        self.assertFalse(any("La A" in e or "La C" in e for e in errores))
+        aviso = [a for a in avisos["multirrespuesta"] if "gramática del enunciado" in a]
+        self.assertEqual(len(aviso), 1, avisos["multirrespuesta"])
+        self.assertIn("en el 100% de las preguntas", aviso[0])
+        acierto, delatadas = validar.prediccion_por_enunciado(datos["preguntas"])
+        self.assertEqual((acierto, len(delatadas)), (1.0, 24))
+
+    def test_pistas_del_enunciado(self):
+        pista = validar.pista_numero
+        for texto in ("¿Qué dos estrategias regulan la glucólisis?", "Biosíntesis y función del colesterol:",
+                      "¿Cómo se obtiene y se interconvierte la glucosa?", "¿Qué enzimas intervienen?", "¿Cuáles son ciertas?"):
+            self.assertEqual(pista(texto), 2, texto)
+        for texto in ("¿Qué enzima limita la velocidad?", "¿Qué fenotipo produce el déficit?", "¿Cuál es correcta?"):
+            self.assertEqual(pista(texto), 1, texto)
+        for texto in ("Sobre la glucólisis:", "Respecto al ciclo de Krebs, señala lo que corresponde.", "¿Qué ocurre después?",
+                      "Las plaquetas liberan señales. ¿Qué liberan?", "¿A qué se debe?"):
+            self.assertIsNone(pista(texto), texto)
+
+    def test_enunciados_neutros_o_mezclados_no_avisan(self):
+        datos = copy.deepcopy(leer(DATOS / "multirrespuesta-enunciado.json"))
+        neutros = ["Sobre la {}:", "Respecto a la {}, señala lo que corresponde.", "En cuanto a la {}:"]
+        for n, p in enumerate(datos["preguntas"]):
+            p["enunciado"] = neutros[n % 3].format(f"vía número {n + 1}")
+        self.assertEqual(validar.prediccion_por_enunciado(datos["preguntas"])[0], 0.0)
+        self.assertFalse(any("gramática" in a for a in validar.avisos_patron(datos).get("multirrespuesta", [])))
+        _, avisos, _, _ = validar.analizar(leer(MULTIPLE))   # el ejemplo mezcla: un plural con una correcta
+        self.assertEqual(avisos, {})
+
+    def test_letras_estricto_con_12_o_mas(self):
+        datos = copy.deepcopy(leer(MULTIPLE))     # 12 preguntas: entre 3 y 5 por letra (20-45 %)
+        errores = validar.errores_reparto(datos)
+        self.assertEqual(errores, [])
+        p = datos["preguntas"][0]                 # p01: B -> D sube a 5 (sigue valiendo) y B baja a 4
+        p["correcta"], p["tecnica_distractor"] = [3], ["concepto_vecino", "dato_parcial", "funcion_opuesta", None]
+        self.assertEqual(validar.errores_reparto(datos), [])
+        q = datos["preguntas"][3]                 # p04: B,D -> A,D: D pasa a 5 y B a 3
+        q["correcta"] = [0, 3]
+        q["tecnica_distractor"] = [None, "dato_parcial", "funcion_opuesta", None]
+        r = datos["preguntas"][4]                 # p05: A,B -> C,D: D a 6 (50 %): error
+        r["correcta"] = [2, 3]
+        r["tecnica_distractor"] = ["concepto_vecino", "inversion_causa_efecto", None, None]
+        self.assertTrue(any("La D es correcta en 6 de 12" in e for e in validar.errores_reparto(datos)),
+                        validar.errores_reparto(datos))
 
     def test_no_se_genera_html_con_el_patron(self):
         with tempfile.TemporaryDirectory() as tmp:

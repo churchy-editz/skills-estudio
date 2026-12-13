@@ -24,6 +24,7 @@ Un test en el que todas las preguntas tienen la misma forma se responde por reco
 | Secciones de `meta.secciones` sin preguntas | 0 | `secciones` |
 | Varias correctas: siempre letras seguidas, o siempre empezando por la A | prohibido | `multirrespuesta` |
 | Varias correctas: nota marcando siempre la combinación más frecuente, o "solo A" | ≤ 5/10 | `estrategia_ciega` |
+| Varias correctas: nº de correctas adivinado por la gramática del enunciado (dos partes o plural → 2; singular → 1) | ≤ 70 %, y solo si supera a marcar siempre el número más frecuente | `multirrespuesta` |
 | Hueco con una palabra trivial (artículo, preposición, "es", "muy"…) | 0 | `huecos` |
 | Respuesta del hueco ya escrita en el enunciado | 0 | `huecos` |
 | Con banco de palabras, artículo justo delante del hueco | 0 | `huecos` |
@@ -34,7 +35,8 @@ Con varias correctas, además, estos tres son **ERROR** (no aviso) y bloquean el
 | Qué | Límite |
 |---|---|
 | Nº de correctas | Cada valor permitido entre 0,7/m y 1,3/m de las preguntas (m = valores posibles). Con "1-2": 35-65 % con 1 correcta. Con pocas preguntas se redondea a favor |
-| Cada letra correcta (≥ 8 preguntas) | En el 15-60 % de las preguntas |
+| Cada letra correcta (≥ 12 preguntas) | En el 20-45 % de las preguntas con "1-2" (con "1-3", 26,7-60 %: los límites crecen con la media de correctas) |
+| Cada letra correcta (8-11 preguntas) | En el 15-60 % de las preguntas |
 | Una misma combinación (A+B, C…) | ≤ 30 % (mín. 2 preguntas) |
 
 Las demás reglas también valen para este tipo. En longitud, cuenta como "la correcta es la más larga" que todas las correctas sean más largas que todas las incorrectas. Las palabras absolutas y las del enunciado se miran en las incorrectas frente a las correctas.
@@ -85,6 +87,16 @@ En respuesta corta, rotar lo que se pide: explicar un porqué, comparar dos conc
 ## Varias correctas: planificar el reparto
 
 Igual que la posición de la correcta, el reparto se decide en el plan, no al redactar. Con 12 preguntas y "1-2", por ejemplo: 5 con una correcta y 7 con dos; las de dos, en combinaciones distintas (A+C, B+D, C+D, A+D…), no siempre seguidas ni empezando por la A. El informe de `validar.py` muestra el reparto y la nota que sacaría quien marcase siempre lo mismo.
+
+El enunciado tampoco puede delatar cuántas hay. Si las de dos correctas se piden con dos partes ("¿Qué dos estrategias…?", "Biosíntesis y función de…", "¿Cómo se obtiene y se interconvierte…?") y las de una en singular ("¿Qué enzima…?"), el alumno acierta cuántas marcar sin saber el tema.
+
+| En molde | Neutro |
+|---|---|
+| ¿Qué dos estrategias regulan la glucólisis? | Sobre la regulación de la glucólisis: |
+| Biosíntesis y función del colesterol: | Respecto al colesterol, señala lo que es cierto. |
+| ¿Qué enzima limita la velocidad del ciclo de Krebs? | ¿Qué controla la velocidad del ciclo de Krebs? |
+
+Nunca "dos", "ambas" ni una enumeración "X y Y" que encaje justo con dos correctas. Si un enunciado en plural o en dos partes es lo natural, que a veces tenga 1 correcta; y uno en singular, a veces 2.
 
 ## Niveles cognitivos
 
