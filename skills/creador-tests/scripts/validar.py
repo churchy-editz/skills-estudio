@@ -63,7 +63,7 @@ PROHIBIDAS = re.compile(
     r"|\b(todo|nada) (de )?lo anterior\b"
     r"|\b(all|none) of the above\b"
 )
-ABSOLUTAS = {"siempre", "nunca", "jamas", "todos", "todas", "ninguno", "ninguna"}
+ABSOLUTAS = {"siempre", "nunca", "jamas", "todos", "todas", "ninguno", "ninguna", "exclusivamente", "unicamente", "solamente"}
 ARTICULOS = {"un", "una", "unos", "unas", "el", "la", "los", "las"}
 HUECO = re.compile(r"_{3,}")
 STOP = {

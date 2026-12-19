@@ -67,7 +67,7 @@ class TestPortables(unittest.TestCase):
         # Va aparte, como segundo archivo de conocimiento, para generar el HTML sin código.
         self.assertIn("se sube aparte, como segundo archivo de conocimiento", texto)
         self.assertIn("cambia la cadena exacta `/*DATOS*/`", texto)
-        self.assertLess(len(texto), 60000)
+        self.assertLess(len(texto), 80000)  # con claves.md (~15 KB); con la plantilla (~94 KB) pasaría de 150 KB
 
     def test_detecta_portable_desactualizado(self):
         with tempfile.TemporaryDirectory() as tmp:

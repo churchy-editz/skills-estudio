@@ -61,6 +61,7 @@ Deducirlo por la fuente, el vocabulario y lo que diga el usuario: ESO/Bachillera
 3. Asignar a cada pregunta un nivel cognitivo en rotación: recordar, comprender, distinguir, aplicar, detectar un error, ordenar o relacionar. Ningún nivel pasa del 40 % del test.
 4. Asignar a cada pregunta una forma de enunciado y, a cada distractor, una técnica (catálogos en `references/variedad.md`).
 5. Con dificultad progresiva: recordar y comprender al principio, aplicar y detectar errores al final.
+6. **Claves, OBLIGATORIO y antes de redactar, con o sin ejecución de código.** Las letras correctas no las decide quien redacta: sin un reparto fijado de antemano, las correctas acaban por inercia en A, B, C y la D queda de distractor absurdo. Elegir en `references/claves.md` una tabla del rango pedido ("1" para una correcta; "1-2" o "1-3") y del número de preguntas. Si no está ese número, la siguiente más larga, recortada desde el final. Cada pregunta se redacta para encajar con su clave: las opciones correctas van exactamente en esas letras. Prohibido cambiar una clave "para que quede mejor": si no encaja, se cambia la pregunta.
 
 El plan no se entrega. Sirve para que la variedad salga del diseño y no de retocar el test al final.
 
@@ -109,14 +110,16 @@ Las paletas van dentro de `generar_html.py` y cumplen contraste WCAG AA: `neutra
 El test se entrega siempre como HTML interactivo, en cualquier entorno (Claude Code, Claude.ai, Gemini, ChatGPT…), sin preguntar si se quiere así. Solo se da en texto en el chat si el usuario lo pide expresamente ("dámelo en texto", "sin HTML").
 
 1. Con ejecución de código: `generar_html.py` y `exportar.py --formato docx`, como en la sección 7.
-2. Sin ejecución de código: generar el HTML igualmente. Leer `assets/plantilla-test.html` y cambiar la cadena exacta `/*DATOS*/` (aparece una sola vez, en `<script type="application/json" id="datos-test">/*DATOS*/</script>`) por el JSON del test, escribiendo cada `<` del JSON como `\u003c`. No se toca nada más de la plantilla: sale con la paleta neutra y el título lo pone la propia plantilla. Antes, aplicar a mano las comprobaciones de `variedad.md`. Entregarlo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas. Añadir una línea: el Word del test se descarga con el botón "Descargar test en Word" del propio HTML.
+2. Sin ejecución de código: antes de entregar, autorrevisión obligatoria de las claves. Escribir (internamente, sin entregarla) la lista de claves del test redactado, pregunta a pregunta, y compararla con la tabla elegida de `claves.md`. Si no coinciden, rehacer las preguntas afectadas hasta que coincidan. Después, generar el HTML igualmente. Leer `assets/plantilla-test.html` y cambiar la cadena exacta `/*DATOS*/` (aparece una sola vez, en `<script type="application/json" id="datos-test">/*DATOS*/</script>`) por el JSON del test, escribiendo cada `<` del JSON como `\u003c`. No se toca nada más de la plantilla: sale con la paleta neutra y el título lo pone la propia plantilla. Antes, aplicar a mano las comprobaciones de `variedad.md`. Entregarlo como archivo `.html`; si la interfaz no permite archivos, como bloque de código HTML o en Canvas. Añadir una línea: el Word del test se descarga con el botón "Descargar test en Word" del propio HTML.
 3. Solo si nada de eso es posible: avisar en una línea de que este chat no permite generar el test interactivo y entregarlo en Markdown, con las soluciones y su explicación al final.
 
 ## 9. Calidad de cada pregunta
 
 Detalle y ejemplos en `references/reglas-preguntas.md`.
 - Cubrir todo el material en proporción a su peso.
-- Los distractores son errores reales del tema. Nada de opciones absurdas.
+- Los distractores son errores reales del tema que un alumno podría cometer, nunca afirmaciones absurdas. El distractor no es siempre la misma letra (lo garantiza la tabla de claves).
+- Prohibidas en los distractores las palabras absolutas ("siempre", "nunca", "exclusivamente", "todas", "únicamente") salvo que también aparezcan en opciones correctas.
+- Nunca las 4 opciones correctas ni ninguna: si al redactar salen 4 verdaderas, cambiar una por un error plausible.
 - Prohibido "todas las anteriores" y "ninguna de las anteriores" (el validador lo trata como error).
 - Nada que no esté en la fuente: ni datos, ni conceptos, ni casos que contradigan el material.
 - Explicación de 1-2 frases: por qué la correcta lo es y por qué falla el distractor más tentador.

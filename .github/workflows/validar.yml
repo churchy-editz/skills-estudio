@@ -66,5 +66,8 @@ jobs:
       - name: Frontmatter de cada SKILL.md
         run: python tools/validar_frontmatter.py
 
+      - name: Tablas de claves al día
+        run: python tools/generar_claves.py --check
+
       - name: Portables al día
         run: python tools/generar_portables.py --comprobar

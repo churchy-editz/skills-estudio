@@ -630,6 +630,61 @@ class TestMultirrespuesta(unittest.TestCase):
         self.assertTrue(any("p02" in a for a in avisos.get("longitud_opciones", [])), avisos)
         self.assertTrue(any("p02" in a and "nunca" in a for a in avisos.get("absolutas", [])), avisos)
 
+    def test_caso_gemini_sin_codigo_da_error(self):
+        # Prueba real en Gemini sin código: 30 preguntas "1-3", 25 con A, B, C, una con las 4,
+        # ninguna con 1 correcta, la D correcta solo una vez y el distractor D con "siempre".
+        claves = [[0, 1, 2]] * 25 + [[0, 1, 2, 3], [0, 1], [1, 2], [0, 2], [0, 1]]
+        preguntas = []
+        for i, c in enumerate(claves, 1):
+            preguntas.append({
+                "id": f"p{i:02d}", "tipo": "multirrespuesta", "nivel_cognitivo": "recordar",
+                "tecnica_distractor": [None if j in c else "concepto_vecino" for j in range(4)],
+                "enunciado": f"Sobre el apartado {i} del tema:",
+                "opciones": [f"Afirmación cierta {i}a", f"Afirmación cierta {i}b", f"Afirmación cierta {i}c",
+                             f"La enzima {i} actúa siempre y exclusivamente así"],
+                "correcta": c, "explicacion": f"Explicación {i}.", "dificultad": 1, "seccion": "S",
+            })
+        datos = {"meta": {"titulo": "Gemini", "asignatura": "x", "nivel": "universidad", "penalizacion": "ninguna",
+                          "fuente": "x", "secciones": ["S"], "correctas_por_pregunta": "1-3",
+                          "puntuacion_multirrespuesta": "todo_o_nada"}, "preguntas": preguntas}
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "gemini.json"
+            ruta.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
+            salida = ejecutar("validar.py", ruta)
+        self.assertEqual(salida.returncode, 1, salida.stdout)
+        self.assertIn("ERRORES", salida.stdout)
+        self.assertIn("4 opciones no pueden ser correctas", salida.stdout)
+        # Sin la pregunta de 4 correctas, el reparto sigue dando error y la D absoluta, aviso.
+        datos["preguntas"][25]["correcta"] = [0, 1, 3]
+        datos["preguntas"][25]["tecnica_distractor"] = [None, None, "concepto_vecino", None]
+        errores, avisos, _, _ = validar.analizar(datos)
+        texto = "\n".join(errores)
+        self.assertIn("0 de 30 preguntas tienen 1", texto)
+        self.assertIn("A, B, C en 25 de 30", texto)
+        self.assertIn("La D es correcta en 1 de 30", texto)
+        self.assertTrue(any("siempre" in a and "exclusivamente" in a for a in avisos["absolutas"]), avisos)
+
+    def test_tablas_de_claves_pasan_validar(self):
+        spec = importlib.util.spec_from_file_location("generar_claves", RAIZ.parents[1] / "tools" / "generar_claves.py")
+        claves_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(claves_mod)
+        texto = (RAIZ / "references" / "claves.md").read_text(encoding="utf-8")
+        tablas = claves_mod.leer_tablas(texto)
+        self.assertEqual(len(tablas), 3 * 7 * 3)
+        for rango, n, claves in tablas:
+            with self.subTest(rango=rango, n=n):
+                self.assertEqual(len(claves), n)
+                datos = claves_mod.test_sintetico(rango, claves)
+                with tempfile.TemporaryDirectory() as tmp:
+                    ruta = Path(tmp) / "t.json"
+                    ruta.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
+                    salida = ejecutar("validar.py", ruta)
+                self.assertNotEqual(salida.returncode, 1, salida.stdout)
+                avisos = validar.avisos_patron(datos)
+                for cat in ("posicion", "multirrespuesta", "estrategia_ciega"):
+                    self.assertEqual(avisos.get(cat, []), [], (cat, avisos.get(cat)))
+                self.assertEqual(claves_mod.problemas(rango, claves), [])
+
     def test_contiguas_siempre(self):
         datos = copy.deepcopy(leer(MULTIPLE))
         for p in datos["preguntas"]:
