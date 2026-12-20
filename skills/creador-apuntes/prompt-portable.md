@@ -41,6 +41,10 @@ Si el usuario no ha dicho qué extensión quiere, hacer UNA sola pregunta antes 
 > b) Estándar (~25 %, ~N págs.) — recomendado
 > c) Detallado (~50 %, ~N págs.)
 > d) Otra: dime páginas o palabras
+>
+> ¿Es más de teoría, de problemas o mixta?
+
+La última línea solo se añade si el tipo de asignatura no está claro (sección 6).
 
 - Si ya indicó la extensión, no preguntar.
 - Si no responde o dice "da igual", usar la estándar.
@@ -51,7 +55,7 @@ Si el usuario no ha dicho qué extensión quiere, hacer UNA sola pregunta antes 
 
 Generar siempre dos archivos con el mismo contenido (`<tema>` en minúsculas, con guiones y sin tildes):
 
-1. `apuntes-<tema>.html`: partir de el anexo `plantilla-base.html`. Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. Ya trae `@media print` para imprimir a PDF.
+1. `apuntes-<tema>.html`: partir de el anexo `plantilla-base.html` (o de el anexo `plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. Ya trae `@media print` para imprimir a PDF.
 2. `apuntes-<tema>.docx`: generarlo desde el HTML con
    `python scripts/html_a_docx.py apuntes-<tema>.html apuntes-<tema>.docx`
    Requiere python-docx; si falta, el script dice el comando `pip` exacto. Los títulos salen con los estilos de Word Título 1, 2 y 3, y cada caja como una tabla de una celda con fondo de color y su etiqueta.
@@ -84,6 +88,15 @@ Decidir la forma sección a sección según el tipo de contenido. El HTML, el CS
 
 Un tema puede mezclar varias. Si dos temas distintos acaban con el mismo esqueleto, se está aplicando una plantilla: rehacer la estructura.
 
+#### Asignaturas de problemas
+
+La tabla anterior es la forma normal. Solo si la asignatura es de problemas o cálculo (matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo) se usa el formato **examen de problemas**, que parte de el anexo `plantilla-problemas.html`: tabla de decisión arriba, navegación por tipo de ejercicio, teoría (la idea → porqué → fórmula → ejemplo → tabla resumen), ejercicios resueltos en una "hoja" con caja Ojo, gráficas SVG si el examen las pide y checklist "Antes de entregar". Detalle en el anexo `estructuras.md`.
+- Teoría o memoria (historia, derecho, lengua, filosofía, biología descriptiva): formatos de la tabla anterior.
+- Mixta (bioquímica, bases de datos, física con teoría): por secciones, la teoría con el formato habitual y los ejercicios con el de problemas, en el mismo documento.
+- Señales: proporción de fórmulas y ejercicios resueltos, exámenes anteriores con problemas y lo que diga el usuario. Si no está claro, preguntarlo en la pregunta de extensión.
+- Frecuencia ("cae en 3 de 4") y puntuación solo con exámenes anteriores del usuario; si no, "ejercicio de ejemplo". Los cálculos se comprueban ejecutando código si se puede.
+- "Plan de hoy" con casillas solo si el usuario da fecha y tiempo disponible.
+
 ### 7. Tono
 
 Escribir como un buen compañero que explica bien. Lista de prohibiciones y ejemplos en el anexo `tono.md`.
@@ -113,6 +126,7 @@ Comprobar y corregir lo que falle:
 4. ¿Suena a IA? Buscar las muletillas y los patrones de el anexo `tono.md`.
 5. ¿La estructura sigue al contenido o es genérica?
 6. ¿Hay como mucho 3-4 cajas por página y todas llevan etiqueta?
+7. Formato de problemas: ¿cada resultado está recalculado y ninguna frecuencia o puntuación es inventada?
 
 ### 11. Entrega
 
@@ -128,6 +142,7 @@ Esta skill no tiene validador automático; su único script (`scripts/html_a_doc
 - **Extensión:** cuenta a mano las palabras de los apuntes, sin la leyenda ni las etiquetas, y compáralas con el objetivo (±15 %).
 - **Cajas:** como mucho 3-4 por cada ~500 palabras, y todas con su etiqueta de texto.
 - **Tono:** repasa la lista de prohibiciones del anexo `tono.md` frase a frase.
+- **Examen de problemas:** rehaz a mano dos veces cada cálculo de los ejemplos y las soluciones. Sin el script de gráficas, deja la tabla de datos de cada gráfica.
 
 ---
 
@@ -147,6 +162,7 @@ Cada sección se maqueta según el tipo de contenido que tiene, no según una pl
 | Clasificación, tipos, jerarquía | Árbol | `ul.arbol` |
 | Causas y consecuencias, mecanismo | Cadena de flechas | `ol.cadena` |
 | Teoría densa para memorizar | Cornell | `div.cornell` |
+| Asignatura de problemas (examen de ejercicios) | Examen de problemas | el anexo `plantilla-problemas.html` |
 
 #### Pasos numerados
 
@@ -322,6 +338,71 @@ Cuándo: un paso de un proceso se puede hacer de varias formas.
 Cuándo: la fuente enumera lo que contiene algo (campos de un registro, partes de un documento, requisitos).
 - Lista normal con un elemento por línea. Las abreviaturas que se van a usar después se definen aquí, entre paréntesis.
 - No va en caja: no es una definición ni un dato suelto, y una caja con seis viñetas pesa demasiado.
+
+#### Qué formato según el tipo de asignatura
+
+El formato se elige por el tipo de asignatura y de material, no por defecto. Lo normal son los formatos de arriba (condensado, pasos, Cornell…); el de examen de problemas solo cuando el examen es de resolver ejercicios.
+
+| Tipo de asignatura | Formato recomendado | Por qué | Ejemplos |
+|---|---|---|---|
+| De teoría o memoria | Los de arriba, según el contenido de cada sección | El examen pide explicar, definir o recitar: la estructura tiene que seguir al contenido | Historia, biología descriptiva, derecho, lengua, filosofía |
+| De problemas o cálculo | Examen de problemas (el anexo `plantilla-problemas.html`) | El examen pide elegir un método y aplicarlo: lo que más puntúa es la decisión y la forma de entregar la solución | Matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo |
+| Mixta | Por secciones, en el mismo documento: teoría con el formato habitual y los bloques de ejercicios con el de problemas | Cada parte se examina de una forma distinta | Bioquímica (rutas y cálculos), bases de datos (teoría y SQL), física con conceptos y problemas |
+
+Señales para decidir:
+- proporción de fórmulas y de ejercicios resueltos en el material;
+- si hay exámenes anteriores y traen problemas;
+- lo que diga el usuario ("es de problemas", "es todo teoría").
+
+Si no está claro, se pregunta en la misma pregunta inicial de extensión, en una línea: "¿Es más de teoría, de problemas o mixta?".
+
+#### Formato "examen de problemas"
+
+Cuándo: asignaturas de problemas o cálculo (tabla anterior). Parte de el anexo `plantilla-problemas.html`, que ya trae el CSS, el script de las gráficas y el del plan de hoy. Usa la misma paleta, el mismo tono y las mismas cajas que el resto.
+
+Orden fijo del documento:
+
+1. **Tabla de decisión** arriba (`table.decision`): qué método o fórmula usar según los datos que te dan, que es la decisión que resuelve medio examen. Columnas: te preguntan por… / lo que sabes / qué usas / resultado o distribución. Una fila por situación de examen, no por fórmula.
+2. **Navegación fija por tipo de ejercicio** (`nav.tipos`), no por tema: el alumno busca "el de encuentros", no "el tema 1".
+3. **Teoría**: cada tema (`div.tema`) en el mismo orden:
+   - caja **La idea** (`.caja.idea`): una frase y una analogía cotidiana marcada (`p.analogia`);
+   - el porqué de cada fórmula (`p.porque`): por qué ese divisor, ese signo o ese término, y no otro;
+   - la fórmula destacada (`p.formula`; varias fórmulas, separadas por espacios dobles);
+   - un ejemplo pequeño con números (`.caja.ejemplo`);
+   - tabla resumen del tema (`table.resumen`).
+4. **Ejercicios por tipo** (`article.ejercicio`, con `id` para la navegación), cada uno con:
+   - etiqueta (`span.etiqueta-ej`): tema · frecuencia en exámenes anteriores si el usuario los aporta ("cae en 3 de 4 ordinarios") · puntuación si se conoce. Sin exámenes anteriores no hay frecuencia: se escribe "ejercicio de ejemplo", nunca una frecuencia inventada;
+   - enunciado en caja (`div.enunciado`), con su origen si es de examen ("Ordinaria 2024");
+   - solución en la **hoja** (`div.hoja`, fondo rayado con margen), escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
+   - caja **Ojo** con el error típico de ese tipo de ejercicio.
+5. **Gráficas**, solo cuando el examen las pida (regiones críticas, x–t, v–t, dispersión, trayectorias): `figure.grafica` con los datos en `data-series` y el SVG lo dibuja el script de la plantilla, sin librerías. Debajo, siempre, la tabla de datos (accesible, imprimible y lo que llega a Word).
+6. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
+7. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
+
+```html
+<article class="ejercicio" id="e1">
+  <span class="etiqueta-ej">Tema 1 · ejercicio de ejemplo</span>
+  <h3>1. Encuentro de dos móviles</h3>
+  <div class="enunciado"><p>…</p></div>
+  <div class="hoja">
+    <p>x₁ = 20·t     x₂ = 1400 − 15·t</p>
+    <figure class="grafica" data-x="t (s)" data-y="x (m)"
+            data-series='[{"nombre":"1","puntos":[[0,0],[70,1400]]}]'>
+      <figcaption>…</figcaption>
+      <table>…datos…</table>
+    </figure>
+    <p class="conclusion">Se cruzan a los <span class="resultado">40 s</span>.</p>
+  </div>
+  <div class="caja ojo"><span class="etiqueta">Ojo</span><p>…</p></div>
+</article>
+```
+
+Reglas:
+- Cada cálculo de los ejemplos y las soluciones se comprueba ejecutando código si se puede; si no, se rehace a mano dos veces.
+- Nada inventado: un ejercicio que no es de examen se dice ("ejercicio de ejemplo", "datos de ejemplo"); las frecuencias y puntuaciones solo salen de exámenes que haya dado el usuario.
+- Sin Google Fonts ni dependencias externas: fuentes del sistema de `paletas.md`.
+
+En Word: la tabla de decisión y las resumen, como tablas; La idea, como caja con el color de `--def`; fórmula y enunciado, recuadros; la hoja rayada se degrada a un recuadro con borde y la etiqueta "Solución"; cada gráfica, a su tabla de datos (el SVG se omite); las casillas del plan y la checklist, a "☐"; la navegación se omite.
 
 ---
 
@@ -645,6 +726,287 @@ nav.indice a { color: var(--def); }
 Estructuras: ver references/estructuras.md -->
 
 </main>
+</body>
+</html>
+```
+
+---
+
+## Anexo: `plantilla-problemas.html`
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuntes: ASIGNATURA, examen de problemas</title>
+<style>
+/* Formato "examen de problemas". Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente).
+   Solo fuentes del sistema: nada de Google Fonts ni recursos externos. */
+:root {
+  --fondo: #ffffff;
+  --texto: #1f1f1f;
+  --def: #1f5f8b;
+  --ejemplo: #2e6b30;
+  --ojo: #a3261b;
+  --clave: #7a4b00;
+  --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --linea: color-mix(in srgb, var(--texto) 18%, var(--fondo));
+  --suave: color-mix(in srgb, var(--texto) 70%, var(--fondo));
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 var(--fuente); }
+main { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .3rem; color: var(--def); }
+h2 { font-size: 1.4rem; margin: 2.4rem 0 .6rem; padding-bottom: .2rem; color: var(--def);
+     border-bottom: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
+h3 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
+h4 { font-size: 1rem; margin: 1.1rem 0 .3rem; }
+p { margin: .5rem 0; }
+.subtitulo { margin: 0 0 1rem; font-size: .95rem; color: var(--suave); }
+a { color: var(--def); }
+
+/* Color de cada tipo (cajas, leyenda, etiquetas) */
+.def, .idea { --c: var(--def); }
+.ejemplo { --c: var(--ejemplo); }
+.ojo { --c: var(--ojo); }
+.clave { --c: var(--clave); }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .4rem 0 1.2rem; font-size: .8rem; }
+.leyenda span { padding: .05rem .5rem; border-left: 4px solid var(--c); color: var(--c); font-weight: 600;
+                background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+
+.caja { margin: 1rem 0; padding: .7rem 1rem; border-left: 5px solid var(--c); border-radius: 0 6px 6px 0;
+        background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+.caja > :last-child { margin-bottom: 0; }
+.etiqueta { display: block; margin-bottom: .2rem; font-size: .75rem; font-weight: 700;
+            letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.porque { margin: .6rem 0; padding-left: .8rem; border-left: 2px dotted var(--clave); font-size: .95rem; }
+.analogia { font-style: italic; }
+
+table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: .45rem .6rem; border: 1px solid var(--linea); text-align: left; vertical-align: top; }
+thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+.scroll { overflow-x: auto; }
+
+/* 1. Tabla de decisión: la última columna es la respuesta */
+table.decision td:first-child { font-weight: 600; }
+table.decision td:nth-child(3) { font-weight: 700; color: var(--def); }
+
+/* 2. Navegación fija por tipo de ejercicio */
+nav.tipos { display: flex; flex-wrap: wrap; gap: .35rem; padding: .6rem 0; margin: 1rem 0;
+            background: var(--fondo); border-bottom: 1px solid var(--linea); }
+nav.tipos a { padding: .35rem .8rem; border: 2px solid var(--def); border-radius: 999px; font-size: .85rem;
+              font-weight: 600; text-decoration: none; min-height: 2.25rem; display: inline-flex; align-items: center; }
+nav.tipos a:hover, nav.tipos a:focus-visible { background: var(--def); color: var(--fondo); }
+@media (min-width: 48rem) { nav.tipos { position: sticky; top: 0; z-index: 2; } }
+
+/* 3. Teoría: fórmula destacada */
+.formula { margin: .7rem 0; padding: .55rem .9rem; border-radius: 6px; font-weight: 700; overflow-x: auto;
+           background: color-mix(in srgb, var(--def) 10%, var(--fondo)); color: var(--def); }
+.tema { margin: 1.2rem 0 2rem; }
+
+/* 4. Ejercicios por tipo */
+article.ejercicio { margin: 2rem 0; padding-top: .4rem; border-top: 1px solid var(--linea); }
+.etiqueta-ej { display: inline-block; margin-top: .6rem; padding: .15rem .7rem; border-radius: 999px; font-size: .8rem;
+               font-weight: 600; color: var(--def); background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+.enunciado { margin: .8rem 0; padding: .7rem 1rem; border: 1px solid color-mix(in srgb, var(--clave) 35%, var(--fondo));
+             border-radius: 6px; background: color-mix(in srgb, var(--clave) 7%, var(--fondo)); }
+.enunciado::before { content: "Enunciado"; display: block; font-size: .75rem; font-weight: 700; letter-spacing: .06em;
+                     text-transform: uppercase; color: var(--clave); }
+/* La "hoja": fondo rayado con margen, como la solución que se entrega */
+.hoja { position: relative; margin: 1rem 0; padding: .5rem 1rem .5rem 2.2rem; line-height: 2rem;
+        border: 1px solid var(--linea); border-radius: 6px;
+        background: var(--fondo) repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px),
+                    color-mix(in srgb, var(--def) 16%, var(--fondo)) calc(2rem - 1px) 2rem);
+        background-position: 0 .5rem; }
+.hoja::before { content: ""; position: absolute; left: 1.4rem; top: 0; bottom: 0;
+                border-left: 2px solid color-mix(in srgb, var(--ojo) 40%, var(--fondo)); }
+.hoja p, .formula { white-space: pre-wrap; }
+.hoja p { margin: 0; }
+.hoja .apartado { font-weight: 700; color: var(--def); }
+.hoja table { width: auto; margin: .3rem 0; line-height: 1.4; background: var(--fondo); }
+.resultado { padding: 0 .4rem; border-radius: 4px; font-weight: 700; white-space: nowrap;
+             background: var(--def); color: var(--fondo); }
+.conclusion { margin: .3rem 0 !important; padding: .2rem .6rem; line-height: 1.5;
+              background: color-mix(in srgb, var(--def) 10%, var(--fondo)); border-radius: 4px; }
+
+/* 5. Gráficas: SVG inline generado por el script del final; la tabla de datos queda siempre debajo */
+figure.grafica { margin: .8rem 0; max-width: 30rem; }
+figure.grafica svg { display: block; width: 100%; height: auto; background: var(--fondo); border: 1px solid var(--linea); border-radius: 6px; }
+figure.grafica figcaption { font-size: .85rem; color: var(--suave); margin: .3rem 0; }
+figure.grafica table { font-size: .8rem; margin: .3rem 0; width: auto; }
+.s0 { color: var(--def); } .s1 { color: var(--ojo); } .s2 { color: var(--ejemplo); }
+
+/* 6. Checklist final y 7. Plan de hoy */
+ul.checklist { list-style: none; padding: 0; }
+ul.checklist li { position: relative; padding: .25rem 0 .25rem 1.8rem; }
+ul.checklist li::before { content: ""; position: absolute; left: 0; top: .5rem; width: 1rem; height: 1rem;
+                          border: 2px solid var(--def); border-radius: 3px; }
+section.plan-hoy { margin: 1.2rem 0; padding: .8rem 1rem; border-top: 4px solid var(--def);
+                   background: color-mix(in srgb, var(--def) 5%, var(--fondo)); }
+section.plan-hoy h2 { margin-top: .2rem; border: 0; }
+section.plan-hoy ol { list-style: none; padding: 0; }
+section.plan-hoy li { margin: .4rem 0; }
+section.plan-hoy label { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+section.plan-hoy input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; flex: none; accent-color: var(--def); }
+.duracion { flex: none; min-width: 3.6rem; font-weight: 700; color: var(--def); }
+section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--suave); }
+
+@media (max-width: 34rem) { table { font-size: .85rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print {
+  @page { size: A4; margin: 1.8cm 1.6cm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  nav.tipos, section.plan-hoy { display: none; }
+  h2, h3 { break-after: avoid; }
+  .caja, .enunciado, .formula, figure.grafica, table { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>TÍTULO: ASIGNATURA, TEMAS</h1>
+  <p class="subtitulo">Nivel · de dónde salen los ejercicios (exámenes de qué años, o "ejercicios de ejemplo: no hay exámenes anteriores")</p>
+  <div class="leyenda">
+    <span class="idea">La idea</span>
+    <span class="ejemplo">Ejemplo</span>
+    <span class="ojo">Ojo</span>
+  </div>
+</header>
+
+<!-- 7. OPCIONAL: solo si el usuario da fecha y tiempo disponible. Si no, borrar la sección entera y su script.
+<section class="plan-hoy" id="hoy" data-clave="plan-TEMA-FECHA">
+  <h2>Plan de hoy, DÍA: …</h2>
+  <p class="subtitulo">Unas N horas. Si falta tiempo, prioriza … <span class="progreso"></span></p>
+  <ol>
+    <li><label><input type="checkbox" id="t1"><span class="duracion">20 min</span><span class="tarea"><a href="#e1">Ejercicio 1</a>: rehazlo sin mirar.</span></label></li>
+  </ol>
+</section>
+-->
+
+<section id="decision">
+  <h2>Qué método usar según los datos</h2>
+  <div class="scroll"><table class="decision">
+    <thead><tr><th>Te preguntan por…</th><th>Lo que sabes</th><th>Qué usas</th><th>Resultado o distribución</th></tr></thead>
+    <tbody>
+      <tr><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<nav class="tipos" aria-label="Tipos de ejercicio">
+  <a href="#teoria">Teoría</a>
+  <a href="#e1">TIPO 1</a>
+  <a href="#entregar">Antes de entregar</a>
+</nav>
+
+<section id="teoria">
+  <h2>Teoría</h2>
+  <!-- Cada tema, en este orden: La idea → por qué → fórmula → ejemplo pequeño → tabla resumen -->
+  <div class="tema" id="t1">
+    <h3>1. TEMA</h3>
+    <div class="caja idea"><span class="etiqueta">La idea</span><p>Una frase.</p><p class="analogia">Analogía: …</p></div>
+    <p class="porque">Por qué …</p>
+    <p class="formula">FÓRMULA</p>
+    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>Números pequeños.</p></div>
+    <table class="resumen"><thead><tr><th>…</th><th>…</th></tr></thead><tbody><tr><td>…</td><td>…</td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="ejercicios">
+  <h2>Ejercicios por tipo, resueltos como en el examen</h2>
+  <article class="ejercicio" id="e1">
+    <span class="etiqueta-ej">Tema 1 · cae en N de M exámenes · P puntos</span>
+    <h3>1. TIPO DE EJERCICIO</h3>
+    <div class="enunciado"><p>…</p></div>
+    <div class="hoja">
+      <p class="apartado">a)</p>
+      <p>Datos, planteamiento, cálculos.</p>
+      <!-- Gráfica: el script dibuja el SVG; la tabla de datos se queda (accesible e imprimible).
+      <figure class="grafica" data-x="t (s)" data-y="x (m)"
+              data-series='[{"nombre":"A","puntos":[[0,0],[10,100]]}]'>
+        <figcaption>Qué muestra la gráfica.</figcaption>
+        <table><thead><tr><th>t (s)</th><th>x A (m)</th></tr></thead><tbody><tr><td>0</td><td>0</td></tr></tbody></table>
+      </figure> -->
+      <p class="conclusion">Conclusión en palabras del enunciado: <span class="resultado">RESULTADO</span>.</p>
+    </div>
+    <div class="caja ojo"><span class="etiqueta">Ojo</span><p>El error típico de este tipo.</p></div>
+  </article>
+</section>
+
+<section id="entregar">
+  <h2>Antes de entregar</h2>
+  <ul class="checklist">
+    <li>¿…? (los fallos que más puntos quitan)</li>
+  </ul>
+</section>
+
+</main>
+<script>
+/* Gráficas en SVG inline, sin librerías. Cada figure.grafica lleva data-series (JSON):
+   [{"nombre": "A", "puntos": [[x, y], …], "relleno": false}], y data-x / data-y con los ejes. */
+(function () {
+  var NS = "http://www.w3.org/2000/svg", W = 420, H = 260, M = { i: 48, d: 14, a: 14, b: 38 };
+  function el(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) if (at[k] != null) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+  function num(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
+  function pasos(min, max) { var r = max - min || 1, p = Math.pow(10, Math.floor(Math.log10(r / 4))), m = [1, 2, 5, 10].find(function (k) { return r / (p * k) <= 6; }); return p * m; }
+  document.querySelectorAll("figure.grafica[data-series]").forEach(function (fig) {
+    var series; try { series = JSON.parse(fig.dataset.series); } catch (e) { return; }
+    var xs = [], ys = [0];
+    series.forEach(function (s) { s.puntos.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+    var x0 = Math.min.apply(null, xs.concat(0)), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var px = function (x) { return M.i + (x - x0) / (x1 - x0 || 1) * (W - M.i - M.d); };
+    var py = function (y) { return H - M.b - (y - y0) / (y1 - y0 || 1) * (H - M.a - M.b); };
+    var cap = fig.querySelector("figcaption");
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": cap ? cap.textContent : "Gráfica" });
+    var g = el("g", { fill: "currentColor", "font-size": "11", style: "color:var(--suave)" });
+    var sx = pasos(x0, x1), sy = pasos(y0, y1);
+    for (var x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { g.appendChild(el("line", { x1: px(x), x2: px(x), y1: py(y0), y2: py(y0) + 4, stroke: "currentColor" })); g.appendChild(el("text", { x: px(x), y: py(y0) + 16, "text-anchor": "middle" }, num(x))); }
+    for (var y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) { g.appendChild(el("line", { x1: M.i, x2: W - M.d, y1: py(y), y2: py(y), stroke: "currentColor", "stroke-opacity": ".15" })); g.appendChild(el("text", { x: M.i - 6, y: py(y) + 4, "text-anchor": "end" }, num(y))); }
+    g.appendChild(el("line", { x1: M.i, x2: W - M.d, y1: py(Math.max(y0, Math.min(0, y1))), y2: py(Math.max(y0, Math.min(0, y1))), stroke: "currentColor" }));
+    g.appendChild(el("line", { x1: M.i, x2: M.i, y1: M.a, y2: H - M.b, stroke: "currentColor" }));
+    g.appendChild(el("text", { x: W - M.d, y: H - 6, "text-anchor": "end" }, fig.dataset.x || ""));
+    g.appendChild(el("text", { x: M.i + 4, y: M.a + 2 }, fig.dataset.y || ""));
+    svg.appendChild(g);
+    series.forEach(function (s, i) {
+      var d = s.puntos.map(function (p, j) { return (j ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1); }).join("");
+      var gs = el("g", { "class": "s" + (i % 3), fill: "none", stroke: "currentColor", "stroke-width": "2.5" });
+      if (s.relleno) { var a = s.puntos[0], b = s.puntos[s.puntos.length - 1]; gs.appendChild(el("path", { d: d + "L" + px(b[0]) + " " + py(0) + "L" + px(a[0]) + " " + py(0) + "Z", fill: "currentColor", "fill-opacity": ".15", stroke: "none" })); }
+      gs.appendChild(el("path", { d: d, "stroke-dasharray": i % 2 ? "7 4" : null }));
+      var u = s.puntos[s.puntos.length - 1];
+      gs.appendChild(el("text", { x: px(u[0]) - 4, y: Math.max(M.a + 12, py(u[1]) - 8), fill: "currentColor", stroke: "none", "font-size": "12", "font-weight": "700", "text-anchor": "end" }, s.nombre || ""));
+      svg.appendChild(gs);
+    });
+    fig.insertBefore(svg, fig.firstChild);
+  });
+  /* Plan de hoy: casillas guardadas en localStorage (si el navegador no deja, funcionan igual sin guardar) */
+  var plan = document.querySelector("section.plan-hoy");
+  if (!plan) return;
+  var clave = plan.dataset.clave || "plan-hoy", estado = {};
+  try { estado = JSON.parse(localStorage.getItem(clave) || "{}"); } catch (e) { estado = {}; }
+  var casillas = Array.prototype.slice.call(plan.querySelectorAll("input[type=checkbox]"));
+  function pintar() {
+    casillas.forEach(function (c) { c.closest("li").classList.toggle("hecha", c.checked); });
+    var p = plan.querySelector(".progreso");
+    if (p) p.textContent = "Hecho: " + casillas.filter(function (c) { return c.checked; }).length + " de " + casillas.length + ".";
+  }
+  casillas.forEach(function (c) { c.checked = !!estado[c.id]; });
+  pintar();
+  plan.addEventListener("change", function (e) {
+    estado[e.target.id] = e.target.checked;
+    try { localStorage.setItem(clave, JSON.stringify(estado)); } catch (err) { /* sin almacenamiento: no se guarda */ }
+    pintar();
+  });
+})();
+</script>
 </body>
 </html>
 ```

@@ -12,6 +12,7 @@ Cada sección se maqueta según el tipo de contenido que tiene, no según una pl
 | Clasificación, tipos, jerarquía | Árbol | `ul.arbol` |
 | Causas y consecuencias, mecanismo | Cadena de flechas | `ol.cadena` |
 | Teoría densa para memorizar | Cornell | `div.cornell` |
+| Asignatura de problemas (examen de ejercicios) | Examen de problemas | `assets/plantilla-problemas.html` |
 
 ## Pasos numerados
 
@@ -187,3 +188,68 @@ Cuándo: un paso de un proceso se puede hacer de varias formas.
 Cuándo: la fuente enumera lo que contiene algo (campos de un registro, partes de un documento, requisitos).
 - Lista normal con un elemento por línea. Las abreviaturas que se van a usar después se definen aquí, entre paréntesis.
 - No va en caja: no es una definición ni un dato suelto, y una caja con seis viñetas pesa demasiado.
+
+## Qué formato según el tipo de asignatura
+
+El formato se elige por el tipo de asignatura y de material, no por defecto. Lo normal son los formatos de arriba (condensado, pasos, Cornell…); el de examen de problemas solo cuando el examen es de resolver ejercicios.
+
+| Tipo de asignatura | Formato recomendado | Por qué | Ejemplos |
+|---|---|---|---|
+| De teoría o memoria | Los de arriba, según el contenido de cada sección | El examen pide explicar, definir o recitar: la estructura tiene que seguir al contenido | Historia, biología descriptiva, derecho, lengua, filosofía |
+| De problemas o cálculo | Examen de problemas (`assets/plantilla-problemas.html`) | El examen pide elegir un método y aplicarlo: lo que más puntúa es la decisión y la forma de entregar la solución | Matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo |
+| Mixta | Por secciones, en el mismo documento: teoría con el formato habitual y los bloques de ejercicios con el de problemas | Cada parte se examina de una forma distinta | Bioquímica (rutas y cálculos), bases de datos (teoría y SQL), física con conceptos y problemas |
+
+Señales para decidir:
+- proporción de fórmulas y de ejercicios resueltos en el material;
+- si hay exámenes anteriores y traen problemas;
+- lo que diga el usuario ("es de problemas", "es todo teoría").
+
+Si no está claro, se pregunta en la misma pregunta inicial de extensión, en una línea: "¿Es más de teoría, de problemas o mixta?".
+
+## Formato "examen de problemas"
+
+Cuándo: asignaturas de problemas o cálculo (tabla anterior). Parte de `assets/plantilla-problemas.html`, que ya trae el CSS, el script de las gráficas y el del plan de hoy. Usa la misma paleta, el mismo tono y las mismas cajas que el resto.
+
+Orden fijo del documento:
+
+1. **Tabla de decisión** arriba (`table.decision`): qué método o fórmula usar según los datos que te dan, que es la decisión que resuelve medio examen. Columnas: te preguntan por… / lo que sabes / qué usas / resultado o distribución. Una fila por situación de examen, no por fórmula.
+2. **Navegación fija por tipo de ejercicio** (`nav.tipos`), no por tema: el alumno busca "el de encuentros", no "el tema 1".
+3. **Teoría**: cada tema (`div.tema`) en el mismo orden:
+   - caja **La idea** (`.caja.idea`): una frase y una analogía cotidiana marcada (`p.analogia`);
+   - el porqué de cada fórmula (`p.porque`): por qué ese divisor, ese signo o ese término, y no otro;
+   - la fórmula destacada (`p.formula`; varias fórmulas, separadas por espacios dobles);
+   - un ejemplo pequeño con números (`.caja.ejemplo`);
+   - tabla resumen del tema (`table.resumen`).
+4. **Ejercicios por tipo** (`article.ejercicio`, con `id` para la navegación), cada uno con:
+   - etiqueta (`span.etiqueta-ej`): tema · frecuencia en exámenes anteriores si el usuario los aporta ("cae en 3 de 4 ordinarios") · puntuación si se conoce. Sin exámenes anteriores no hay frecuencia: se escribe "ejercicio de ejemplo", nunca una frecuencia inventada;
+   - enunciado en caja (`div.enunciado`), con su origen si es de examen ("Ordinaria 2024");
+   - solución en la **hoja** (`div.hoja`, fondo rayado con margen), escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
+   - caja **Ojo** con el error típico de ese tipo de ejercicio.
+5. **Gráficas**, solo cuando el examen las pida (regiones críticas, x–t, v–t, dispersión, trayectorias): `figure.grafica` con los datos en `data-series` y el SVG lo dibuja el script de la plantilla, sin librerías. Debajo, siempre, la tabla de datos (accesible, imprimible y lo que llega a Word).
+6. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
+7. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
+
+```html
+<article class="ejercicio" id="e1">
+  <span class="etiqueta-ej">Tema 1 · ejercicio de ejemplo</span>
+  <h3>1. Encuentro de dos móviles</h3>
+  <div class="enunciado"><p>…</p></div>
+  <div class="hoja">
+    <p>x₁ = 20·t     x₂ = 1400 − 15·t</p>
+    <figure class="grafica" data-x="t (s)" data-y="x (m)"
+            data-series='[{"nombre":"1","puntos":[[0,0],[70,1400]]}]'>
+      <figcaption>…</figcaption>
+      <table>…datos…</table>
+    </figure>
+    <p class="conclusion">Se cruzan a los <span class="resultado">40 s</span>.</p>
+  </div>
+  <div class="caja ojo"><span class="etiqueta">Ojo</span><p>…</p></div>
+</article>
+```
+
+Reglas:
+- Cada cálculo de los ejemplos y las soluciones se comprueba ejecutando código si se puede; si no, se rehace a mano dos veces.
+- Nada inventado: un ejercicio que no es de examen se dice ("ejercicio de ejemplo", "datos de ejemplo"); las frecuencias y puntuaciones solo salen de exámenes que haya dado el usuario.
+- Sin Google Fonts ni dependencias externas: fuentes del sistema de `paletas.md`.
+
+En Word: la tabla de decisión y las resumen, como tablas; La idea, como caja con el color de `--def`; fórmula y enunciado, recuadros; la hoja rayada se degrada a un recuadro con borde y la etiqueta "Solución"; cada gráfica, a su tabla de datos (el SVG se omite); las casillas del plan y la checklist, a "☐"; la navegación se omite.

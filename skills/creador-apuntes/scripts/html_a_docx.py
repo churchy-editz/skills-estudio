@@ -15,6 +15,13 @@ Reconoce el HTML de assets/plantilla-base.html:
   - ol.linea-tiempo -> tabla Fecha | Hecho
   - ul.arbol -> lista con viñetas anidada
   - .cornell -> tabla de dos columnas con fila de síntesis
+Formato "examen de problemas" (assets/plantilla-problemas.html):
+  - .caja.idea -> caja "La idea" con el color de --def
+  - .formula -> recuadro sombreado con la fórmula en negrita
+  - .enunciado -> recuadro con la etiqueta "Enunciado"
+  - .hoja (solución rayada) -> recuadro con borde y etiqueta "Solución"
+  - .resultado / .etiqueta-ej -> negrita; figure.grafica -> su tabla de datos (el SVG se omite)
+  - casillas (input) y ul.checklist -> "☐ "; nav.tipos se omite (solo sirve en pantalla)
 Los colores se leen de las variables CSS del :root (--fondo, --texto, --def,
 --ejemplo, --ojo, --clave). Cualquier otro elemento se convierte en texto
 normal, sin perder contenido.
@@ -45,13 +52,14 @@ except ImportError:
 # --------------------------------------------------------------------------
 
 VACIOS = {"br", "hr", "img", "meta", "link", "input", "col", "wbr", "source", "area", "base"}
-IGNORAR = {"head", "script", "style", "title", "template", "noscript"}
+IGNORAR = {"head", "script", "style", "title", "template", "noscript", "svg"}
 INLINE = {
     "a", "abbr", "b", "strong", "i", "em", "u", "span", "code", "small", "sub", "sup",
     "mark", "q", "cite", "time", "br", "s", "kbd", "var", "dfn",
 }
-TIPOS_CAJA = ("def", "ejemplo", "ojo", "clave")
-ETIQUETAS = {"def": "Definición", "ejemplo": "Ejemplo", "ojo": "Ojo", "clave": "Dato clave"}
+TIPOS_CAJA = ("def", "ejemplo", "ojo", "clave", "idea")
+ETIQUETAS = {"def": "Definición", "ejemplo": "Ejemplo", "ojo": "Ojo", "clave": "Dato clave", "idea": "La idea"}
+COLOR_CAJA = {"idea": "def"}  # tipos de caja sin color propio en la paleta
 PALETA_NEUTRA = {
     "fondo": "FFFFFF", "texto": "1F1F1F", "def": "1F5F8B",
     "ejemplo": "2E6B30", "ojo": "A3261B", "clave": "7A4B00",
@@ -261,9 +269,15 @@ class Conversor:
             if h.tag == "br":
                 salida.append(("\n", fmt))
                 continue
+            if h.tag == "input":
+                if h.attrs.get("type") == "checkbox":
+                    salida.append(("☐ ", fmt))
+                continue
             f = dict(fmt)
-            if h.tag in ("b", "strong") or "paso-titulo" in h.clases or "fecha" in h.clases:
+            if h.tag in ("b", "strong") or h.clases & {"paso-titulo", "fecha", "resultado", "etiqueta-ej", "duracion"}:
                 f["b"] = True
+            if "etiqueta-ej" in h.clases:
+                f["color"] = self.p["def"]
             if h.tag in ("i", "em", "cite", "dfn"):
                 f["i"] = True
             if h.tag in ("code", "kbd", "var"):
@@ -279,6 +293,8 @@ class Conversor:
                 salida.append(("»", fmt))
             if "paso-titulo" in h.clases or "fecha" in h.clases:
                 salida.append(("\n", fmt))
+            if "duracion" in h.clases:
+                salida.append((" · ", fmt))
 
     def _escribir(self, par, runs: list) -> None:
         limpio: list = []
@@ -290,7 +306,10 @@ class Conversor:
                 limpio.append(("\n", f))
                 espacio_previo = True
                 continue
-            t = re.sub(r"\s+", " ", txt)
+            if f.get("pre"):  # hoja y fórmulas: los espacios dobles separan cálculos, se conservan
+                t = re.sub(r"\s+", " ", re.sub(r"[ \t]{2,}", "\x00", txt)).replace("\x00", "    ")
+            else:
+                t = re.sub(r"\s+", " ", txt)
             if espacio_previo:
                 t = t.lstrip(" ")
             if not t:
@@ -366,10 +385,25 @@ class Conversor:
         if t in ("h1", "h2", "h3", "h4", "h5", "h6"):
             nivel = min(int(t[1]), 4)
             self._parrafo(cont, n, fmt, estilo=f"Heading {nivel}")
+        elif "formula" in c:
+            self.recuadro(cont, n, fondo=mezcla(self.p["def"], self.p["fondo"]),
+                          fmt={"b": True, "color": self.p["def"], "pre": True})
         elif t == "p":
             par = self._parrafo(cont, n, {**fmt, "i": True} if "analogia" in c else fmt)
             if "porque" in c:
                 par.paragraph_format.left_indent = Cm(0.5)
+        elif t == "nav" and "tipos" in c:
+            return
+        elif "enunciado" in c:
+            self.recuadro(cont, n, etiqueta="Enunciado", color=self.p["clave"],
+                          fondo=mezcla(self.p["clave"], self.p["fondo"], 0.07))
+        elif "hoja" in c:
+            self.recuadro(cont, n, etiqueta="Solución", color=self.p["def"], fmt={"pre": True})
+        elif t == "ul" and "checklist" in c:
+            for li in n.elementos():
+                runs: list = [("☐ ", {})]
+                self._runs(li, fmt, runs, set())
+                self._escribir(cont.add_paragraph(), runs)
         elif t == "div" and "caja" in c:
             self.caja(cont, n)
         elif "leyenda" in c:
@@ -463,9 +497,34 @@ class Conversor:
                 j += s
         _separador(cont)
 
+    def recuadro(self, cont, n: Nodo, etiqueta: str | None = None, color: str | None = None,
+                 fondo: str | None = None, fmt: dict | None = None) -> None:
+        """Tabla de una celda con borde fino: enunciados, fórmulas y la hoja de solución."""
+        tabla = cont.add_table(rows=1, cols=1)
+        tabla.style = "Table Grid"
+        celda = tabla.cell(0, 0)
+        if fondo:
+            _sombrear(celda, fondo)
+        if etiqueta:
+            run = celda.paragraphs[0].add_run(etiqueta.upper())
+            run.bold = True
+            run.font.size = Pt(8.5)
+            run.font.color.rgb = RGBColor.from_string(color or self.p["texto"])
+        if n.tag == "p":  # una fórmula suelta: el propio párrafo es el contenido
+            self._escribir(celda.paragraphs[0], self._lista_runs(n, fmt or {}))
+        else:
+            self.bloques(celda, n, fmt)
+            _vaciar_primer_parrafo(celda)
+        _separador(cont)
+
+    def _lista_runs(self, n: Nodo, fmt: dict) -> list:
+        runs: list = []
+        self._runs(n, fmt, runs, set())
+        return runs
+
     def caja(self, cont, n: Nodo) -> None:
         tipo = next((t for t in TIPOS_CAJA if t in n.clases), "def")
-        acento = self.p[tipo]
+        acento = self.p[COLOR_CAJA.get(tipo, tipo)]
         tabla = cont.add_table(rows=1, cols=1)
         celda = tabla.cell(0, 0)
         _sombrear(celda, mezcla(acento, self.p["fondo"]))
@@ -487,13 +546,14 @@ class Conversor:
         tabla = cont.add_table(rows=1, cols=len(items))
         for j, item in enumerate(items):
             tipo = next(t for t in TIPOS_CAJA if t in item.clases)
+            color = self.p[COLOR_CAJA.get(tipo, tipo)]
             celda = tabla.cell(0, j)
-            _sombrear(celda, mezcla(self.p[tipo], self.p["fondo"]))
-            _bordes(celda, izquierda=self.p[tipo], grosor=18)
+            _sombrear(celda, mezcla(color, self.p["fondo"]))
+            _bordes(celda, izquierda=color, grosor=18)
             run = celda.paragraphs[0].add_run(item.texto() or ETIQUETAS[tipo])
             run.bold = True
             run.font.size = Pt(8)
-            run.font.color.rgb = RGBColor.from_string(self.p[tipo])
+            run.font.color.rgb = RGBColor.from_string(color)
         _separador(cont)
 
     def linea_tiempo(self, cont, n: Nodo) -> None:

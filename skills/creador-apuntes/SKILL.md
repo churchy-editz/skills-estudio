@@ -47,6 +47,10 @@ Si el usuario no ha dicho qué extensión quiere, hacer UNA sola pregunta antes 
 > b) Estándar (~25 %, ~N págs.) — recomendado
 > c) Detallado (~50 %, ~N págs.)
 > d) Otra: dime páginas o palabras
+>
+> ¿Es más de teoría, de problemas o mixta?
+
+La última línea solo se añade si el tipo de asignatura no está claro (sección 6).
 
 - Si ya indicó la extensión, no preguntar.
 - Si no responde o dice "da igual", usar la estándar.
@@ -57,7 +61,7 @@ Si el usuario no ha dicho qué extensión quiere, hacer UNA sola pregunta antes 
 
 Generar siempre dos archivos con el mismo contenido (`<tema>` en minúsculas, con guiones y sin tildes):
 
-1. `apuntes-<tema>.html`: partir de `assets/plantilla-base.html`. Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. Ya trae `@media print` para imprimir a PDF.
+1. `apuntes-<tema>.html`: partir de `assets/plantilla-base.html` (o de `assets/plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. Ya trae `@media print` para imprimir a PDF.
 2. `apuntes-<tema>.docx`: generarlo desde el HTML con
    `python scripts/html_a_docx.py apuntes-<tema>.html apuntes-<tema>.docx`
    Requiere python-docx; si falta, el script dice el comando `pip` exacto. Los títulos salen con los estilos de Word Título 1, 2 y 3, y cada caja como una tabla de una celda con fondo de color y su etiqueta.
@@ -90,6 +94,15 @@ Decidir la forma sección a sección según el tipo de contenido. El HTML, el CS
 
 Un tema puede mezclar varias. Si dos temas distintos acaban con el mismo esqueleto, se está aplicando una plantilla: rehacer la estructura.
 
+### Asignaturas de problemas
+
+La tabla anterior es la forma normal. Solo si la asignatura es de problemas o cálculo (matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo) se usa el formato **examen de problemas**, que parte de `assets/plantilla-problemas.html`: tabla de decisión arriba, navegación por tipo de ejercicio, teoría (la idea → porqué → fórmula → ejemplo → tabla resumen), ejercicios resueltos en una "hoja" con caja Ojo, gráficas SVG si el examen las pide y checklist "Antes de entregar". Detalle en `references/estructuras.md`.
+- Teoría o memoria (historia, derecho, lengua, filosofía, biología descriptiva): formatos de la tabla anterior.
+- Mixta (bioquímica, bases de datos, física con teoría): por secciones, la teoría con el formato habitual y los ejercicios con el de problemas, en el mismo documento.
+- Señales: proporción de fórmulas y ejercicios resueltos, exámenes anteriores con problemas y lo que diga el usuario. Si no está claro, preguntarlo en la pregunta de extensión.
+- Frecuencia ("cae en 3 de 4") y puntuación solo con exámenes anteriores del usuario; si no, "ejercicio de ejemplo". Los cálculos se comprueban ejecutando código si se puede.
+- "Plan de hoy" con casillas solo si el usuario da fecha y tiempo disponible.
+
 ## 7. Tono
 
 Escribir como un buen compañero que explica bien. Lista de prohibiciones y ejemplos en `references/tono.md`.
@@ -119,6 +132,7 @@ Comprobar y corregir lo que falle:
 4. ¿Suena a IA? Buscar las muletillas y los patrones de `references/tono.md`.
 5. ¿La estructura sigue al contenido o es genérica?
 6. ¿Hay como mucho 3-4 cajas por página y todas llevan etiqueta?
+7. Formato de problemas: ¿cada resultado está recalculado y ninguna frecuencia o puntuación es inventada?
 
 ## 11. Entrega
 
@@ -127,6 +141,7 @@ Dar las rutas de los dos archivos. Sin extras por defecto. Terminar con una sola
 
 ## Ejemplos
 
-`examples/` contiene dos fuentes sintéticas (`fuente-*.md`) y sus apuntes en extensión estándar (`apuntes-*.html` y `.docx`):
+`examples/` contiene tres fuentes sintéticas (`fuente-*.md`) y sus apuntes en extensión estándar (`apuntes-*.html` y `.docx`):
 - Hemostasia (biología, un proceso): paleta de ciencias, pasos numerados y cadena causa-efecto.
 - La Transición (historia, una cronología): paleta de historia, fuente serif y línea de tiempo.
+- Cinemática (física de bachillerato, de problemas): formato examen de problemas con tres tipos de ejercicio, gráficas SVG y plan de hoy.

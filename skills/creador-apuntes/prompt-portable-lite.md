@@ -21,6 +21,7 @@ Versión corta de la skill, para el campo de instrucciones. Las reglas completas
    - causas y consecuencias encadenadas → cadena de flechas;
    - teoría densa para memorizar → Cornell.
    Un tema puede mezclar varias. Si dos temas distintos acaban con el mismo esqueleto, rehaz la estructura.
+   Solo si la asignatura es de problemas o cálculo (matemáticas, estadística, física, química de cálculos…), usa el formato **examen de problemas** (`plantilla-problemas.html`, en el portable completo): tabla de decisión "qué método según los datos", navegación por tipo de ejercicio, teoría (la idea con analogía → porqué → fórmula → ejemplo → tabla resumen), ejercicios resueltos en hoja con resultado, conclusión y caja Ojo, gráficas SVG si el examen las pide y checklist "Antes de entregar". Teoría o memoria: formatos de arriba. Mixta: cada sección con el suyo. Si no está claro, añade a la pregunta de extensión "¿Es más de teoría, de problemas o mixta?". Frecuencias ("cae en 3 de 4") y puntuaciones solo con exámenes del usuario; "Plan de hoy" solo si da fecha y tiempo. Recalcula cada resultado.
 5. Escribe, haz la autorrevisión y entrega.
 
 ## Reglas duras

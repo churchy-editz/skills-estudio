@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuntes: cinemática (examen de problemas)</title>
+<style>
+/* Formato "examen de problemas". Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente).
+   Solo fuentes del sistema: nada de Google Fonts ni recursos externos. */
+:root {
+  --fondo: #fbfdfb;
+  --texto: #18261f;
+  --def: #0b6e69;
+  --ejemplo: #3d6b1f;
+  --ojo: #b02a1f;
+  --clave: #6b3fa0;
+  --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --linea: color-mix(in srgb, var(--texto) 18%, var(--fondo));
+  --suave: color-mix(in srgb, var(--texto) 70%, var(--fondo));
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 var(--fuente); }
+main { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .3rem; color: var(--def); }
+h2 { font-size: 1.4rem; margin: 2.4rem 0 .6rem; padding-bottom: .2rem; color: var(--def);
+     border-bottom: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
+h3 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
+h4 { font-size: 1rem; margin: 1.1rem 0 .3rem; }
+p { margin: .5rem 0; }
+.subtitulo { margin: 0 0 1rem; font-size: .95rem; color: var(--suave); }
+a { color: var(--def); }
+
+/* Color de cada tipo (cajas, leyenda, etiquetas) */
+.def, .idea { --c: var(--def); }
+.ejemplo { --c: var(--ejemplo); }
+.ojo { --c: var(--ojo); }
+.clave { --c: var(--clave); }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .4rem 0 1.2rem; font-size: .8rem; }
+.leyenda span { padding: .05rem .5rem; border-left: 4px solid var(--c); color: var(--c); font-weight: 600;
+                background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+
+.caja { margin: 1rem 0; padding: .7rem 1rem; border-left: 5px solid var(--c); border-radius: 0 6px 6px 0;
+        background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+.caja > :last-child { margin-bottom: 0; }
+.etiqueta { display: block; margin-bottom: .2rem; font-size: .75rem; font-weight: 700;
+            letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.porque { margin: .6rem 0; padding-left: .8rem; border-left: 2px dotted var(--clave); font-size: .95rem; }
+.analogia { font-style: italic; }
+
+table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: .45rem .6rem; border: 1px solid var(--linea); text-align: left; vertical-align: top; }
+thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+.scroll { overflow-x: auto; }
+
+/* 1. Tabla de decisión: la última columna es la respuesta */
+table.decision td:first-child { font-weight: 600; }
+table.decision td:nth-child(3) { font-weight: 700; color: var(--def); }
+
+/* 2. Navegación fija por tipo de ejercicio */
+nav.tipos { display: flex; flex-wrap: wrap; gap: .35rem; padding: .6rem 0; margin: 1rem 0;
+            background: var(--fondo); border-bottom: 1px solid var(--linea); }
+nav.tipos a { padding: .35rem .8rem; border: 2px solid var(--def); border-radius: 999px; font-size: .85rem;
+              font-weight: 600; text-decoration: none; min-height: 2.25rem; display: inline-flex; align-items: center; }
+nav.tipos a:hover, nav.tipos a:focus-visible { background: var(--def); color: var(--fondo); }
+@media (min-width: 48rem) { nav.tipos { position: sticky; top: 0; z-index: 2; } }
+
+/* 3. Teoría: fórmula destacada */
+.formula { margin: .7rem 0; padding: .55rem .9rem; border-radius: 6px; font-weight: 700; overflow-x: auto;
+           background: color-mix(in srgb, var(--def) 10%, var(--fondo)); color: var(--def); }
+.tema { margin: 1.2rem 0 2rem; }
+
+/* 4. Ejercicios por tipo */
+article.ejercicio { margin: 2rem 0; padding-top: .4rem; border-top: 1px solid var(--linea); }
+.etiqueta-ej { display: inline-block; margin-top: .6rem; padding: .15rem .7rem; border-radius: 999px; font-size: .8rem;
+               font-weight: 600; color: var(--def); background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+.enunciado { margin: .8rem 0; padding: .7rem 1rem; border: 1px solid color-mix(in srgb, var(--clave) 35%, var(--fondo));
+             border-radius: 6px; background: color-mix(in srgb, var(--clave) 7%, var(--fondo)); }
+.enunciado::before { content: "Enunciado"; display: block; font-size: .75rem; font-weight: 700; letter-spacing: .06em;
+                     text-transform: uppercase; color: var(--clave); }
+/* La "hoja": fondo rayado con margen, como la solución que se entrega */
+.hoja { position: relative; margin: 1rem 0; padding: .5rem 1rem .5rem 2.2rem; line-height: 2rem;
+        border: 1px solid var(--linea); border-radius: 6px;
+        background: var(--fondo) repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px),
+                    color-mix(in srgb, var(--def) 16%, var(--fondo)) calc(2rem - 1px) 2rem);
+        background-position: 0 .5rem; }
+.hoja::before { content: ""; position: absolute; left: 1.4rem; top: 0; bottom: 0;
+                border-left: 2px solid color-mix(in srgb, var(--ojo) 40%, var(--fondo)); }
+.hoja p, .formula { white-space: pre-wrap; }
+.hoja p { margin: 0; }
+.hoja .apartado { font-weight: 700; color: var(--def); }
+.hoja table { width: auto; margin: .3rem 0; line-height: 1.4; background: var(--fondo); }
+.resultado { padding: 0 .4rem; border-radius: 4px; font-weight: 700; white-space: nowrap;
+             background: var(--def); color: var(--fondo); }
+.conclusion { margin: .3rem 0 !important; padding: .2rem .6rem; line-height: 1.5;
+              background: color-mix(in srgb, var(--def) 10%, var(--fondo)); border-radius: 4px; }
+
+/* 5. Gráficas: SVG inline generado por el script del final; la tabla de datos queda siempre debajo */
+figure.grafica { margin: .8rem 0; max-width: 30rem; }
+figure.grafica svg { display: block; width: 100%; height: auto; background: var(--fondo); border: 1px solid var(--linea); border-radius: 6px; }
+figure.grafica figcaption { font-size: .85rem; color: var(--suave); margin: .3rem 0; }
+figure.grafica table { font-size: .8rem; margin: .3rem 0; width: auto; }
+.s0 { color: var(--def); } .s1 { color: var(--ojo); } .s2 { color: var(--ejemplo); }
+
+/* 6. Checklist final y 7. Plan de hoy */
+ul.checklist { list-style: none; padding: 0; }
+ul.checklist li { position: relative; padding: .25rem 0 .25rem 1.8rem; }
+ul.checklist li::before { content: ""; position: absolute; left: 0; top: .5rem; width: 1rem; height: 1rem;
+                          border: 2px solid var(--def); border-radius: 3px; }
+section.plan-hoy { margin: 1.2rem 0; padding: .8rem 1rem; border-top: 4px solid var(--def);
+                   background: color-mix(in srgb, var(--def) 5%, var(--fondo)); }
+section.plan-hoy h2 { margin-top: .2rem; border: 0; }
+section.plan-hoy ol { list-style: none; padding: 0; }
+section.plan-hoy li { margin: .4rem 0; }
+section.plan-hoy label { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+section.plan-hoy input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; flex: none; accent-color: var(--def); }
+.duracion { flex: none; min-width: 3.6rem; font-weight: 700; color: var(--def); }
+section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--suave); }
+
+@media (max-width: 34rem) { table { font-size: .85rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print {
+  @page { size: A4; margin: 1.8cm 1.6cm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  nav.tipos, section.plan-hoy { display: none; }
+  h2, h3 { break-after: avoid; }
+  .caja, .enunciado, .formula, figure.grafica, table { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Cinemática: MRU, MRUA y tiro horizontal</h1>
+  <p class="subtitulo">Física, 1.º de Bachillerato · examen de problemas · los tres ejercicios son de ejemplo de la fuente, no de exámenes anteriores (no se han aportado)</p>
+  <div class="leyenda">
+    <span class="idea">La idea</span>
+    <span class="ejemplo">Ejemplo</span>
+    <span class="ojo">Ojo</span>
+  </div>
+</header>
+
+<section class="plan-hoy" id="hoy" data-clave="plan-cinematica-20dic">
+  <h2>Plan de hoy, domingo 20: cinemática</h2>
+  <p class="subtitulo">Unas 2 horas por la tarde; el examen es el martes 22. Si falta tiempo, haz los pasos 1, 3 y 4. <span class="progreso"></span></p>
+  <ol>
+    <li><label><input type="checkbox" id="h1"><span class="duracion">15 min</span><span class="tarea">Lee la <a href="#decision">tabla de decisión</a> y tápala: di en voz alta qué ecuación usarías si no te dan el tiempo.</span></label></li>
+    <li><label><input type="checkbox" id="h2"><span class="duracion">25 min</span><span class="tarea">Teoría: <a href="#t1">MRU</a> y <a href="#t2">MRUA</a>, con el porqué de cada fórmula.</span></label></li>
+    <li><label><input type="checkbox" id="h3"><span class="duracion">25 min</span><span class="tarea">Rehaz el <a href="#e1">ejercicio 1 (encuentro)</a> en una hoja en blanco, con la gráfica x–t.</span></label></li>
+    <li><label><input type="checkbox" id="h4"><span class="duracion">25 min</span><span class="tarea">Rehaz el <a href="#e2">ejercicio 2 (detención)</a> sin mirar; después compáralo línea a línea.</span></label></li>
+    <li><label><input type="checkbox" id="h5"><span class="duracion">30 min</span><span class="tarea"><a href="#t3">Teoría del tiro horizontal</a> y <a href="#e3">ejercicio 3</a>. Termina con la lista <a href="#entregar">Antes de entregar</a>.</span></label></li>
+  </ol>
+</section>
+
+<section id="decision">
+  <h2>Qué ecuación usar según los datos</h2>
+  <p>La mitad del examen se decide aquí: elegir bien la ecuación antes de hacer ninguna cuenta.</p>
+  <div class="scroll"><table class="decision">
+    <thead><tr><th>Te preguntan por…</th><th>Lo que sabes</th><th>Qué usas</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>Posición o tiempo</td><td>Velocidad constante</td><td>x = x₀ + v·t</td><td>MRU: recta en x–t</td></tr>
+      <tr><td>Cuándo y dónde se cruzan dos móviles</td><td>Las dos velocidades y la distancia inicial</td><td>x₁(t) = x₂(t), mismo origen</td><td>t de encuentro; x sustituyendo</td></tr>
+      <tr><td>Velocidad tras un tiempo</td><td>v₀, a y t</td><td>v = v₀ + a·t</td><td>MRUA: recta en v–t</td></tr>
+      <tr><td>Distancia, sin que den ni pidan el tiempo</td><td>v₀, v y a</td><td>v² = v₀² + 2·a·Δx</td><td>Δx directamente</td></tr>
+      <tr><td>Distancia hasta pararse con reacción</td><td>v₀, tiempo de reacción y frenada</td><td>MRU + MRUA, por tramos</td><td>Suma de las dos distancias</td></tr>
+      <tr><td>Tiempo de vuelo de un tiro horizontal</td><td>Altura h</td><td>t = √(2h/g), solo eje y</td><td>No depende de v₀</td></tr>
+      <tr><td>Alcance o velocidad al llegar</td><td>v₀ y el tiempo de vuelo</td><td>x = v₀·t; v = √(v₀² + vᵧ²)</td><td>Módulo y ángulo</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<nav class="tipos" aria-label="Tipos de ejercicio">
+  <a href="#hoy">Hoy</a>
+  <a href="#teoria">Teoría</a>
+  <a href="#e1">Encuentro (MRU)</a>
+  <a href="#e2">Detención (MRUA)</a>
+  <a href="#e3">Tiro horizontal</a>
+  <a href="#entregar">Antes de entregar</a>
+</nav>
+
+<section id="teoria">
+  <h2>Teoría</h2>
+  <p>Cada tema sigue el mismo orden: la idea, por qué la fórmula es así, la fórmula, un ejemplo pequeño y la tabla resumen.</p>
+
+  <div class="tema" id="t1">
+    <h3>1. Movimiento rectilíneo uniforme (MRU)</h3>
+    <div class="caja idea"><span class="etiqueta">La idea</span>
+      <p>En un MRU el móvil avanza lo mismo en cada segundo: la velocidad no cambia.</p>
+      <p class="analogia">Analogía: es como una escalera mecánica, que te sube el mismo tramo cada segundo sin que hagas nada.</p>
+    </div>
+    <p class="porque">Por qué hay x₀: la ecuación da la posición respecto a un origen que eliges tú. Si el móvil no sale del origen, hay que sumar dónde empezó. Y por qué v lleva signo: dos móviles que van en sentidos contrarios tienen velocidades de signo contrario con el mismo criterio.</p>
+    <p class="formula">x = x₀ + v·t</p>
+    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>Un coche a 90 km/h: 90 / 3,6 = 25 m/s. En 12 s recorre 25 · 12 = 300 m.</p></div>
+    <p>Para un encuentro: una ecuación por móvil, con el mismo origen y el mismo criterio de signos. Se igualan las posiciones y se despeja t.</p>
+    <table class="resumen">
+      <thead><tr><th>Magnitud</th><th>En el MRU</th><th>En la gráfica</th></tr></thead>
+      <tbody>
+        <tr><td>Velocidad</td><td>Constante, con signo</td><td>Pendiente de la recta x–t</td></tr>
+        <tr><td>Aceleración</td><td>Cero</td><td>v–t es horizontal</td></tr>
+        <tr><td>Encuentro</td><td>x₁(t) = x₂(t)</td><td>Punto de corte de las rectas</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tema" id="t2">
+    <h3>2. Movimiento rectilíneo uniformemente acelerado (MRUA)</h3>
+    <div class="caja idea"><span class="etiqueta">La idea</span>
+      <p>La velocidad cambia lo mismo en cada segundo: la aceleración es constante.</p>
+      <p class="analogia">Analogía: como una hucha en la que metes 2 € cada semana; lo que tienes crece siempre lo mismo.</p>
+    </div>
+    <p class="porque">Por qué hay una tercera ecuación, v² = v₀² + 2·a·Δx: sale de despejar t en v = v₀ + a·t y sustituirlo en la de posición. Sirve justo cuando el problema no da el tiempo ni lo pide, y ahorra un paso.</p>
+    <p class="formula">v = v₀ + a·t     x = x₀ + v₀·t + ½·a·t²     v² = v₀² + 2·a·Δx</p>
+    <p class="porque">Por qué la aceleración de frenado es negativa: frenar es que la velocidad baje, y con v positiva eso solo ocurre si a tiene el signo contrario.</p>
+    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>Un coche parte del reposo y alcanza 20 m/s en 8 s: a = 20 / 8 = 2,5 m/s². Recorre ½ · 2,5 · 8² = 80 m.</p></div>
+    <table class="resumen">
+      <thead><tr><th>Si te dan…</th><th>Y piden…</th><th>Ecuación</th></tr></thead>
+      <tbody>
+        <tr><td>v₀, a, t</td><td>v</td><td>v = v₀ + a·t</td></tr>
+        <tr><td>v₀, a, t</td><td>Δx</td><td>Δx = v₀·t + ½·a·t²</td></tr>
+        <tr><td>v₀, v, a</td><td>Δx (sin t)</td><td>v² = v₀² + 2·a·Δx</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tema" id="t3">
+    <h3>3. Tiro horizontal: dos movimientos a la vez</h3>
+    <div class="caja idea"><span class="etiqueta">La idea</span>
+      <p>Un tiro horizontal son dos movimientos independientes: MRU en horizontal y caída libre en vertical.</p>
+      <p class="analogia">Analogía: es como andar por un tren en marcha; tu paso y el avance del tren se suman, pero uno no cambia al otro.</p>
+    </div>
+    <p class="porque">Por qué el tiempo de vuelo depende solo de la altura: en vertical el cuerpo sale con velocidad cero, igual que si lo dejaras caer. La velocidad horizontal no ayuda ni frena la caída.</p>
+    <p class="formula">x = v₀·t     y = h − ½·g·t²     t<sub>vuelo</sub> = √(2h/g)     v = √(v₀² + vᵧ²)</p>
+    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>Desde 5 m, una piedra tarda √(10 / 9,8) ≈ 1,01 s en llegar al suelo, tanto si la lanzas en horizontal como si la dejas caer.</p></div>
+    <table class="resumen">
+      <thead><tr><th>Eje</th><th>Movimiento</th><th>Ecuaciones</th></tr></thead>
+      <tbody>
+        <tr><td>Horizontal (x)</td><td>MRU con v₀</td><td>x = v₀·t; vₓ = v₀</td></tr>
+        <tr><td>Vertical (y)</td><td>Caída libre, a = −g</td><td>y = h − ½·g·t²; vᵧ = −g·t</td></tr>
+        <tr><td>Al llegar</td><td>Se juntan los dos</td><td>v = √(v₀² + vᵧ²); tg θ = |vᵧ| / v₀</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="ejercicios">
+  <h2>Ejercicios por tipo, resueltos como en el examen</h2>
+  <p>Cada solución está escrita como se entrega: datos, planteamiento, cálculos y conclusión en palabras del enunciado. Debajo, el error típico de ese tipo.</p>
+
+  <article class="ejercicio" id="e1">
+    <span class="etiqueta-ej">Tema 1, MRU · ejercicio de ejemplo de la fuente</span>
+    <h3>1. Encuentro de dos móviles</h3>
+    <div class="enunciado"><p>Dos ciudades A y B están a 1400 m por un camino recto. A la vez, sale un ciclista de A hacia B a 20 m/s y otro de B hacia A a 15 m/s. ¿Cuándo y dónde se cruzan? Representa x–t.</p></div>
+    <div class="hoja">
+      <p>Origen en A, sentido positivo de A hacia B. Las velocidades ya están en m/s.</p>
+      <p>Ciclista 1: x₁ = 0 + 20·t     Ciclista 2: x₂ = 1400 − 15·t</p>
+      <p>Se cruzan cuando x₁ = x₂:  20·t = 1400 − 15·t  →  35·t = 1400  →  t = 40 s</p>
+      <p>x = 20 · 40 = 800 m  (comprobación: x₂ = 1400 − 15 · 40 = 800 m)</p>
+      <figure class="grafica" data-x="t (s)" data-y="x (m)"
+              data-series='[{"nombre":"Ciclista 1","puntos":[[0,0],[40,800],[70,1400]]},{"nombre":"Ciclista 2","puntos":[[0,1400],[40,800],[70,350]]}]'>
+        <figcaption>Gráfica x–t: las dos rectas se cortan en t = 40 s, x = 800 m.</figcaption>
+        <table><thead><tr><th>t (s)</th><th>x₁ (m)</th><th>x₂ (m)</th></tr></thead>
+          <tbody><tr><td>0</td><td>0</td><td>1400</td></tr><tr><td>40</td><td>800</td><td>800</td></tr><tr><td>70</td><td>1400</td><td>350</td></tr></tbody></table>
+      </figure>
+      <p class="conclusion">Los ciclistas se cruzan a los <span class="resultado">40 s</span>, a <span class="resultado">800 m de A</span> (600 m de B).</p>
+    </div>
+    <div class="caja ojo"><span class="etiqueta">Ojo</span><p>El ciclista que va hacia el origen lleva velocidad negativa: −15 m/s. Si la pones positiva, las rectas no se cortan y el tiempo sale negativo.</p></div>
+  </article>
+
+  <article class="ejercicio" id="e2">
+    <span class="etiqueta-ej">Tema 2, MRUA · ejercicio de ejemplo de la fuente</span>
+    <h3>2. Distancia de detención con tiempo de reacción</h3>
+    <div class="enunciado"><p>Un coche circula a 108 km/h. El conductor ve un obstáculo, tarda 0,8 s en reaccionar y frena con una deceleración de 6 m/s². ¿Qué distancia recorre hasta pararse? ¿Cuánto dura la frenada? Representa v–t.</p></div>
+    <div class="hoja">
+      <p>v₀ = 108 km/h = 108 / 3,6 = 30 m/s     t<sub>r</sub> = 0,8 s     a = −6 m/s²</p>
+      <p class="apartado">Tramo 1, reacción (MRU):</p>
+      <p>d₁ = v₀·t<sub>r</sub> = 30 · 0,8 = 24 m</p>
+      <p class="apartado">Tramo 2, frenada (MRUA hasta v = 0):</p>
+      <p>v² = v₀² + 2·a·Δx  →  0 = 30² + 2·(−6)·d₂  →  d₂ = 900 / 12 = 75 m</p>
+      <p>v = v₀ + a·t  →  0 = 30 − 6·t  →  t<sub>f</sub> = 5 s</p>
+      <p>d = d₁ + d₂ = 24 + 75 = 99 m</p>
+      <figure class="grafica" data-x="t (s)" data-y="v (m/s)"
+              data-series='[{"nombre":"v","relleno":true,"puntos":[[0,30],[0.8,30],[5.8,0]]}]'>
+        <figcaption>Gráfica v–t: tramo horizontal (reacción) y recta que baja (frenada). El área sombreada es la distancia, 99 m.</figcaption>
+        <table><thead><tr><th>t (s)</th><th>v (m/s)</th></tr></thead>
+          <tbody><tr><td>0</td><td>30</td></tr><tr><td>0,8</td><td>30</td></tr><tr><td>5,8</td><td>0</td></tr></tbody></table>
+      </figure>
+      <p class="conclusion">El coche recorre <span class="resultado">99 m</span> hasta pararse: 24 m mientras el conductor reacciona y 75 m frenando. La frenada dura <span class="resultado">5 s</span>.</p>
+    </div>
+    <div class="caja ojo"><span class="etiqueta">Ojo</span><p>Dos fallos típicos: dejar 108 en km/h (sale una distancia sin sentido) y olvidar el tramo de reacción, que aquí es casi una cuarta parte del total.</p></div>
+  </article>
+
+  <article class="ejercicio" id="e3">
+    <span class="etiqueta-ej">Tema 3, tiro horizontal · ejercicio de ejemplo de la fuente</span>
+    <h3>3. Tiro horizontal desde una altura</h3>
+    <div class="enunciado"><p>Desde una terraza a 20 m de altura se lanza horizontalmente una pelota a 8 m/s. Calcula el tiempo de vuelo, el alcance y la velocidad (módulo y ángulo) al llegar al suelo. Dibuja la trayectoria. Usa g = 9,8 m/s².</p></div>
+    <div class="hoja">
+      <p>Origen en el suelo, bajo el punto de lanzamiento. h = 20 m, v₀ = 8 m/s, g = 9,8 m/s².</p>
+      <p class="apartado">a) Tiempo de vuelo (eje y):</p>
+      <p>0 = 20 − ½ · 9,8 · t²  →  t = √(2 · 20 / 9,8) = √4,08 = <span class="resultado">2,02 s</span></p>
+      <p class="apartado">b) Alcance (eje x):</p>
+      <p>x = v₀·t = 8 · 2,02 = <span class="resultado">16,2 m</span></p>
+      <p class="apartado">c) Velocidad al llegar:</p>
+      <p>vₓ = 8 m/s     vᵧ = −g·t = −9,8 · 2,02 = −19,8 m/s</p>
+      <p>v = √(8² + 19,8²) = √456 = <span class="resultado">21,4 m/s</span>     tg θ = 19,8 / 8 = 2,47  →  <span class="resultado">θ = 68,0°</span> bajo la horizontal</p>
+      <figure class="grafica" data-x="x (m)" data-y="y (m)"
+              data-series='[{"nombre":"trayectoria","puntos":[[0,20],[4,18.78],[8,15.1],[12,8.98],[16,0.4],[16.16,0]]}]'>
+        <figcaption>Trayectoria: media parábola desde (0, 20) hasta (16,2; 0).</figcaption>
+        <table><thead><tr><th>t (s)</th><th>x (m)</th><th>y (m)</th></tr></thead>
+          <tbody><tr><td>0</td><td>0</td><td>20</td></tr><tr><td>0,5</td><td>4</td><td>18,8</td></tr><tr><td>1</td><td>8</td><td>15,1</td></tr><tr><td>1,5</td><td>12</td><td>9,0</td></tr><tr><td>2</td><td>16</td><td>0,4</td></tr><tr><td>2,02</td><td>16,2</td><td>0</td></tr></tbody></table>
+      </figure>
+      <p class="conclusion">La pelota tarda 2,02 s en caer, llega a 16,2 m de la base de la terraza y toca el suelo a 21,4 m/s, con un ángulo de 68° bajo la horizontal.</p>
+    </div>
+    <div class="caja ojo"><span class="etiqueta">Ojo</span><p>En el eje vertical la velocidad inicial es cero, no 8 m/s. Y la velocidad final se da con módulo y ángulo: solo el módulo es media respuesta.</p></div>
+  </article>
+</section>
+
+<section id="entregar">
+  <h2>Antes de entregar</h2>
+  <ul class="checklist">
+    <li>¿Has pasado todas las velocidades a m/s?</li>
+    <li>¿Has dicho dónde está el origen y qué sentido es positivo?</li>
+    <li>¿La aceleración de frenado tiene signo contrario a la velocidad?</li>
+    <li>¿Has sumado el tramo de reacción en la distancia de detención?</li>
+    <li>¿En el tiro horizontal la velocidad vertical inicial es cero?</li>
+    <li>¿Cada resultado lleva unidades y la conclusión responde a la pregunta del enunciado?</li>
+    <li>¿Has dibujado la gráfica que pide el enunciado, con ejes y unidades?</li>
+  </ul>
+</section>
+</main>
+<script>
+/* Gráficas en SVG inline, sin librerías. Cada figure.grafica lleva data-series (JSON):
+   [{"nombre": "A", "puntos": [[x, y], …], "relleno": false}], y data-x / data-y con los ejes. */
+(function () {
+  var NS = "http://www.w3.org/2000/svg", W = 420, H = 260, M = { i: 48, d: 14, a: 14, b: 38 };
+  function el(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) if (at[k] != null) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+  function num(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
+  function pasos(min, max) { var r = max - min || 1, p = Math.pow(10, Math.floor(Math.log10(r / 4))), m = [1, 2, 5, 10].find(function (k) { return r / (p * k) <= 6; }); return p * m; }
+  document.querySelectorAll("figure.grafica[data-series]").forEach(function (fig) {
+    var series; try { series = JSON.parse(fig.dataset.series); } catch (e) { return; }
+    var xs = [], ys = [0];
+    series.forEach(function (s) { s.puntos.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+    var x0 = Math.min.apply(null, xs.concat(0)), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var px = function (x) { return M.i + (x - x0) / (x1 - x0 || 1) * (W - M.i - M.d); };
+    var py = function (y) { return H - M.b - (y - y0) / (y1 - y0 || 1) * (H - M.a - M.b); };
+    var cap = fig.querySelector("figcaption");
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": cap ? cap.textContent : "Gráfica" });
+    var g = el("g", { fill: "currentColor", "font-size": "11", style: "color:var(--suave)" });
+    var sx = pasos(x0, x1), sy = pasos(y0, y1);
+    for (var x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { g.appendChild(el("line", { x1: px(x), x2: px(x), y1: py(y0), y2: py(y0) + 4, stroke: "currentColor" })); g.appendChild(el("text", { x: px(x), y: py(y0) + 16, "text-anchor": "middle" }, num(x))); }
+    for (var y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) { g.appendChild(el("line", { x1: M.i, x2: W - M.d, y1: py(y), y2: py(y), stroke: "currentColor", "stroke-opacity": ".15" })); g.appendChild(el("text", { x: M.i - 6, y: py(y) + 4, "text-anchor": "end" }, num(y))); }
+    g.appendChild(el("line", { x1: M.i, x2: W - M.d, y1: py(Math.max(y0, Math.min(0, y1))), y2: py(Math.max(y0, Math.min(0, y1))), stroke: "currentColor" }));
+    g.appendChild(el("line", { x1: M.i, x2: M.i, y1: M.a, y2: H - M.b, stroke: "currentColor" }));
+    g.appendChild(el("text", { x: W - M.d, y: H - 6, "text-anchor": "end" }, fig.dataset.x || ""));
+    g.appendChild(el("text", { x: M.i + 4, y: M.a + 2 }, fig.dataset.y || ""));
+    svg.appendChild(g);
+    series.forEach(function (s, i) {
+      var d = s.puntos.map(function (p, j) { return (j ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1); }).join("");
+      var gs = el("g", { "class": "s" + (i % 3), fill: "none", stroke: "currentColor", "stroke-width": "2.5" });
+      if (s.relleno) { var a = s.puntos[0], b = s.puntos[s.puntos.length - 1]; gs.appendChild(el("path", { d: d + "L" + px(b[0]) + " " + py(0) + "L" + px(a[0]) + " " + py(0) + "Z", fill: "currentColor", "fill-opacity": ".15", stroke: "none" })); }
+      gs.appendChild(el("path", { d: d, "stroke-dasharray": i % 2 ? "7 4" : null }));
+      var u = s.puntos[s.puntos.length - 1];
+      gs.appendChild(el("text", { x: px(u[0]) - 4, y: Math.max(M.a + 12, py(u[1]) - 8), fill: "currentColor", stroke: "none", "font-size": "12", "font-weight": "700", "text-anchor": "end" }, s.nombre || ""));
+      svg.appendChild(gs);
+    });
+    fig.insertBefore(svg, fig.firstChild);
+  });
+  /* Plan de hoy: casillas guardadas en localStorage (si el navegador no deja, funcionan igual sin guardar) */
+  var plan = document.querySelector("section.plan-hoy");
+  if (!plan) return;
+  var clave = plan.dataset.clave || "plan-hoy", estado = {};
+  try { estado = JSON.parse(localStorage.getItem(clave) || "{}"); } catch (e) { estado = {}; }
+  var casillas = Array.prototype.slice.call(plan.querySelectorAll("input[type=checkbox]"));
+  function pintar() {
+    casillas.forEach(function (c) { c.closest("li").classList.toggle("hecha", c.checked); });
+    var p = plan.querySelector(".progreso");
+    if (p) p.textContent = "Hecho: " + casillas.filter(function (c) { return c.checked; }).length + " de " + casillas.length + ".";
+  }
+  casillas.forEach(function (c) { c.checked = !!estado[c.id]; });
+  pintar();
+  plan.addEventListener("change", function (e) {
+    estado[e.target.id] = e.target.checked;
+    try { localStorage.setItem(clave, JSON.stringify(estado)); } catch (err) { /* sin almacenamiento: no se guarda */ }
+    pintar();
+  });
+})();
+</script>
+</body>
+</html>

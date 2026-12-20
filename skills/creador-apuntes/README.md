@@ -16,6 +16,7 @@ El agente calcula la extensión sobre el original, elige la paleta de la asignat
 |---|---|
 | `SKILL.md` | Instrucciones de la skill |
 | `assets/plantilla-base.html` | Plantilla del HTML, con estilos de impresión |
+| `assets/plantilla-problemas.html` | Plantilla del formato examen de problemas (asignaturas de cálculo): tabla de decisión, ejercicios en hoja, gráficas SVG |
 | `references/estructuras.md` | HTML de cada estructura (pasos, línea de tiempo, tabla, árbol, cadena, Cornell) y patrones de uso |
 | `references/paletas.md` | Paletas por asignatura, con contraste WCAG AA verificado |
 | `references/patrones.md` | Ajustes según el tipo de fuente, por ejemplo diapositivas |
@@ -23,7 +24,7 @@ El agente calcula la extensión sobre el original, elige la paleta de la asignat
 | `scripts/html_a_docx.py` | Convierte el HTML en DOCX (necesita python-docx) |
 | `prompt-portable.md` | Todo lo anterior en un solo texto, para subir como archivo de conocimiento en chats sin skills |
 | `prompt-portable-lite.md` | Lo esencial en menos de 7.500 caracteres, para el campo de instrucciones de un GPT o un Gem |
-| `examples/` | Dos fuentes inventadas y sus apuntes: hemostasia (biología) y la Transición (historia) |
+| `examples/` | Tres fuentes inventadas y sus apuntes: hemostasia (biología), la Transición (historia) y cinemática (física, formato examen de problemas) |
 | `tests/` | Tests del conversor |
 
 Instalación y requisitos: [README del repositorio](../../README.md#instalación).

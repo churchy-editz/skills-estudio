@@ -74,7 +74,8 @@ Esta skill no tiene validador automático; su único script (`scripts/html_a_doc
 - **Sin poder crear archivos:** entrega Markdown con la misma estructura. Cada caja va como cita que empieza por su etiqueta en negrita (`> **Ojo.** …`).
 - **Extensión:** cuenta a mano las palabras de los apuntes, sin la leyenda ni las etiquetas, y compáralas con el objetivo (±15 %).
 - **Cajas:** como mucho 3-4 por cada ~500 palabras, y todas con su etiqueta de texto.
-- **Tono:** repasa la lista de prohibiciones del anexo `tono.md` frase a frase.""",
+- **Tono:** repasa la lista de prohibiciones del anexo `tono.md` frase a frase.
+- **Examen de problemas:** rehaz a mano dos veces cada cálculo de los ejemplos y las soluciones. Sin el script de gráficas, deja la tabla de datos de cada gráfica.""",
 
     "creador-tests": """\
 `scripts/validar.py` comprueba el test; `generar_html.py` y `exportar.py` producen los archivos. Sin código:
