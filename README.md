@@ -18,6 +18,10 @@ Convierte un PDF, un DOCX, una transcripción de clase o fotos de apuntes en apu
 |---|---|
 | ![Apuntes de hemostasia con pasos numerados y cadena de la coagulación](docs/img/apuntes-hemostasia.png) | ![Apuntes de la Transición con línea de tiempo](docs/img/apuntes-transicion.png) |
 
+En asignaturas de problemas (física, estadística, matemáticas) usa otro formato: una tabla para decidir qué fórmula toca según los datos, la teoría con el porqué de cada fórmula y los ejercicios resueltos tal como se entregan en el examen, con sus gráficas.
+
+![Ejercicio de cinemática resuelto en una hoja rayada, con la gráfica v–t sombreada](docs/img/apuntes-cinematica.png)
+
 > «Hazme apuntes de este PDF para el examen del jueves.»
 
 ### creador-tests
@@ -109,13 +113,20 @@ Claude Code, Codex y Cursor detectan las skills nuevas solos. Cuando una no apar
 
 OpenCode también lee `~/.claude/skills/` y `~/.agents/skills/`, así que si ya las instalaste para Claude Code o Codex no hace falta copiarlas otra vez.
 
-### c) Claude.ai, ChatGPT y Gemini
+### c) Claude.ai, Gemini y ChatGPT
+
+> [!IMPORTANT]
+> Las skills subidas a Claude.ai o Gemini NO se actualizan solas. Cada vez que salga una versión nueva, descarga el zip de la Release y reemplaza la skill (borra la antigua y sube la nueva). Si no, seguirás con la versión anterior y sus fallos.
 
 **Claude.ai.** Descarga el zip de la skill desde la página de [Releases](https://github.com/churchy-editz/skills-estudio/releases) y súbelo en **Customize > Skills** ([claude.ai/customize/skills](https://claude.ai/customize/skills)): botón «+», «Create skill» y «Upload a skill». Necesita la ejecución de código activada, en **Settings > Capabilities**.
 
 Usa los zips de la página de Releases, no el botón «Code > Download ZIP» de GitHub: ese descarga el repositorio entero y Claude.ai lo instalaría como un único plugin que no se puede actualizar por partes.
 
-**ChatGPT y Gemini.** Cada skill trae dos portables en su carpeta (`skills/<skill>/`), pensados para chats sin soporte de skills:
+**Gemini.** Descarga el zip de la skill desde [Releases](https://github.com/churchy-editz/skills-estudio/releases). En [gemini.google.com](https://gemini.google.com), abre **Personalizar** en la barra lateral (si no aparece, primero **Más**) y entra en **Skills**. Pulsa **Crear > Subir** y elige el zip. Se sube una skill cada vez. Funciona en cuentas personales de Google (gratuitas y de pago) si tienes 18 años o más. Con una cuenta de centro educativo (Workspace for Education) puede que aún no esté disponible o que dependa del administrador. Tampoco aquí se actualiza sola: con cada versión nueva, abre la skill y sube el zip nuevo desde **Más > Reemplazar skill**.
+
+Gemini no siempre ejecuta los scripts. El test sale igual en HTML y el reparto de respuestas usa las tablas de claves; lo que se pierde es el validador automático. Los nombres de los menús vienen de la [ayuda de Google](https://support.google.com/gemini/answer/17094296) y pueden cambiar con el idioma.
+
+**ChatGPT, y Gemini sin skills.** Cada skill trae dos portables en su carpeta (`skills/<skill>/`), pensados para chats sin soporte de skills:
 
 1. Crea un GPT o un Gem y pega el contenido de `prompt-portable-lite.md` en el campo de instrucciones. Son menos de 7.500 caracteres: el flujo, las reglas duras, el formato de salida y las comprobaciones principales.
 2. Sube `prompt-portable.md` como archivo de conocimiento. Lleva la skill completa, con todas sus referencias y plantillas, y las instrucciones cortas remiten a él. En creador-tests, sube también `assets/plantilla-test.html`: con ella el chat genera el test interactivo en HTML sin ejecutar código.

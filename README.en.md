@@ -20,6 +20,10 @@ Turns a PDF, a DOCX, a lecture transcript or photos of handwritten notes into no
 |---|---|
 | ![Haemostasis notes with numbered steps and the coagulation chain](docs/img/apuntes-hemostasia.png) | ![Notes on the Spanish Transition with a timeline](docs/img/apuntes-transicion.png) |
 
+For problem-solving subjects (physics, statistics, maths) it switches to another format: a table for picking the right formula from the data you're given, theory that explains why each formula looks the way it does, and worked exercises written the way you'd hand them in, with their graphs.
+
+![Kinematics exercise solved on a lined sheet, with the shaded v–t graph](docs/img/apuntes-cinematica.png)
+
 > "Make study notes from this PDF for Thursday's exam."
 
 ### creador-tests (practice tests)
@@ -111,13 +115,20 @@ Claude Code, Codex and Cursor pick up new skills on their own. When one doesn't 
 
 OpenCode also reads `~/.claude/skills/` and `~/.agents/skills/`, so if you already installed them for Claude Code or Codex, there's no need to copy them again.
 
-### c) Claude.ai, ChatGPT and Gemini
+### c) Claude.ai, Gemini and ChatGPT
+
+> [!IMPORTANT]
+> Skills uploaded to Claude.ai or Gemini do NOT update themselves. Every time a new version comes out, download the zip from the Release and replace the skill (delete the old one and upload the new one). Otherwise you'll keep the previous version and its bugs.
 
 **Claude.ai.** Download the skill's zip from the [Releases](https://github.com/churchy-editz/skills-estudio/releases) page and upload it under **Customize > Skills** ([claude.ai/customize/skills](https://claude.ai/customize/skills)): the "+" button, "Create skill", then "Upload a skill". Code execution has to be turned on, under **Settings > Capabilities**.
 
 Use the zips from the Releases page, not GitHub's "Code > Download ZIP" button: that one downloads the whole repository, and Claude.ai would install it as a single plugin that can't be updated skill by skill.
 
-**ChatGPT and Gemini.** Each skill ships two portable files in its folder (`skills/<skill>/`), meant for chats without skill support:
+**Gemini.** Download the skill's zip from [Releases](https://github.com/churchy-editz/skills-estudio/releases). On [gemini.google.com](https://gemini.google.com), open **Customize** in the sidebar (click **More** first if you don't see it) and go to **Skills**. Click **Create > Upload** and pick the zip. Skills go up one at a time. It works on personal Google accounts (free and paid) if you're 18 or older. On a school account (Workspace for Education) it may not be available yet, or it may be up to the administrator. It doesn't update itself here either: with each new version, open the skill and upload the new zip from **More > Replace skill**.
+
+Gemini won't always run the scripts. You still get the interactive HTML test, and the answer spread follows the answer keys; only the automatic validator is missing. Menu names are taken from [the Gemini help pages](https://support.google.com/gemini/answer/17094296) and may differ by language.
+
+**ChatGPT, and Gemini without skills.** Each skill ships two portable files in its folder (`skills/<skill>/`), meant for chats without skill support:
 
 1. Create a GPT or a Gem and paste the contents of `prompt-portable-lite.md` into the instructions field. The text stays under 7,500 characters: the workflow, the hard rules, the output format and the main checks.
 2. Upload `prompt-portable.md` as a knowledge file. This one holds the whole skill, with all its references and templates, and the short instructions point to it. For creador-tests, also upload `assets/plantilla-test.html`: with it the chat builds the interactive HTML test without running code.
