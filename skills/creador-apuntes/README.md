@@ -22,6 +22,7 @@ El agente calcula la extensión sobre el original, elige la paleta de la asignat
 | `references/patrones.md` | Ajustes según el tipo de fuente, por ejemplo diapositivas |
 | `references/tono.md` | Prohibiciones de tono y ejemplos |
 | `scripts/html_a_docx.py` | Convierte el HTML en DOCX (necesita python-docx) |
+| `scripts/etiquetar_tablas.py` | Escribe en cada celda la cabecera de su columna, para que las tablas se lean como tarjetas en el móvil |
 | `prompt-portable.md` | Todo lo anterior en un solo texto, para subir como archivo de conocimiento en chats sin skills |
 | `prompt-portable-lite.md` | Lo esencial en menos de 7.500 caracteres, para el campo de instrucciones de un GPT o un Gem |
 | `examples/` | Tres fuentes inventadas y sus apuntes: hemostasia (biología), la Transición (historia) y cinemática (física, formato examen de problemas) |

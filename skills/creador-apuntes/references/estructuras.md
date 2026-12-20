@@ -226,6 +226,20 @@ Orden fijo del documento:
    - solución en la **hoja** (`div.hoja`, fondo rayado con margen), escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
    - caja **Ojo** con el error típico de ese tipo de ejercicio.
 5. **Gráficas**, solo cuando el examen las pida (regiones críticas, x–t, v–t, dispersión, trayectorias): `figure.grafica` con los datos en `data-series` y el SVG lo dibuja el script de la plantilla, sin librerías. Debajo, siempre, la tabla de datos (accesible, imprimible y lo que llega a Word).
+   Tres tipos, con `data-tipo` (los dibuja el mismo script; cada uno es una función que devuelve el SVG):
+   - `lineas` (por defecto): `data-series='[{"nombre":"A","puntos":[[x,y],…],"relleno":false}]'`. Para x–t, v–t, trayectorias.
+   - `dispersion`: solo puntos, `data-puntos='[[x,y],…]'`, y una recta opcional `data-recta='[a,b]'` (y = a + b·x). Para medidas de laboratorio o regresión.
+   - `region`: curva con una o dos zonas sombreadas y una marca vertical con etiqueta. La curva sale de una función (`data-f="Math.exp(-x*x/2)"` con `data-desde` y `data-hasta`) o de `data-puntos`; las zonas, de `data-regiones='[[a,b],[c,d]]'`; la marca, de `data-marca='{"x":1.73,"texto":"t = 1,73"}'`. Para regiones críticas, áreas bajo v–t, integrales.
+
+```html
+<figure class="grafica" data-tipo="region" data-x="z" data-y="densidad"
+        data-f="Math.exp(-x*x/2)" data-desde="-3.5" data-hasta="3.5"
+        data-regiones='[[-3.5,-1.96],[1.96,3.5]]' data-marca='{"x":-0.89,"texto":"z = −0,89"}'>
+  <figcaption>Región crítica de dos colas al 5 %.</figcaption>
+  <table>…datos…</table>
+</figure>
+```
+
 6. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
 7. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
 
@@ -251,5 +265,7 @@ Reglas:
 - Cada cálculo de los ejemplos y las soluciones se comprueba ejecutando código si se puede; si no, se rehace a mano dos veces.
 - Nada inventado: un ejercicio que no es de examen se dice ("ejercicio de ejemplo", "datos de ejemplo"); las frecuencias y puntuaciones solo salen de exámenes que haya dado el usuario.
 - Sin Google Fonts ni dependencias externas: fuentes del sistema de `paletas.md`.
+
+Tablas en el móvil (las dos plantillas): en pantallas estrechas cada fila pasa a tarjeta con la etiqueta de su columna. Es solo CSS: cada `<td>` lleva `data-l` con el texto de su cabecera, que escribe `python scripts/etiquetar_tablas.py apuntes-<tema>.html` al terminar el HTML (o a mano, sin código). Las tablas de datos de las gráficas se quedan como tabla. El conversor a Word ignora el atributo.
 
 En Word: la tabla de decisión y las resumen, como tablas; La idea, como caja con el color de `--def`; fórmula y enunciado, recuadros; la hoja rayada se degrada a un recuadro con borde y la etiqueta "Solución"; cada gráfica, a su tabla de datos (el SVG se omite); las casillas del plan y la checklist, a "☐"; la navegación se omite.

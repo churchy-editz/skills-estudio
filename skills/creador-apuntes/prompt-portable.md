@@ -56,6 +56,7 @@ La última línea solo se añade si el tipo de asignatura no está claro (secci�
 Generar siempre dos archivos con el mismo contenido (`<tema>` en minúsculas, con guiones y sin tildes):
 
 1. `apuntes-<tema>.html`: partir de el anexo `plantilla-base.html` (o de el anexo `plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. Ya trae `@media print` para imprimir a PDF.
+   Al terminarlo, `python scripts/etiquetar_tablas.py apuntes-<tema>.html` escribe en cada `<td>` la cabecera de su columna (`data-l`), para que en el móvil cada fila se lea como tarjeta. Sin código, se escribe a mano.
 2. `apuntes-<tema>.docx`: generarlo desde el HTML con
    `python scripts/html_a_docx.py apuntes-<tema>.html apuntes-<tema>.docx`
    Requiere python-docx; si falta, el script dice el comando `pip` exacto. Los títulos salen con los estilos de Word Título 1, 2 y 3, y cada caja como una tabla de una celda con fondo de color y su etiqueta.
@@ -135,7 +136,7 @@ Dar las rutas de los dos archivos. Sin extras por defecto. Terminar con una sola
 
 ## Si no puedes ejecutar código
 
-Esta skill no tiene validador automático; su único script (`scripts/html_a_docx.py`) convierte el HTML en Word.
+Esta skill no tiene validador automático; `scripts/html_a_docx.py` convierte el HTML en Word y `scripts/etiquetar_tablas.py` añade `data-l` a las celdas.
 
 - **Sin ejecutar código:** entrega solo el HTML, partiendo de la plantilla del anexo `assets/plantilla-base.html`, y di que se abre con Word y se guarda como .docx con "Guardar como".
 - **Sin poder crear archivos:** entrega Markdown con la misma estructura. Cada caja va como cita que empieza por su etiqueta en negrita (`> **Ojo.** …`).
@@ -143,6 +144,7 @@ Esta skill no tiene validador automático; su único script (`scripts/html_a_doc
 - **Cajas:** como mucho 3-4 por cada ~500 palabras, y todas con su etiqueta de texto.
 - **Tono:** repasa la lista de prohibiciones del anexo `tono.md` frase a frase.
 - **Examen de problemas:** rehaz a mano dos veces cada cálculo de los ejemplos y las soluciones. Sin el script de gráficas, deja la tabla de datos de cada gráfica.
+- **Tablas en el móvil:** sin `etiquetar_tablas.py`, escribe en cada `<td>` el atributo `data-l` con el texto de la cabecera de su columna.
 
 ---
 
@@ -376,6 +378,20 @@ Orden fijo del documento:
    - solución en la **hoja** (`div.hoja`, fondo rayado con margen), escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
    - caja **Ojo** con el error típico de ese tipo de ejercicio.
 5. **Gráficas**, solo cuando el examen las pida (regiones críticas, x–t, v–t, dispersión, trayectorias): `figure.grafica` con los datos en `data-series` y el SVG lo dibuja el script de la plantilla, sin librerías. Debajo, siempre, la tabla de datos (accesible, imprimible y lo que llega a Word).
+   Tres tipos, con `data-tipo` (los dibuja el mismo script; cada uno es una función que devuelve el SVG):
+   - `lineas` (por defecto): `data-series='[{"nombre":"A","puntos":[[x,y],…],"relleno":false}]'`. Para x–t, v–t, trayectorias.
+   - `dispersion`: solo puntos, `data-puntos='[[x,y],…]'`, y una recta opcional `data-recta='[a,b]'` (y = a + b·x). Para medidas de laboratorio o regresión.
+   - `region`: curva con una o dos zonas sombreadas y una marca vertical con etiqueta. La curva sale de una función (`data-f="Math.exp(-x*x/2)"` con `data-desde` y `data-hasta`) o de `data-puntos`; las zonas, de `data-regiones='[[a,b],[c,d]]'`; la marca, de `data-marca='{"x":1.73,"texto":"t = 1,73"}'`. Para regiones críticas, áreas bajo v–t, integrales.
+
+```html
+<figure class="grafica" data-tipo="region" data-x="z" data-y="densidad"
+        data-f="Math.exp(-x*x/2)" data-desde="-3.5" data-hasta="3.5"
+        data-regiones='[[-3.5,-1.96],[1.96,3.5]]' data-marca='{"x":-0.89,"texto":"z = −0,89"}'>
+  <figcaption>Región crítica de dos colas al 5 %.</figcaption>
+  <table>…datos…</table>
+</figure>
+```
+
 6. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
 7. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
 
@@ -401,6 +417,8 @@ Reglas:
 - Cada cálculo de los ejemplos y las soluciones se comprueba ejecutando código si se puede; si no, se rehace a mano dos veces.
 - Nada inventado: un ejercicio que no es de examen se dice ("ejercicio de ejemplo", "datos de ejemplo"); las frecuencias y puntuaciones solo salen de exámenes que haya dado el usuario.
 - Sin Google Fonts ni dependencias externas: fuentes del sistema de `paletas.md`.
+
+Tablas en el móvil (las dos plantillas): en pantallas estrechas cada fila pasa a tarjeta con la etiqueta de su columna. Es solo CSS: cada `<td>` lleva `data-l` con el texto de su cabecera, que escribe `python scripts/etiquetar_tablas.py apuntes-<tema>.html` al terminar el HTML (o a mano, sin código). Las tablas de datos de las gráficas se quedan como tabla. El conversor a Word ignora el atributo.
 
 En Word: la tabla de decisión y las resumen, como tablas; La idea, como caja con el color de `--def`; fórmula y enunciado, recuadros; la hoja rayada se degrada a un recuadro con borde y la etiqueta "Solución"; cada gráfica, a su tabla de datos (el SVG se omite); las casillas del plan y la checklist, a "☐"; la navegación se omite.
 
@@ -694,6 +712,17 @@ nav.indice a { color: var(--def); }
   .cornell .fila { grid-template-columns: 1fr; }
 }
 
+/* Tablas en el móvil: cada fila pasa a tarjeta. Solo CSS: cada <td> lleva data-l con la cabecera de su columna
+   (lo escribe scripts/etiquetar_tablas.py al generar el HTML; no hay JS en tiempo de ejecución). */
+@media (max-width: 34rem) {
+  table:not(figure table):has(td[data-l]) thead { display: none; }
+  table:not(figure table):has(td[data-l]), table:not(figure table):has(td[data-l]) tbody, table:not(figure table):has(td[data-l]) tr { display: block; width: 100%; }
+  table:not(figure table):has(td[data-l]) tr { margin: 0 0 .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); border-radius: 6px; }
+  table:not(figure table):has(td[data-l]) td, table:not(figure table):has(td[data-l]) tbody th { display: block; border: 0; padding: .3rem .6rem; }
+  table:not(figure table):has(td[data-l]) tbody th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: .75rem; font-weight: 700; color: var(--def); }
+}
+
 @media print {
   @page { size: A4; margin: 1.8cm 1.6cm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -840,6 +869,7 @@ figure.grafica svg { display: block; width: 100%; height: auto; background: var(
 figure.grafica figcaption { font-size: .85rem; color: var(--suave); margin: .3rem 0; }
 figure.grafica table { font-size: .8rem; margin: .3rem 0; width: auto; }
 .s0 { color: var(--def); } .s1 { color: var(--ojo); } .s2 { color: var(--ejemplo); }
+.r0 { color: var(--ojo); } .r1 { color: var(--clave); }
 
 /* 6. Checklist final y 7. Plan de hoy */
 ul.checklist { list-style: none; padding: 0; }
@@ -857,6 +887,17 @@ section.plan-hoy input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; fl
 section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--suave); }
 
 @media (max-width: 34rem) { table { font-size: .85rem; } }
+/* Tablas en el móvil: cada fila pasa a tarjeta. Solo CSS: cada <td> lleva data-l con la cabecera de su columna
+   (lo escribe scripts/etiquetar_tablas.py al generar el HTML; no hay JS en tiempo de ejecución). */
+@media (max-width: 34rem) {
+  table:not(figure table):has(td[data-l]) thead { display: none; }
+  table:not(figure table):has(td[data-l]), table:not(figure table):has(td[data-l]) tbody, table:not(figure table):has(td[data-l]) tr { display: block; width: 100%; }
+  table:not(figure table):has(td[data-l]) tr { margin: 0 0 .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); border-radius: 6px; }
+  table:not(figure table):has(td[data-l]) td, table:not(figure table):has(td[data-l]) tbody th { display: block; border: 0; padding: .3rem .6rem; }
+  table:not(figure table):has(td[data-l]) tbody th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: .75rem; font-weight: 700; color: var(--def); }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print {
   @page { size: A4; margin: 1.8cm 1.6cm; }
@@ -897,7 +938,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   <div class="scroll"><table class="decision">
     <thead><tr><th>Te preguntan por…</th><th>Lo que sabes</th><th>Qué usas</th><th>Resultado o distribución</th></tr></thead>
     <tbody>
-      <tr><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td data-l="Te preguntan por…">…</td><td data-l="Lo que sabes">…</td><td data-l="Qué usas">…</td><td data-l="Resultado o distribución">…</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -917,7 +958,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
     <p class="porque">Por qué …</p>
     <p class="formula">FÓRMULA</p>
     <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>Números pequeños.</p></div>
-    <table class="resumen"><thead><tr><th>…</th><th>…</th></tr></thead><tbody><tr><td>…</td><td>…</td></tr></tbody></table>
+    <table class="resumen"><thead><tr><th>…</th><th>…</th></tr></thead><tbody><tr><td data-l="…">…</td><td data-l="…">…</td></tr></tbody></table>
   </div>
 </section>
 
@@ -934,7 +975,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
       <figure class="grafica" data-x="t (s)" data-y="x (m)"
               data-series='[{"nombre":"A","puntos":[[0,0],[10,100]]}]'>
         <figcaption>Qué muestra la gráfica.</figcaption>
-        <table><thead><tr><th>t (s)</th><th>x A (m)</th></tr></thead><tbody><tr><td>0</td><td>0</td></tr></tbody></table>
+        <table><thead><tr><th>t (s)</th><th>x A (m)</th></tr></thead><tbody><tr><td data-l="t (s)">0</td><td data-l="x A (m)">0</td></tr></tbody></table>
       </figure> -->
       <p class="conclusion">Conclusión en palabras del enunciado: <span class="resultado">RESULTADO</span>.</p>
     </div>
@@ -951,41 +992,110 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
 
 </main>
 <script>
-/* Gráficas en SVG inline, sin librerías. Cada figure.grafica lleva data-series (JSON):
-   [{"nombre": "A", "puntos": [[x, y], …], "relleno": false}], y data-x / data-y con los ejes. */
-(function () {
-  var NS = "http://www.w3.org/2000/svg", W = 420, H = 260, M = { i: 48, d: 14, a: 14, b: 38 };
-  function el(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) if (at[k] != null) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+/* Gráficas en SVG inline, sin librerías. Cada figure.grafica elige su tipo con data-tipo:
+   - "lineas" (por defecto): data-series='[{"nombre": "A", "puntos": [[x, y], …], "relleno": false}]'
+   - "dispersion": data-puntos='[[x, y], …]' y, opcional, data-recta='[a, b]' (y = a + b·x)
+   - "region": la curva sale de data-f (expresión en x, p. ej. "Math.exp(-x*x/2)", con data-desde y data-hasta)
+     o de data-puntos; data-regiones='[[a, b], [c, d]]' (una o dos zonas sombreadas) y
+     data-marca='{"x": 1.73, "texto": "t = 1,73"}' (línea vertical con etiqueta).
+   Todas usan data-x y data-y para los ejes y el figcaption como texto alternativo. */
+var Graficas = (function () {
+  var W = 420, H = 260, M = { i: 48, d: 14, a: 16, b: 38 };
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
   function num(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
-  function pasos(min, max) { var r = max - min || 1, p = Math.pow(10, Math.floor(Math.log10(r / 4))), m = [1, 2, 5, 10].find(function (k) { return r / (p * k) <= 6; }); return p * m; }
-  document.querySelectorAll("figure.grafica[data-series]").forEach(function (fig) {
-    var series; try { series = JSON.parse(fig.dataset.series); } catch (e) { return; }
-    var xs = [], ys = [0];
-    series.forEach(function (s) { s.puntos.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
-    var x0 = Math.min.apply(null, xs.concat(0)), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  function paso(min, max) {
+    var r = max - min || 1, p = Math.pow(10, Math.floor(Math.log10(r / 4)));
+    return p * [1, 2, 5, 10].find(function (k) { return r / (p * k) <= 6; });
+  }
+  function f1(v) { return v.toFixed(1); }
+  /* Ejes, rejilla y escalas para unos puntos dados; devuelve las funciones de escala y el SVG de fondo. */
+  function ejes(pts, cfg) {
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }).concat(0);
+    var x0 = Math.min.apply(null, xs.concat(cfg.desdeCero === false ? [] : [0])), x1 = Math.max.apply(null, xs);
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    if (cfg.desdeCero === false) x0 = Math.min.apply(null, xs);
     var px = function (x) { return M.i + (x - x0) / (x1 - x0 || 1) * (W - M.i - M.d); };
     var py = function (y) { return H - M.b - (y - y0) / (y1 - y0 || 1) * (H - M.a - M.b); };
-    var cap = fig.querySelector("figcaption");
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": cap ? cap.textContent : "Gráfica" });
-    var g = el("g", { fill: "currentColor", "font-size": "11", style: "color:var(--suave)" });
-    var sx = pasos(x0, x1), sy = pasos(y0, y1);
-    for (var x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) { g.appendChild(el("line", { x1: px(x), x2: px(x), y1: py(y0), y2: py(y0) + 4, stroke: "currentColor" })); g.appendChild(el("text", { x: px(x), y: py(y0) + 16, "text-anchor": "middle" }, num(x))); }
-    for (var y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) { g.appendChild(el("line", { x1: M.i, x2: W - M.d, y1: py(y), y2: py(y), stroke: "currentColor", "stroke-opacity": ".15" })); g.appendChild(el("text", { x: M.i - 6, y: py(y) + 4, "text-anchor": "end" }, num(y))); }
-    g.appendChild(el("line", { x1: M.i, x2: W - M.d, y1: py(Math.max(y0, Math.min(0, y1))), y2: py(Math.max(y0, Math.min(0, y1))), stroke: "currentColor" }));
-    g.appendChild(el("line", { x1: M.i, x2: M.i, y1: M.a, y2: H - M.b, stroke: "currentColor" }));
-    g.appendChild(el("text", { x: W - M.d, y: H - 6, "text-anchor": "end" }, fig.dataset.x || ""));
-    g.appendChild(el("text", { x: M.i + 4, y: M.a + 2 }, fig.dataset.y || ""));
-    svg.appendChild(g);
-    series.forEach(function (s, i) {
-      var d = s.puntos.map(function (p, j) { return (j ? "L" : "M") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1); }).join("");
-      var gs = el("g", { "class": "s" + (i % 3), fill: "none", stroke: "currentColor", "stroke-width": "2.5" });
-      if (s.relleno) { var a = s.puntos[0], b = s.puntos[s.puntos.length - 1]; gs.appendChild(el("path", { d: d + "L" + px(b[0]) + " " + py(0) + "L" + px(a[0]) + " " + py(0) + "Z", fill: "currentColor", "fill-opacity": ".15", stroke: "none" })); }
-      gs.appendChild(el("path", { d: d, "stroke-dasharray": i % 2 ? "7 4" : null }));
-      var u = s.puntos[s.puntos.length - 1];
-      gs.appendChild(el("text", { x: px(u[0]) - 4, y: Math.max(M.a + 12, py(u[1]) - 8), fill: "currentColor", stroke: "none", "font-size": "12", "font-weight": "700", "text-anchor": "end" }, s.nombre || ""));
-      svg.appendChild(gs);
+    var base = py(Math.max(y0, Math.min(0, y1))), s = '<g fill="currentColor" font-size="11" style="color:var(--suave)">';
+    var sx = paso(x0, x1), sy = paso(y0, y1), x, y;
+    for (x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx)
+      s += '<line x1="' + f1(px(x)) + '" x2="' + f1(px(x)) + '" y1="' + f1(base) + '" y2="' + f1(base + 4) + '" stroke="currentColor"/><text x="' + f1(px(x)) + '" y="' + f1(H - M.b + 16) + '" text-anchor="middle">' + num(x) + "</text>";
+    for (y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy)
+      s += '<line x1="' + M.i + '" x2="' + (W - M.d) + '" y1="' + f1(py(y)) + '" y2="' + f1(py(y)) + '" stroke="currentColor" stroke-opacity=".15"/><text x="' + (M.i - 6) + '" y="' + f1(py(y) + 4) + '" text-anchor="end">' + num(y) + "</text>";
+    s += '<line x1="' + M.i + '" x2="' + (W - M.d) + '" y1="' + f1(base) + '" y2="' + f1(base) + '" stroke="currentColor"/>';
+    s += '<line x1="' + M.i + '" x2="' + M.i + '" y1="' + M.a + '" y2="' + (H - M.b) + '" stroke="currentColor"/>';
+    s += '<text x="' + (W - M.d) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(cfg.ejeX) + '</text><text x="' + (M.i + 4) + '" y="' + (M.a - 4) + '">' + esc(cfg.ejeY) + "</text></g>";
+    return { px: px, py: py, base: base, fondo: s };
+  }
+  function svg(cuerpo, cfg) {
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(cfg.titulo || "Gráfica") + '">' + cuerpo + "</svg>";
+  }
+  function trazo(pts, e) { return pts.map(function (p, j) { return (j ? "L" : "M") + f1(e.px(p[0])) + " " + f1(e.py(p[1])); }).join(""); }
+  function rotulo(x, y, texto, clase) {
+    return '<text class="' + clase + '" x="' + f1(x) + '" y="' + f1(Math.max(M.a + 12, y)) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="end">' + esc(texto) + "</text>";
+  }
+
+  function lineas(cfg) {
+    var todos = [];
+    cfg.series.forEach(function (s) { todos = todos.concat(s.puntos); });
+    var e = ejes(todos, cfg), c = e.fondo;
+    cfg.series.forEach(function (s, i) {
+      var d = trazo(s.puntos, e), a = s.puntos[0], b = s.puntos[s.puntos.length - 1], u = b;
+      c += '<g class="s' + (i % 3) + '" fill="none" stroke="currentColor" stroke-width="2.5">';
+      if (s.relleno) c += '<path d="' + d + "L" + f1(e.px(b[0])) + " " + f1(e.base) + "L" + f1(e.px(a[0])) + " " + f1(e.base) + 'Z" fill="currentColor" fill-opacity=".15" stroke="none"/>';
+      c += '<path d="' + d + '"' + (i % 2 ? ' stroke-dasharray="7 4"' : "") + "/></g>";
+      c += rotulo(e.px(u[0]) - 4, e.py(u[1]) - 8, s.nombre || "", "s" + (i % 3));
     });
-    fig.insertBefore(svg, fig.firstChild);
+    return svg(c, cfg);
+  }
+
+  function dispersion(cfg) {
+    var pts = cfg.puntos, e = ejes(pts, cfg), c = e.fondo;
+    if (cfg.recta) {
+      var a = cfg.recta[0], b = cfg.recta[1], xs = pts.map(function (p) { return p[0]; });
+      var xa = Math.min.apply(null, xs), xb = Math.max.apply(null, xs);
+      c += '<line class="recta s1" x1="' + f1(e.px(xa)) + '" y1="' + f1(e.py(a + b * xa)) + '" x2="' + f1(e.px(xb)) + '" y2="' + f1(e.py(a + b * xb)) + '" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>';
+    }
+    pts.forEach(function (p) { c += '<circle class="punto s0" cx="' + f1(e.px(p[0])) + '" cy="' + f1(e.py(p[1])) + '" r="4.5" fill="currentColor"/>'; });
+    return svg(c, cfg);
+  }
+
+  function region(cfg) {
+    var pts = cfg.puntos;
+    if (!pts) {
+      var n = 120, d = cfg.desde, h = cfg.hasta, f = cfg.f;
+      pts = [];
+      for (var k = 0; k <= n; k++) { var x = d + (h - d) * k / n; pts.push([x, f(x)]); }
+    }
+    var e = ejes(pts, cfg), c = e.fondo;
+    (cfg.regiones || []).slice(0, 2).forEach(function (r, i) {
+      var zona = pts.filter(function (p) { return p[0] >= r[0] - 1e-9 && p[0] <= r[1] + 1e-9; });
+      if (zona.length < 2) return;
+      c += '<path class="region r' + i + '" d="' + trazo(zona, e) + "L" + f1(e.px(zona[zona.length - 1][0])) + " " + f1(e.base) + "L" + f1(e.px(zona[0][0])) + " " + f1(e.base) + 'Z" fill="currentColor" fill-opacity=".35"/>';
+    });
+    c += '<path class="curva" d="' + trazo(pts, e) + '" fill="none" stroke="currentColor" stroke-width="2.5"/>';
+    if (cfg.marca) {
+      var mx = e.px(cfg.marca.x), top = Math.max(M.a + 14, e.py(Math.max.apply(null, pts.map(function (p) { return p[1]; }))) - 2);
+      c += '<g class="marca s0"><line x1="' + f1(mx) + '" x2="' + f1(mx) + '" y1="' + f1(e.base) + '" y2="' + f1(top) + '" stroke="currentColor" stroke-width="3"/>';
+      var izq = mx > W / 2;
+      c += '<text x="' + f1(mx + (izq ? -6 : 6)) + '" y="' + f1(top + 10) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="' + (izq ? "end" : "start") + '">' + esc(cfg.marca.texto) + "</text></g>";
+    }
+    return svg(c, cfg);
+  }
+
+  return { lineas: lineas, dispersion: dispersion, region: region };
+})();
+
+if (typeof document !== "undefined") (function () {
+  function json(v, defecto) { try { return v ? JSON.parse(v) : defecto; } catch (e) { return defecto; } }
+  document.querySelectorAll("figure.grafica").forEach(function (fig) {
+    var ds = fig.dataset, cap = fig.querySelector("figcaption"), tipo = ds.tipo || "lineas";
+    var cfg = { ejeX: ds.x, ejeY: ds.y, titulo: cap ? cap.textContent : "", series: json(ds.series, []),
+                puntos: json(ds.puntos, null), recta: json(ds.recta, null), regiones: json(ds.regiones, []),
+                marca: json(ds.marca, null), desde: +ds.desde, hasta: +ds.hasta };
+    if (ds.f) { try { cfg.f = new Function("x", "return " + ds.f); } catch (e) { return; } }
+    if (!Graficas[tipo]) return;
+    try { fig.insertAdjacentHTML("afterbegin", Graficas[tipo](cfg)); } catch (e) { /* sin gráfica: queda la tabla de datos */ }
   });
   /* Plan de hoy: casillas guardadas en localStorage (si el navegador no deja, funcionan igual sin guardar) */
   var plan = document.querySelector("section.plan-hoy");

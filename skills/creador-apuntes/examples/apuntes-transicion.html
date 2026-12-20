@@ -101,6 +101,17 @@ nav.indice a { color: var(--def); }
   .cornell .fila { grid-template-columns: 1fr; }
 }
 
+/* Tablas en el móvil: cada fila pasa a tarjeta. Solo CSS: cada <td> lleva data-l con la cabecera de su columna
+   (lo escribe scripts/etiquetar_tablas.py al generar el HTML; no hay JS en tiempo de ejecución). */
+@media (max-width: 34rem) {
+  table:not(figure table):has(td[data-l]) thead { display: none; }
+  table:not(figure table):has(td[data-l]), table:not(figure table):has(td[data-l]) tbody, table:not(figure table):has(td[data-l]) tr { display: block; width: 100%; }
+  table:not(figure table):has(td[data-l]) tr { margin: 0 0 .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); border-radius: 6px; }
+  table:not(figure table):has(td[data-l]) td, table:not(figure table):has(td[data-l]) tbody th { display: block; border: 0; padding: .3rem .6rem; }
+  table:not(figure table):has(td[data-l]) tbody th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: .75rem; font-weight: 700; color: var(--def); }
+}
+
 @media print {
   @page { size: A4; margin: 1.8cm 1.6cm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

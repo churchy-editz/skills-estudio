@@ -230,14 +230,14 @@ class TestFormatoProblemas(unittest.TestCase):
             self.assertIn(texto, resultados)
 
     def test_graficas_svg_propias_y_datos(self):
+        import json
         figuras = re.findall(r'<figure class="grafica".*?</figure>', self.html, re.S)
-        self.assertEqual(len(figuras), 3)
+        self.assertEqual(len(figuras), 4)
         for f in figuras:
             self.assertIn("<table>", f)  # datos visibles: accesibilidad, impresión y Word
-            series = re.search(r"data-series='([^']*)'", f).group(1)
-            import json
-            self.assertTrue(json.loads(series)[0]["puntos"])
-        self.assertIn("createElementNS", self.html)
+            datos = re.search(r"data-(?:series|puntos)='([^']*)'", f).group(1)
+            self.assertTrue(json.loads(datos))
+        self.assertIn("Graficas[tipo](cfg)", self.html)
         self.assertNotRegex(self.html, r"<script[^>]+src=")
 
     def test_plan_de_hoy_con_localstorage_protegido(self):
@@ -281,6 +281,118 @@ class TestEleccionDeFormato(unittest.TestCase):
         self.assertIn("| Tipo de asignatura | Formato recomendado | Por qué | Ejemplos |", texto)
         for tipo in ("De teoría o memoria", "De problemas o cálculo", "Mixta"):
             self.assertIn(f"| {tipo} |", texto)
+
+
+def _node() -> str | None:
+    import shutil
+    return shutil.which("node")
+
+
+@unittest.skipUnless(_node(), "hace falta node para ejecutar el script de gráficas")
+class TestGraficas(unittest.TestCase):
+    """Cada helper del motor SVG, ejecutado en node con el script de la plantilla de problemas."""
+
+    @classmethod
+    def setUpClass(cls):
+        plantilla = PLANTILLA_PROBLEMAS.read_text(encoding="utf-8")
+        cls.js = re.search(r"<script>(.*?)</script>", plantilla, re.S).group(1)
+
+    def svg(self, llamada: str) -> str:
+        codigo = self.js + "\nprocess.stdout.write(" + llamada + ");"
+        r = subprocess.run([_node(), "-e", codigo], capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("<svg") and r.stdout.endswith("</svg>"), r.stdout[:80])
+        self.assertIn('role="img"', r.stdout)
+        return r.stdout
+
+    def test_lineas(self):
+        s = self.svg('Graficas.lineas({series:[{nombre:"A",puntos:[[0,0],[10,5]]},{nombre:"B",puntos:[[0,5],[10,0]],relleno:true}],ejeX:"t",ejeY:"x"})')
+        self.assertEqual(s.count('<g class="s'), 2)
+        self.assertIn('fill-opacity=".15"', s)
+
+    def test_dispersion_solo_puntos(self):
+        s = self.svg('Graficas.dispersion({puntos:[[0,0.1],[1,2.1],[2,3.9]],titulo:"d"})')
+        self.assertEqual(s.count('class="punto'), 3)
+        self.assertNotIn('class="recta', s)
+
+    def test_dispersion_con_recta(self):
+        s = self.svg('Graficas.dispersion({puntos:[[0,0.1],[1,2.1],[2,3.9]],recta:[0.09,1.98]})')
+        self.assertEqual(s.count('class="recta'), 1)
+
+    def test_region_con_funcion_dos_zonas_y_marca(self):
+        s = self.svg('Graficas.region({f:function(x){return Math.exp(-x*x/2)},desde:-3.5,hasta:3.5,'
+                     'regiones:[[-3.5,-1.96],[1.96,3.5]],marca:{x:-0.89,texto:"z = <0,89"}})')
+        self.assertIn('class="region r0"', s)
+        self.assertIn('class="region r1"', s)
+        self.assertEqual(s.count('class="curva"'), 1)
+        self.assertIn('class="marca', s)
+        self.assertIn("z = &lt;0,89", s)  # la etiqueta se escapa
+
+    def test_region_con_puntos_y_una_zona(self):
+        s = self.svg('Graficas.region({puntos:[[0,30],[0.8,30],[5.8,0]],regiones:[[0.8,5.8]]})')
+        self.assertEqual(s.count('class="region'), 1)
+        self.assertNotIn('class="marca', s)
+
+    def test_como_mucho_dos_regiones(self):
+        s = self.svg('Graficas.region({puntos:[[0,1],[1,1],[2,1],[3,1]],regiones:[[0,1],[1,2],[2,3]]})')
+        self.assertEqual(s.count('class="region'), 2)
+
+    def test_ejemplo_usa_los_tres_tipos(self):
+        html = (RAIZ / "examples" / "apuntes-cinematica.html").read_text(encoding="utf-8")
+        self.assertIn('data-tipo="dispersion"', html)
+        self.assertIn('data-tipo="region"', html)
+        self.assertIn("data-series=", html)
+
+
+_etq_spec = importlib.util.spec_from_file_location("etiquetar_tablas", RAIZ / "scripts" / "etiquetar_tablas.py")
+etiquetar_tablas = importlib.util.module_from_spec(_etq_spec)
+_etq_spec.loader.exec_module(etiquetar_tablas)
+
+
+class TestTablasMovil(unittest.TestCase):
+    def _sin_estilos(self, html: str) -> str:
+        return re.sub(r"<(style|script)\b.*?</\1>|<!--.*?-->", "", html, flags=re.S)
+
+    def test_cada_td_lleva_data_l(self):
+        for ruta in [*EJEMPLOS, PLANTILLA_PROBLEMAS, RAIZ / "assets" / "plantilla-base.html"]:
+            with self.subTest(ruta.name):
+                cuerpo = self._sin_estilos(ruta.read_text(encoding="utf-8"))
+                sin = re.findall(r"<td\b(?![^>]*\bdata-l=)[^>]*>", cuerpo)
+                self.assertEqual(sin, [], "falta data-l: python scripts/etiquetar_tablas.py")
+
+    def test_data_l_es_la_cabecera_de_su_columna(self):
+        html = (RAIZ / "examples" / "apuntes-cinematica.html").read_text(encoding="utf-8")
+        fila = re.search(r'<table class="decision">.*?<tbody>\s*<tr>(.*?)</tr>', html, re.S).group(1)
+        self.assertEqual(re.findall(r'data-l="([^"]*)"', fila),
+                         ["Te preguntan por…", "Lo que sabes", "Qué usas", "Resultado"])
+
+    def test_css_de_tarjetas_sin_js(self):
+        for ruta in [PLANTILLA_PROBLEMAS, RAIZ / "assets" / "plantilla-base.html"]:
+            with self.subTest(ruta.name):
+                html = ruta.read_text(encoding="utf-8")
+                self.assertIn("content: attr(data-l)", html)
+                self.assertNotIn("dataset.l", html)
+                self.assertNotIn("MutationObserver", html)
+
+    def test_script_colspan_idempotente_y_sin_thead(self):
+        tabla = ('<table><thead><tr><th colspan="2">A</th><th>B</th></tr></thead>'
+                 '<tbody><tr><td>1</td><td class="x">2</td><td>3</td></tr></tbody></table>'
+                 '<table><tr><th>P</th><th>Q</th></tr><tr><td>p</td><td>q</td></tr></table>')
+        una = etiquetar_tablas.etiquetar(tabla)
+        self.assertEqual(re.findall(r'data-l="(\w)"', una), ["A", "A", "B", "P", "Q"])
+        self.assertIn('<td data-l="A" class="x">', una)
+        self.assertEqual(etiquetar_tablas.etiquetar(una), una)
+
+    def test_docx_no_cambia_con_data_l(self):
+        html = (RAIZ / "examples" / "apuntes-cinematica.html").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            textos = []
+            for nombre, contenido in (("con", html), ("sin", re.sub(r' data-l="[^"]*"', "", html))):
+                entrada = Path(tmp) / f"{nombre}.html"
+                entrada.write_text(contenido, encoding="utf-8")
+                html_a_docx.convertir(entrada, Path(tmp) / f"{nombre}.docx")
+                textos.append(_texto_docx(Document(str(Path(tmp) / f"{nombre}.docx"))))
+            self.assertEqual(textos[0], textos[1])
 
 
 class TestLineaDeComandos(unittest.TestCase):

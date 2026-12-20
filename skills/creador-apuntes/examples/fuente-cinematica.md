@@ -18,6 +18,14 @@ Unidades: en el SI, la velocidad va en m/s. Para pasar de km/h a m/s se divide e
 
 Ejemplo: un coche a 90 km/h (25 m/s) recorre 300 m en 12 s.
 
+Práctica de laboratorio: se mide la posición de un carrito cada segundo.
+
+| t (s) | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| x (m) | 0,1 | 2,1 | 3,9 | 6,2 | 7,9 | 10,0 |
+
+Se representa x frente a t y se ajusta una recta: su pendiente es la velocidad del carrito.
+
 ### Problemas de encuentro
 
 Dos móviles se encuentran cuando están en la misma posición en el mismo instante. Se escribe la ecuación de posición de cada uno con el mismo origen y el mismo criterio de signos, se igualan y se despeja t.

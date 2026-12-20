@@ -1,4 +1,4 @@
-<!-- huella-skill: 0a3f4717c3f1 -->
+<!-- huella-skill: 051d88febd86 -->
 ## Flujo
 
 1. Lee el material entero antes de escribir y cuenta sus palabras (1 página ≈ 500). Fotos o PDF escaneados: transcribe primero; lo ilegible se marca `[ilegible]`, sin rellenarlo. Transcripciones de clase: quita muletillas, pero conserva los ejemplos del profesor y los avisos de "esto cae".
@@ -25,7 +25,7 @@
 
 ## Formato de salida
 
-- **Con archivos:** `apuntes-<tema>.html` (minúsculas, guiones, sin tildes), autocontenido (CSS inline, sin recursos externos), partiendo de la plantilla `plantilla-base.html` y con la paleta de la asignatura de `paletas.md`; las dos están en el portable completo. Arriba, una leyenda con los tipos de caja que aparezcan.
+- **Con archivos:** `apuntes-<tema>.html` (minúsculas, guiones, sin tildes), autocontenido (CSS inline, sin recursos externos), partiendo de la plantilla `plantilla-base.html` y con la paleta de la asignatura de `paletas.md`; las dos están en el portable completo. Arriba, una leyenda con los tipos de caja que aparezcan. Cada `<td>` lleva `data-l` con la cabecera de su columna (tablas en tarjetas en el móvil).
 - **Word:** si puedes ejecutar código y tienes el script de la skill, genera también el DOCX. Si no, entrega el HTML y di que se abre con Word y se guarda como .docx con "Guardar como".
 - **Sin archivos:** Markdown con la misma estructura; cada caja como cita que empieza por su etiqueta en negrita (`> **Ojo.** …`).
 - **Más de 30 páginas:** trabaja por bloques de 10-15 páginas y únelos en un solo documento con un índice al principio.
