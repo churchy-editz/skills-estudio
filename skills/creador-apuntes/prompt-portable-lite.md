@@ -34,7 +34,7 @@ Versión corta de la skill, para el campo de instrucciones. Las reglas completas
 
 ## Formato de salida
 
-- **Con archivos:** `apuntes-<tema>.html` (minúsculas, guiones, sin tildes), autocontenido (CSS inline, sin recursos externos), partiendo de la plantilla `plantilla-base.html` y con la paleta de la asignatura de `paletas.md`; las dos están en el portable completo. Arriba, una leyenda con los tipos de caja que aparezcan. Cada `<td>` lleva `data-l` con la cabecera de su columna (tablas en tarjetas en el móvil).
+- **Con archivos:** `apuntes-<tema>.html` (minúsculas, guiones, sin tildes), autocontenido (CSS inline, sin recursos externos), partiendo de la plantilla `plantilla-base.html` y con la paleta de la asignatura de `paletas.md`; las dos están en el portable completo. No añadas CSS: el diseño ya viene en la plantilla. En la cabecera, una leyenda con los tipos de caja que aparezcan; debajo, si hay dos o más secciones, el índice en píldoras (`nav.tipos`). Cada `<td>` lleva `data-l` con la cabecera de su columna (tablas en tarjetas en el móvil).
 - **Word:** si puedes ejecutar código y tienes el script de la skill, genera también el DOCX. Si no, entrega el HTML y di que se abre con Word y se guarda como .docx con "Guardar como".
 - **Sin archivos:** Markdown con la misma estructura; cada caja como cita que empieza por su etiqueta en negrita (`> **Ojo.** …`).
 - **Más de 30 páginas:** trabaja por bloques de 10-15 páginas y únelos en un solo documento con un índice al principio.

@@ -61,7 +61,7 @@ La última línea solo se añade si el tipo de asignatura no está claro (secci�
 
 Generar siempre dos archivos con el mismo contenido (`<tema>` en minúsculas, con guiones y sin tildes):
 
-1. `apuntes-<tema>.html`: partir de `assets/plantilla-base.html` (o de `assets/plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. Ya trae `@media print` para imprimir a PDF.
+1. `apuntes-<tema>.html`: partir de `assets/plantilla-base.html` (o de `assets/plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. El diseño ya viene hecho (cabecera en banda, índice en píldoras, tarjetas, modo oscuro e impresión en blanco y negro): se cambia la paleta y se escribe el contenido, sin añadir CSS.
    Al terminarlo, `python scripts/etiquetar_tablas.py apuntes-<tema>.html` escribe en cada `<td>` la cabecera de su columna (`data-l`), para que en el móvil cada fila se lea como tarjeta. Sin código, se escribe a mano.
 2. `apuntes-<tema>.docx`: generarlo desde el HTML con
    `python scripts/html_a_docx.py apuntes-<tema>.html apuntes-<tema>.docx`
@@ -76,7 +76,8 @@ Usar solo las clases de la plantilla y de `references/estructuras.md`. El conver
 
 - Elegir la paleta de la asignatura en `references/paletas.md` (la neutra si ninguna encaja) y copiar sus valores en el `:root` de la plantilla. Todas cumplen contraste WCAG AA.
 - Cuatro cajas con significado fijo: **Definición** (`.def`), **Ejemplo** (`.ejemplo`), **Ojo**, para errores frecuentes o datos que hay que verificar (`.ojo`), y **Dato clave** (`.clave`).
-- Arriba, una leyenda pequeña con los tipos de caja que aparezcan en el documento.
+- En la cabecera, una leyenda con los tipos de caja que aparezcan en el documento.
+- Con dos o más secciones, índice en píldoras bajo la cabecera (`nav.tipos`), con un enlace por `<h2 id="…">`. Con una sola, se borra.
 - Cada caja lleva siempre su etiqueta de texto (`<span class="etiqueta">`) además del color, para que se entienda impresa en blanco y negro.
 - Máximo 3-4 cajas por página (~500 palabras). Lo que no sea definición, ejemplo, error o dato clave va en texto normal.
 
@@ -122,7 +123,7 @@ Escribir como un buen compañero que explica bien. Lista de prohibiciones y ejem
 
 ## 9. Documentos largos
 
-Más de 30 páginas: trabajar por secciones (capítulos o bloques de 10-15 páginas) aplicando a cada una la extensión elegida. Unirlas en un solo HTML con un índice navegable al principio (`nav.indice`, con enlaces a los `id` de cada sección) y generar un único DOCX.
+Más de 30 páginas: trabajar por secciones (capítulos o bloques de 10-15 páginas) aplicando a cada una la extensión elegida. Unirlas en un solo HTML con `nav.indice` en lugar de `nav.tipos` (mismo aspecto, pero también se imprime y pasa a Word) y generar un único DOCX.
 
 ## 10. Autorrevisión antes de entregar
 

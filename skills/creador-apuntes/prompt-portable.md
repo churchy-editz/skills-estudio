@@ -55,7 +55,7 @@ La última línea solo se añade si el tipo de asignatura no está claro (secci�
 
 Generar siempre dos archivos con el mismo contenido (`<tema>` en minúsculas, con guiones y sin tildes):
 
-1. `apuntes-<tema>.html`: partir de el anexo `plantilla-base.html` (o de el anexo `plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. Ya trae `@media print` para imprimir a PDF.
+1. `apuntes-<tema>.html`: partir de el anexo `plantilla-base.html` (o de el anexo `plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. El diseño ya viene hecho (cabecera en banda, índice en píldoras, tarjetas, modo oscuro e impresión en blanco y negro): se cambia la paleta y se escribe el contenido, sin añadir CSS.
    Al terminarlo, `python scripts/etiquetar_tablas.py apuntes-<tema>.html` escribe en cada `<td>` la cabecera de su columna (`data-l`), para que en el móvil cada fila se lea como tarjeta. Sin código, se escribe a mano.
 2. `apuntes-<tema>.docx`: generarlo desde el HTML con
    `python scripts/html_a_docx.py apuntes-<tema>.html apuntes-<tema>.docx`
@@ -70,7 +70,8 @@ Usar solo las clases de la plantilla y de el anexo `estructuras.md`. El converso
 
 - Elegir la paleta de la asignatura en el anexo `paletas.md` (la neutra si ninguna encaja) y copiar sus valores en el `:root` de la plantilla. Todas cumplen contraste WCAG AA.
 - Cuatro cajas con significado fijo: **Definición** (`.def`), **Ejemplo** (`.ejemplo`), **Ojo**, para errores frecuentes o datos que hay que verificar (`.ojo`), y **Dato clave** (`.clave`).
-- Arriba, una leyenda pequeña con los tipos de caja que aparezcan en el documento.
+- En la cabecera, una leyenda con los tipos de caja que aparezcan en el documento.
+- Con dos o más secciones, índice en píldoras bajo la cabecera (`nav.tipos`), con un enlace por `<h2 id="…">`. Con una sola, se borra.
 - Cada caja lleva siempre su etiqueta de texto (`<span class="etiqueta">`) además del color, para que se entienda impresa en blanco y negro.
 - Máximo 3-4 cajas por página (~500 palabras). Lo que no sea definición, ejemplo, error o dato clave va en texto normal.
 
@@ -116,7 +117,7 @@ Escribir como un buen compañero que explica bien. Lista de prohibiciones y ejem
 
 ### 9. Documentos largos
 
-Más de 30 páginas: trabajar por secciones (capítulos o bloques de 10-15 páginas) aplicando a cada una la extensión elegida. Unirlas en un solo HTML con un índice navegable al principio (`nav.indice`, con enlaces a los `id` de cada sección) y generar un único DOCX.
+Más de 30 páginas: trabajar por secciones (capítulos o bloques de 10-15 páginas) aplicando a cada una la extensión elegida. Unirlas en un solo HTML con `nav.indice` en lugar de `nav.tipos` (mismo aspecto, pero también se imprime y pasa a Word) y generar un único DOCX.
 
 ### 10. Autorrevisión antes de entregar
 
@@ -152,7 +153,7 @@ Esta skill no tiene validador automático; `scripts/html_a_docx.py` convierte el
 
 ### Estructuras según el contenido
 
-Cada sección se maqueta según el tipo de contenido que tiene, no según una plantilla. Las clases y su CSS completo están en el anexo `plantilla-base.html`; aquí va el HTML mínimo, el CSS esencial y cómo queda en Word.
+Cada sección se maqueta según el tipo de contenido que tiene, no según una plantilla. Las clases y su CSS completo están en el anexo `plantilla-base.html`; aquí va el HTML mínimo, el CSS esencial y cómo queda en Word. El CSS de las plantillas no se amplía ni se redefine en un segundo bloque: solo cambia la paleta.
 
 `scripts/html_a_docx.py` solo reconoce estas clases. Cualquier otra se convierte en texto normal (no se pierde contenido, pero sí la forma).
 
@@ -178,10 +179,11 @@ Cuándo: hay un orden y saltarse un paso cambia el resultado (fases de un proces
 ```
 
 ```css
-ol.pasos { list-style: none; counter-reset: paso; padding: 0; }
-ol.pasos > li { counter-increment: paso; position: relative; padding: 0 0 .9rem 2.6rem; }
-ol.pasos > li::before { content: counter(paso); position: absolute; left: 0;
-  width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--def); color: var(--fondo); }
+ol.pasos { list-style: none; counter-reset: paso; display: grid; gap: .65rem; padding: 0; }
+ol.pasos > li { counter-increment: paso; position: relative; padding: .95rem 1.15rem .95rem 4.1rem;
+  border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+ol.pasos > li::before { content: counter(paso); position: absolute; left: 1rem;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--c-def); color: var(--sobre); }
 ```
 
 En Word: lista numerada (estilo "Lista con números"), que empieza en 1 en cada bloque. El título del paso va en negrita y el detalle en la línea siguiente.
@@ -198,9 +200,10 @@ Cuándo: lo que importa es el orden en el tiempo y las fechas son evaluables. M�
 ```
 
 ```css
-ol.linea-tiempo { list-style: none; padding-left: 1.2rem; border-left: 3px solid var(--def); }
+ol.linea-tiempo { list-style: none; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+ol.linea-tiempo > li { position: relative; padding-left: 1.5rem; border-left: 3px solid …; }
 ol.linea-tiempo > li::before { /* punto sobre la línea */ }
-.fecha { display: block; font-weight: 700; color: var(--def); }
+.fecha { display: block; font-weight: 700; color: var(--c-def); }
 ```
 
 En Word: tabla de dos columnas (Fecha | Hecho) con la fila de cabecera sombreada. La línea vertical y los puntos se pierden; el orden y las fechas no.
@@ -219,10 +222,12 @@ Cuándo: dos o más conceptos que el alumno suele mezclar (mitosis y meiosis, do
 ```
 
 ```css
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: .45rem .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
-thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden;
+  border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+thead th { background: var(--banda); color: var(--sobre-banda); }
 ```
+
+Con más de 4 columnas, la tabla va dentro de `<div class="scroll">`: la página no tiene scroll horizontal y, sin ese contenedor, lo que no quepa se corta.
 
 En Word: tabla con bordes y la cabecera sombreada y en negrita. Se mantiene igual.
 
@@ -245,8 +250,8 @@ Cuándo: hay categorías y subcategorías (tipos de tejidos, clases de contratos
 
 ```css
 ul.arbol, ul.arbol ul { list-style: none; padding: 0; }
-ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
-ul.arbol ul > li::before { content: "— "; color: var(--def); }
+ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ul.arbol ul > li::before { content: "— "; color: var(--c-def); }
 ```
 
 En Word: lista con viñetas anidada (niveles 1, 2 y 3). Se pierden las líneas verticales; la jerarquía se ve por la sangría.
@@ -264,10 +269,10 @@ Cuándo: cada elemento provoca el siguiente (cascada de la coagulación, causas 
 ```
 
 ```css
-ol.cadena { list-style: none; padding: 0; }
-ol.cadena > li { position: relative; padding: .45rem .8rem; border: 1px solid var(--def); text-align: center; }
-ol.cadena > li:not(:last-child) { margin-bottom: 1.5rem; }
-ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.45rem; }
+ol.cadena { list-style: none; display: grid; gap: 1.7rem; padding: 0; }
+ol.cadena > li { position: relative; padding: .7rem 1rem; border-radius: var(--r-control); text-align: center;
+  background: var(--papel); box-shadow: var(--sombra); }
+ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.65rem; }
 ```
 
 En Word: lista numerada. Las flechas se pierden; el número marca el orden de la cadena. Dentro de un elemento se puede escribir "→" como texto y sí se conserva.
@@ -288,22 +293,48 @@ Cuándo: teoría densa sin un orden claro (un tema de filosofía, un bloque de d
 
 ```css
 .cornell .fila { display: grid; grid-template-columns: 30% 1fr; }
-.cornell .pregunta { font-weight: 600; background: color-mix(in srgb, var(--clave) 10%, var(--fondo)); }
+.cornell .pregunta { font-weight: 650; background: color-mix(in srgb, var(--c-clave) var(--tinte), var(--papel)); }
 ```
 
 En Word: tabla de dos columnas, preguntas a la izquierda con fondo de color, y una última fila a todo el ancho con la síntesis.
 
-#### Índice navegable (documentos de más de 30 páginas)
+#### Soluciones plegables
+
+Cuándo: ejercicios para practicar ("Practica tú"), si el usuario los pide o la fuente los trae. El enunciado queda a la vista y la solución, dentro de un `<details>` cerrado. Va suelto o dentro de una caja Ejemplo. Los ejercicios resueltos en la hoja (`div.hoja`) no se pliegan.
 
 ```html
-<nav class="indice">
+<div class="caja ejemplo"><span class="etiqueta">Ejercicio 1</span>
+  <p>Enunciado.</p>
+  <details><summary>Ver solución</summary><p>…</p></details>
+</div>
+```
+
+Se abre con clic, Intro o espacio, sin JS. En papel sale siempre desplegada. En Word: el texto del `summary` y, debajo, la solución entera.
+
+#### Índice en píldoras
+
+Barra fija arriba al hacer scroll, con desplazamiento horizontal en el móvil. Va justo después de la cabecera (en el formato de problemas, después de la tabla de decisión). Con dos o más secciones, un enlace por `<h2 id="…">`, con textos de una a cuatro palabras. Con una sola sección no se pone.
+
+```html
+<nav class="tipos" aria-label="Secciones">
+  <a href="#fases">Las cuatro fases</a>
+  <a href="#cadena">La cadena</a>
+</nav>
+```
+
+`nav.tipos` es solo de pantalla: ni se imprime ni pasa a Word. En los navegadores que admiten `:target-current`, la sección que se está leyendo sale marcada; en el resto, la barra funciona igual sin la marca.
+
+En documentos de más de 30 páginas se usa `nav.indice`, con el mismo aspecto en pantalla, que sí se imprime (como lista) y pasa a Word:
+
+```html
+<nav class="indice" aria-label="Índice">
   <h2>Índice</h2>
   <ol><li><a href="#tema-1">Tema 1. …</a></li></ol>
 </nav>
 <section id="tema-1"><h2>Tema 1. …</h2> …</section>
 ```
 
-En Word: lista numerada con los títulos (sin enlaces). Los títulos usan estilos de título, así que Word puede generar un índice automático con Referencias > Tabla de contenido.
+El `<h2>` del índice no se ve en pantalla: es para Word y los lectores de pantalla. En Word: lista numerada con los títulos (sin enlaces). Los títulos usan estilos de título, así que Word puede generar un índice automático con Referencias > Tabla de contenido.
 
 #### Patrones de uso probados
 
@@ -434,10 +465,12 @@ Cada paleta tiene 6 valores: 4 colores semánticos, fondo y texto. Se copian tal
 
 | Variable    | Caja        | Etiqueta impresa | Para qué                                        |
 |-------------|-------------|------------------|-------------------------------------------------|
-| `--def`     | `.def`      | DEFINICIÓN       | Qué es algo. También colorea los títulos.       |
+| `--def`     | `.def`      | DEFINICIÓN       | Qué es algo. De él salen también la banda de la cabecera, el índice y el subrayado de los títulos. |
 | `--ejemplo` | `.ejemplo`  | EJEMPLO          | Un caso concreto de la fuente.                  |
 | `--ojo`     | `.ojo`      | OJO              | Error frecuente, confusión típica o "verificar". |
 | `--clave`   | `.clave`    | DATO CLAVE       | Lo que hay que saberse sí o sí.                 |
+
+No hay que elegir más colores: el resto se calcula en la plantilla a partir de estos 6 con `color-mix`. En modo oscuro (automático, según el sistema) los colores semánticos se aclaran al 50 % con blanco; al imprimir, todo pasa a blanco y negro. Los seis valores se escriben siempre en claro.
 
 El fondo de cada caja no es un color aparte: es el 10 % del color semántico mezclado con `--fondo` (`color-mix` en CSS; el conversor a DOCX hace la misma cuenta).
 
@@ -463,23 +496,21 @@ Si la asignatura no encaja en ninguna, usar la neutra. Si el tema mezcla dos (hi
 
 #### Contraste verificado (WCAG 2.1 AA, mínimo 4,5:1)
 
-Se comprobaron tres combinaciones por cada color semántico: color sobre `--fondo` (títulos y leyenda), color sobre el fondo de su caja (etiqueta) y `--texto` sobre el fondo de la caja (cuerpo). La tabla da el peor de esos valores por color.
+`tests/test_diseno.py` calcula el contraste sobre el CSS de la plantilla, en claro y en oscuro: texto, texto suave y enlaces sobre la página, las tarjetas y las cuatro cajas; etiquetas y números de paso (texto sobre el color sólido); cabecera, índice y cabecera de las tablas (blanco sobre la banda). La tabla da el peor valor de cada paleta.
 
-| Paleta | texto/fondo | def | ejemplo | ojo | clave | Peor caso |
-|---|---|---|---|---|---|---|
-| Neutra | 16,48 | 5,90 | 5,56 | 6,22 | 6,36 | 5,56 |
-| Ciencias | 15,38 | 5,17 | 5,36 | 5,48 | 6,21 | 5,17 |
-| Matemáticas | 16,71 | 7,06 | 5,36 | 5,48 | 5,76 | 5,36 |
-| Historia | 14,98 | 6,74 | 5,58 | 6,39 | 6,64 | 5,58 |
-| Lengua y literatura | 16,41 | 7,91 | 5,08 | 5,63 | 5,08 | 5,08 |
-| Idiomas | 15,53 | 5,48 | 4,97 | 5,38 | 5,85 | 4,97 |
-| Derecho / oposiciones | 17,22 | 9,11 | 6,23 | 7,43 | 6,60 | 6,23 |
-| Economía | 15,47 | 6,31 | 5,45 | 5,10 | 6,80 | 5,10 |
-| Arte y humanidades | 15,00 | 6,70 | 5,28 | 5,86 | 6,28 | 5,28 |
+| Paleta | Peor caso en claro | Peor caso en oscuro |
+|---|---|---|
+| Neutra | 5,63 | 5,97 |
+| Ciencias | 4,93 | 5,87 |
+| Matemáticas | 6,07 | 5,75 |
+| Historia | 5,49 | 5,37 |
+| Lengua y literatura | 5,83 | 5,38 |
+| Idiomas | 5,25 | 5,83 |
+| Derecho / oposiciones | 6,12 | 5,39 |
+| Economía | 5,68 | 5,57 |
+| Arte y humanidades | 5,51 | 5,25 |
 
-Los números de `ol.pasos` usan `--fondo` sobre `--def`: es el mismo par que "def sobre fondo", así que también pasa.
-
-Si se cambia un color, volver a medir las tres combinaciones antes de usarlo.
+Si se cambia un color o se añade una paleta, volver a pasar ese test antes de usarla.
 
 ---
 
@@ -615,8 +646,9 @@ Antes de entregar, leer en voz alta (mentalmente) el primer párrafo de cada sec
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apuntes: TEMA</title>
 <style>
-/* Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente). */
+/* Plantilla base. Solo fuentes del sistema: nada de Google Fonts ni recursos externos. */
 :root {
+  /* Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente). Es lo único que cambia por asignatura. */
   --fondo: #ffffff;
   --texto: #1f1f1f;
   --def: #1f5f8b;
@@ -624,113 +656,216 @@ Antes de entregar, leer en voz alta (mentalmente) el primer párrafo de cada sec
   --ojo: #a3261b;
   --clave: #7a4b00;
   --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Derivados de la paleta: no se tocan. Los componentes usan solo estos; el modo oscuro y la impresión los cambian. */
+  --papel: var(--fondo);
+  --pagina: color-mix(in srgb, var(--def) 7%, var(--fondo));
+  --tinta: var(--texto);
+  --suave: color-mix(in srgb, var(--texto) 74%, var(--fondo));
+  --linea: color-mix(in srgb, var(--texto) 16%, var(--fondo));
+  --c-def: var(--def);
+  --c-ejemplo: var(--ejemplo);
+  --c-ojo: var(--ojo);
+  --c-clave: var(--clave);
+  --sobre: var(--fondo);
+  --banda: color-mix(in srgb, var(--def) 50%, #000);
+  --sobre-banda: #fff;
+  --tinte: 10%;
+
+  /* Mismas medidas que creador-tests: tarjetas 20px, controles 12px, etiquetas en píldora */
+  --ancho: 48rem;
+  --r-tarjeta: 20px;
+  --r-control: 12px;
+  --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --papel: color-mix(in srgb, var(--texto) 85%, #000);
+    --pagina: color-mix(in srgb, var(--texto) 62%, #000);
+    --tinta: color-mix(in srgb, #fff 90%, var(--texto));
+    --suave: color-mix(in srgb, #fff 66%, var(--texto));
+    --linea: color-mix(in srgb, #fff 18%, var(--texto));
+    --c-def: color-mix(in srgb, var(--def) 50%, #fff);
+    --c-ejemplo: color-mix(in srgb, var(--ejemplo) 50%, #fff);
+    --c-ojo: color-mix(in srgb, var(--ojo) 50%, #fff);
+    --c-clave: color-mix(in srgb, var(--clave) 50%, #fff);
+    --sobre: var(--pagina);
+    --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
+  }
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 var(--fuente); }
-main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
-h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .3rem; color: var(--def); }
-h2 { font-size: 1.35rem; margin: 2rem 0 .6rem; padding-bottom: .2rem; color: var(--def);
-     border-bottom: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
-h3 { font-size: 1.1rem; margin: 1.4rem 0 .4rem; }
-p { margin: .5rem 0; }
-.subtitulo { margin: 0 0 1rem; font-size: .95rem; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 4.75rem; }
+body { margin: 0; background: var(--pagina); color: var(--tinta); font: 17px/1.55 var(--fuente); overflow-wrap: break-word; }
+main { max-width: var(--ancho); margin: 0 auto; padding: 0 1rem 3.5rem; }
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(1.8rem, 1.2rem + 3vw, 2.6rem); letter-spacing: -.015em; }
+h2 { width: fit-content; margin: 2.6rem 0 .9rem; padding-bottom: .3rem; font-size: 1.55rem; letter-spacing: -.01em;
+     border-bottom: 3px solid var(--c-def); }
+h3 { margin: 1.8rem 0 .5rem; font-size: 1.2rem; }
+h4 { margin: 1.2rem 0 .3rem; font-size: 1.02rem; }
+p { margin: .6rem 0; }
+a { color: var(--c-def); text-underline-offset: .15em; }
+sub, sup { line-height: 0; }
+pre { overflow-x: auto; }
+:focus-visible { outline: 3px solid var(--c-def); outline-offset: 3px; border-radius: 4px; }
 
 /* Color de cada tipo: lo usan cajas, leyenda y etiquetas */
-.def { --c: var(--def); }
-.ejemplo { --c: var(--ejemplo); }
-.ojo { --c: var(--ojo); }
-.clave { --c: var(--clave); }
+.def, .idea { --c: var(--c-def); }
+.ejemplo { --c: var(--c-ejemplo); }
+.ojo { --c: var(--c-ojo); }
+.clave { --c: var(--c-clave); }
 
+/* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
+main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
+                border-image: conic-gradient(var(--banda) 0 0) fill 0 / 0 / 0 100vmax; }
+.subtitulo { margin: .5rem 0 0; font-size: .97rem; color: var(--suave); }
+header .subtitulo { color: color-mix(in srgb, var(--sobre-banda) 82%, var(--banda)); }
 /* Leyenda: solo con los tipos de caja que aparezcan */
-.leyenda { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .4rem 0 1.6rem; font-size: .8rem; }
-.leyenda span { padding: .05rem .5rem; border-left: 4px solid var(--c); color: var(--c); font-weight: 600;
-                background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+.leyenda { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.2rem; font: 600 .82rem/1.35 var(--ui); }
+.leyenda span { display: inline-flex; align-items: center; gap: .45rem; padding: .28rem .8rem; border-radius: 999px;
+                background: color-mix(in srgb, var(--sobre-banda) 13%, var(--banda)); }
+.leyenda span::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 50%, #fff); }
+
+/* Índice en píldoras, fijo al hacer scroll. nav.tipos es solo de pantalla; nav.indice (documentos largos) también va a Word */
+nav.indice, nav.tipos { position: sticky; top: .5rem; z-index: 2; width: fit-content; max-width: 100%; margin: 0 auto 1.6rem; padding: .3rem;
+                        overflow-x: auto; scrollbar-width: none; scroll-target-group: auto; border-radius: 999px;
+                        background: var(--banda); box-shadow: var(--sombra); font: 600 .88rem/1.2 var(--ui); }
+nav.indice::-webkit-scrollbar, nav.tipos::-webkit-scrollbar { display: none; }
+nav.tipos, nav.indice ol { display: flex; gap: .2rem; }
+nav.indice ol { list-style: none; margin: 0; padding: 0; }
+nav.indice h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+nav.indice a, nav.tipos a { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: .35rem 1rem; border-radius: 999px;
+                            color: var(--sobre-banda); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+nav.indice a:hover, nav.tipos a:hover { background: color-mix(in srgb, var(--sobre-banda) 14%, var(--banda)); }
+nav.indice a:focus-visible, nav.tipos a:focus-visible { outline-color: var(--sobre-banda); outline-offset: -4px; }
+nav.indice a:target-current, nav.tipos a:target-current { background: var(--sobre-banda); color: var(--banda); }
+nav.indice a:target-current:focus-visible, nav.tipos a:target-current:focus-visible { outline-color: var(--banda); }
 
 /* Cajas semánticas: siempre con <span class="etiqueta"> */
-.caja { margin: 1rem 0; padding: .7rem 1rem; border-left: 5px solid var(--c); border-radius: 0 6px 6px 0;
-        background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+.caja { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); box-shadow: var(--sombra);
+        border: 1px solid color-mix(in srgb, var(--c) 28%, var(--papel)); background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
 .caja > :last-child { margin-bottom: 0; }
-.etiqueta { display: block; margin-bottom: .2rem; font-size: .75rem; font-weight: 700;
-            letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
+            background: var(--c); color: var(--sobre); }
 
-.porque { margin: .6rem 0; padding-left: .8rem; border-left: 2px dotted var(--clave); font-size: .95rem; }
-.analogia { font-style: italic; }
+.porque { margin: .8rem 0; padding-left: .9rem; border-left: 3px dotted var(--c-clave); font-size: .96rem; }
+.analogia { margin: 1.1rem 0; padding: .8rem 1.1rem; border: 2px dashed color-mix(in srgb, var(--c-def) 45%, var(--papel));
+            border-radius: var(--r-control); background: var(--papel); font-style: italic; }
 
 /* Pasos numerados */
-ol.pasos { list-style: none; counter-reset: paso; margin: 1rem 0; padding: 0; }
-ol.pasos > li { counter-increment: paso; position: relative; padding: 0 0 .9rem 2.6rem; }
-ol.pasos > li::before { content: counter(paso); position: absolute; left: 0; top: 0; width: 1.8rem; height: 1.8rem;
-                        border-radius: 50%; background: var(--def); color: var(--fondo); font-weight: 700;
-                        text-align: center; line-height: 1.8rem; }
-ol.pasos > li:not(:last-child)::after { content: ""; position: absolute; left: .85rem; top: 2rem; bottom: .2rem;
-                                        border-left: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
+ol.pasos { list-style: none; counter-reset: paso; display: grid; gap: .65rem; margin: 1.1rem 0; padding: 0; }
+ol.pasos > li { counter-increment: paso; position: relative; min-height: 4rem; padding: .95rem 1.15rem .95rem 4.1rem;
+                border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+ol.pasos > li::before { content: counter(paso); position: absolute; left: 1rem; top: .95rem; width: 2.1rem; height: 2.1rem;
+                        display: grid; place-items: center; border-radius: 50%; font: 700 1rem/1 var(--ui);
+                        background: var(--c-def); color: var(--sobre); }
 .paso-titulo { display: block; font-weight: 700; }
 
-/* Línea de tiempo */
-ol.linea-tiempo { list-style: none; margin: 1rem 0; padding: 0 0 0 1.2rem;
-                  border-left: 3px solid color-mix(in srgb, var(--def) 45%, var(--fondo)); }
-ol.linea-tiempo > li { position: relative; margin: 0 0 1rem; padding-left: .9rem; }
-ol.linea-tiempo > li::before { content: ""; position: absolute; left: -1.75rem; top: .35rem; width: .8rem; height: .8rem;
-                               border-radius: 50%; background: var(--fondo); border: 3px solid var(--def); }
-.fecha { display: block; font-size: .85rem; font-weight: 700; letter-spacing: .03em; color: var(--def); }
+/* Línea de tiempo: una tarjeta con la línea dentro */
+ol.linea-tiempo { list-style: none; margin: 1.1rem 0; padding: 1.3rem 1.25rem .3rem 1.6rem; border-radius: var(--r-tarjeta);
+                  background: var(--papel); box-shadow: var(--sombra); }
+ol.linea-tiempo > li { position: relative; padding: 0 0 1.05rem 1.5rem; border-left: 3px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ol.linea-tiempo > li:last-child { border-color: transparent; }
+ol.linea-tiempo > li::before { content: ""; position: absolute; left: -.55rem; top: 0; width: .95rem; height: .95rem;
+                               border-radius: 50%; background: var(--papel); border: 3px solid var(--c-def); }
+.fecha { display: block; margin-bottom: .2rem; font: 700 .88rem/1.1 var(--ui); color: var(--c-def); }
 
-/* Tabla comparativa */
-table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .95rem; }
-th, td { padding: .45rem .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); text-align: left; vertical-align: top; }
-thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
-tbody th { font-weight: 600; }
+/* Tablas. Con más de 4 columnas, dentro de <div class="scroll"> */
+table { width: 100%; margin: 1.1rem 0; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: var(--r-control);
+        background: var(--papel); box-shadow: var(--sombra); font-size: .94rem; }
+th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
+tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
+tbody tr:last-child > * { border-bottom: 0; }
+.scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
+
+/* Figuras: tarjeta con el dibujo y su pie */
+figure { margin: 1.1rem 0; padding: 1rem; overflow-x: auto; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { margin-top: .5rem; font-size: .88rem; color: var(--suave); }
+
+/* Dentro de otra tarjeta no se repite la sombra */
+.caja table, .caja figure, figure table, details table { box-shadow: none; }
+.caja figure { border-radius: var(--r-control); }
+
+/* Soluciones plegables */
+details { margin: 1.1rem 0; padding: 0 1rem; border: 1px solid var(--linea); border-radius: var(--r-control); background: var(--papel); }
+summary { display: flex; align-items: center; gap: .65rem; min-height: 3rem; margin: 0 -1rem; padding: .55rem 1rem; border-radius: var(--r-control);
+          list-style: none; cursor: pointer; font: 650 .95rem/1.35 var(--ui); color: var(--c-def); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .15rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0;
+                  transform: rotate(-45deg); transition: transform .15s; }
+summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
+details[open] > summary::before { transform: rotate(45deg); }
 
 /* Árbol / clasificación */
 ul.arbol, ul.arbol ul { list-style: none; margin: 0; padding: 0; }
-ul.arbol { margin: 1rem 0; }
-ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
-ul.arbol li { margin: .2rem 0; }
-ul.arbol ul > li::before { content: "— "; color: var(--def); }
-ul.arbol > li > strong:first-child { color: var(--def); }
+ul.arbol { margin: 1.1rem 0; }
+ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ul.arbol li { margin: .25rem 0; }
+ul.arbol ul > li::before { content: "— "; color: var(--c-def); }
+ul.arbol > li > strong:first-child { color: var(--c-def); }
 
 /* Cadena causa → efecto */
-ol.cadena { list-style: none; margin: 1rem 0; padding: 0; }
-ol.cadena > li { position: relative; padding: .45rem .8rem; border-radius: 6px; text-align: center;
-                 border: 1px solid color-mix(in srgb, var(--def) 40%, var(--fondo)); }
-ol.cadena > li:not(:last-child) { margin-bottom: 1.5rem; }
-ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.45rem;
-                                         transform: translateX(-50%); color: var(--def); font-weight: 700; }
+ol.cadena { list-style: none; display: grid; gap: 1.7rem; margin: 1.1rem 0; padding: 0; }
+ol.cadena > li { position: relative; padding: .7rem 1rem; border-radius: var(--r-control); text-align: center;
+                 background: var(--papel); box-shadow: var(--sombra); }
+ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.65rem;
+                                         transform: translateX(-50%); color: var(--c-def); font-weight: 700; }
 
 /* Método Cornell */
-.cornell { margin: 1rem 0; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
-.cornell .fila { display: grid; grid-template-columns: 30% 1fr; border-bottom: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
-.cornell .pregunta { padding: .5rem .7rem; font-weight: 600; background: color-mix(in srgb, var(--clave) 10%, var(--fondo)); }
-.cornell .notas { padding: .5rem .7rem; }
-.cornell .sintesis { padding: .6rem .7rem; }
+.cornell { margin: 1.1rem 0; overflow: hidden; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+.cornell .fila { display: grid; grid-template-columns: 30% 1fr; border-bottom: 1px solid var(--linea); }
+.cornell .pregunta { padding: .8rem 1rem; font-weight: 650; background: color-mix(in srgb, var(--c-clave) var(--tinte), var(--papel)); }
+.cornell .notas, .cornell .sintesis { padding: .8rem 1rem; }
 
-/* Índice para documentos largos */
-nav.indice { margin: 1rem 0 2rem; font-size: .95rem; }
-nav.indice a { color: var(--def); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-@media (max-width: 34rem) {
+/* Móvil. Tablas: cada fila pasa a tarjeta, solo con CSS; cada <td> lleva data-l con la cabecera de su columna
+   (lo escribe scripts/etiquetar_tablas.py al generar el HTML). Las de las figuras se quedan como tabla. */
+@media screen and (max-width: 34rem) {
   .cornell .fila { grid-template-columns: 1fr; }
-}
-
-/* Tablas en el móvil: cada fila pasa a tarjeta. Solo CSS: cada <td> lleva data-l con la cabecera de su columna
-   (lo escribe scripts/etiquetar_tablas.py al generar el HTML; no hay JS en tiempo de ejecución). */
-@media (max-width: 34rem) {
+  table:not(figure table):has(td[data-l]) { display: block; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
   table:not(figure table):has(td[data-l]) thead { display: none; }
-  table:not(figure table):has(td[data-l]), table:not(figure table):has(td[data-l]) tbody, table:not(figure table):has(td[data-l]) tr { display: block; width: 100%; }
-  table:not(figure table):has(td[data-l]) tr { margin: 0 0 .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); border-radius: 6px; }
-  table:not(figure table):has(td[data-l]) td, table:not(figure table):has(td[data-l]) tbody th { display: block; border: 0; padding: .3rem .6rem; }
-  table:not(figure table):has(td[data-l]) tbody th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
-  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: .75rem; font-weight: 700; color: var(--def); }
+  table:not(figure table):has(td[data-l]) tbody { display: grid; gap: .75rem; }
+  table:not(figure table):has(td[data-l]) tr { display: block; overflow: hidden; padding: .35rem 0; border-radius: var(--r-control);
+                                               background: var(--papel); box-shadow: var(--sombra); }
+  table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
+  table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c-def); }
 }
 
+/* Impresión: blanco y negro, sin fondos ni sombras; los <details> salen desplegados */
 @media print {
   @page { size: A4; margin: 1.8cm 1.6cm; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --papel: #fff; --pagina: #fff; --tinta: #000; --suave: #333; --linea: #888; --c-def: #000; --c-ejemplo: #000; --c-ojo: #000;
+          --c-clave: #000; --sobre: #000; --banda: #fff; --sobre-banda: #000; --tinte: 0%; --sombra: none; --r-tarjeta: 6px; --r-control: 6px; }
   body { font-size: 11pt; }
   main { max-width: none; padding: 0; }
-  h2, h3 { break-after: avoid; }
-  .caja, table, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
+  main > header { margin-bottom: 1rem; padding: 0 0 .6rem; border-image: none; border-bottom: 2px solid #000; }
+  nav.tipos, .leyenda { display: none; }
+  nav.indice { position: static; width: auto; padding: 0; overflow: visible; border-radius: 0; }
+  nav.indice ol { display: block; columns: 2; }
+  nav.indice a { min-height: 0; padding: .1rem 0; white-space: normal; }
+  nav.indice a:target-current { background: none; color: #000; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 15pt; border-bottom-width: 1px; }
+  h1, h2, h3, h4, summary { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
+  .caja, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
+  .etiqueta, ol.pasos > li::before { background: none; border: 1px solid #000; }
+  thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
+  tbody th { background: none; }
+  ol.linea-tiempo { padding-left: .6rem; }
+  .caja, table, figure, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
+  .scroll, figure { overflow: visible; }
+  details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
+  summary::before { display: none; }
 }
 </style>
 </head>
@@ -747,11 +882,20 @@ nav.indice a { color: var(--def); }
   </div>
 </header>
 
+<!-- Índice: con dos o más secciones, un enlace por <h2 id="…">. Con una sola, borrarlo.
+     En documentos de más de 30 páginas, nav.indice (ver references/estructuras.md). -->
+<nav class="tipos" aria-label="Secciones">
+  <a href="#seccion-1">SECCIÓN 1</a>
+  <a href="#seccion-2">SECCIÓN 2</a>
+</nav>
+
 <!-- Contenido. Cajas disponibles:
 <div class="caja def"><span class="etiqueta">Definición</span><p>…</p></div>
 <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>…</p></div>
 <div class="caja ojo"><span class="etiqueta">Ojo</span><p>…</p></div>
 <div class="caja clave"><span class="etiqueta">Dato clave</span><p>…</p></div>
+Solución plegable (en papel sale desplegada):
+<details><summary>Ver solución</summary><p>…</p></details>
 Estructuras: ver references/estructuras.md -->
 
 </main>
@@ -771,9 +915,10 @@ Estructuras: ver references/estructuras.md -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apuntes: ASIGNATURA, examen de problemas</title>
 <style>
-/* Formato "examen de problemas". Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente).
+/* Formato "examen de problemas". Mismas reglas comunes que plantilla-base.html, más las del formato.
    Solo fuentes del sistema: nada de Google Fonts ni recursos externos. */
 :root {
+  /* Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente). Es lo único que cambia por asignatura. */
   --fondo: #ffffff;
   --texto: #1f1f1f;
   --def: #1f5f8b;
@@ -781,133 +926,281 @@ Estructuras: ver references/estructuras.md -->
   --ojo: #a3261b;
   --clave: #7a4b00;
   --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-  --linea: color-mix(in srgb, var(--texto) 18%, var(--fondo));
-  --suave: color-mix(in srgb, var(--texto) 70%, var(--fondo));
+
+  /* Derivados de la paleta: no se tocan. Los componentes usan solo estos; el modo oscuro y la impresión los cambian. */
+  --papel: var(--fondo);
+  --pagina: color-mix(in srgb, var(--def) 7%, var(--fondo));
+  --tinta: var(--texto);
+  --suave: color-mix(in srgb, var(--texto) 74%, var(--fondo));
+  --linea: color-mix(in srgb, var(--texto) 16%, var(--fondo));
+  --c-def: var(--def);
+  --c-ejemplo: var(--ejemplo);
+  --c-ojo: var(--ojo);
+  --c-clave: var(--clave);
+  --sobre: var(--fondo);
+  --banda: color-mix(in srgb, var(--def) 50%, #000);
+  --sobre-banda: #fff;
+  --tinte: 10%;
+
+  /* Mismas medidas que creador-tests: tarjetas 20px, controles 12px, etiquetas en píldora */
+  --ancho: 52rem;
+  --r-tarjeta: 20px;
+  --r-control: 12px;
+  --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --papel: color-mix(in srgb, var(--texto) 85%, #000);
+    --pagina: color-mix(in srgb, var(--texto) 62%, #000);
+    --tinta: color-mix(in srgb, #fff 90%, var(--texto));
+    --suave: color-mix(in srgb, #fff 66%, var(--texto));
+    --linea: color-mix(in srgb, #fff 18%, var(--texto));
+    --c-def: color-mix(in srgb, var(--def) 50%, #fff);
+    --c-ejemplo: color-mix(in srgb, var(--ejemplo) 50%, #fff);
+    --c-ojo: color-mix(in srgb, var(--ojo) 50%, #fff);
+    --c-clave: color-mix(in srgb, var(--clave) 50%, #fff);
+    --sobre: var(--pagina);
+    --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
+  }
 }
 
 * { box-sizing: border-box; }
-html { scroll-padding-top: 4.5rem; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 var(--fuente); }
-main { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
-h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .3rem; color: var(--def); }
-h2 { font-size: 1.4rem; margin: 2.4rem 0 .6rem; padding-bottom: .2rem; color: var(--def);
-     border-bottom: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
-h3 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
-h4 { font-size: 1rem; margin: 1.1rem 0 .3rem; }
-p { margin: .5rem 0; }
-.subtitulo { margin: 0 0 1rem; font-size: .95rem; color: var(--suave); }
-a { color: var(--def); }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 4.75rem; }
+body { margin: 0; background: var(--pagina); color: var(--tinta); font: 17px/1.55 var(--fuente); overflow-wrap: break-word; }
+main { max-width: var(--ancho); margin: 0 auto; padding: 0 1rem 3.5rem; }
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(1.8rem, 1.2rem + 3vw, 2.6rem); letter-spacing: -.015em; }
+h2 { width: fit-content; margin: 2.6rem 0 .9rem; padding-bottom: .3rem; font-size: 1.55rem; letter-spacing: -.01em;
+     border-bottom: 3px solid var(--c-def); }
+h3 { margin: 1.8rem 0 .5rem; font-size: 1.2rem; }
+h4 { margin: 1.2rem 0 .3rem; font-size: 1.02rem; }
+p { margin: .6rem 0; }
+a { color: var(--c-def); text-underline-offset: .15em; }
+sub, sup { line-height: 0; }
+pre { overflow-x: auto; }
+:focus-visible { outline: 3px solid var(--c-def); outline-offset: 3px; border-radius: 4px; }
 
-/* Color de cada tipo (cajas, leyenda, etiquetas) */
-.def, .idea { --c: var(--def); }
-.ejemplo { --c: var(--ejemplo); }
-.ojo { --c: var(--ojo); }
-.clave { --c: var(--clave); }
+/* Color de cada tipo: lo usan cajas, leyenda y etiquetas */
+.def, .idea { --c: var(--c-def); }
+.ejemplo { --c: var(--c-ejemplo); }
+.ojo { --c: var(--c-ojo); }
+.clave { --c: var(--c-clave); }
 
-.leyenda { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .4rem 0 1.2rem; font-size: .8rem; }
-.leyenda span { padding: .05rem .5rem; border-left: 4px solid var(--c); color: var(--c); font-weight: 600;
-                background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+/* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
+main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
+                border-image: conic-gradient(var(--banda) 0 0) fill 0 / 0 / 0 100vmax; }
+.subtitulo { margin: .5rem 0 0; font-size: .97rem; color: var(--suave); }
+header .subtitulo { color: color-mix(in srgb, var(--sobre-banda) 82%, var(--banda)); }
+/* Leyenda: solo con los tipos de caja que aparezcan */
+.leyenda { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.2rem; font: 600 .82rem/1.35 var(--ui); }
+.leyenda span { display: inline-flex; align-items: center; gap: .45rem; padding: .28rem .8rem; border-radius: 999px;
+                background: color-mix(in srgb, var(--sobre-banda) 13%, var(--banda)); }
+.leyenda span::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 50%, #fff); }
 
-.caja { margin: 1rem 0; padding: .7rem 1rem; border-left: 5px solid var(--c); border-radius: 0 6px 6px 0;
-        background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+/* Índice en píldoras, fijo al hacer scroll. nav.tipos es solo de pantalla; nav.indice (documentos largos) también va a Word */
+nav.indice, nav.tipos { position: sticky; top: .5rem; z-index: 2; width: fit-content; max-width: 100%; margin: 0 auto 1.6rem; padding: .3rem;
+                        overflow-x: auto; scrollbar-width: none; scroll-target-group: auto; border-radius: 999px;
+                        background: var(--banda); box-shadow: var(--sombra); font: 600 .88rem/1.2 var(--ui); }
+nav.indice::-webkit-scrollbar, nav.tipos::-webkit-scrollbar { display: none; }
+nav.tipos, nav.indice ol { display: flex; gap: .2rem; }
+nav.indice ol { list-style: none; margin: 0; padding: 0; }
+nav.indice h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+nav.indice a, nav.tipos a { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: .35rem 1rem; border-radius: 999px;
+                            color: var(--sobre-banda); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+nav.indice a:hover, nav.tipos a:hover { background: color-mix(in srgb, var(--sobre-banda) 14%, var(--banda)); }
+nav.indice a:focus-visible, nav.tipos a:focus-visible { outline-color: var(--sobre-banda); outline-offset: -4px; }
+nav.indice a:target-current, nav.tipos a:target-current { background: var(--sobre-banda); color: var(--banda); }
+nav.indice a:target-current:focus-visible, nav.tipos a:target-current:focus-visible { outline-color: var(--banda); }
+
+/* Cajas semánticas: siempre con <span class="etiqueta"> */
+.caja { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); box-shadow: var(--sombra);
+        border: 1px solid color-mix(in srgb, var(--c) 28%, var(--papel)); background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
 .caja > :last-child { margin-bottom: 0; }
-.etiqueta { display: block; margin-bottom: .2rem; font-size: .75rem; font-weight: 700;
-            letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
-.porque { margin: .6rem 0; padding-left: .8rem; border-left: 2px dotted var(--clave); font-size: .95rem; }
-.analogia { font-style: italic; }
+.etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
+            background: var(--c); color: var(--sobre); }
 
-table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .95rem; }
-th, td { padding: .45rem .6rem; border: 1px solid var(--linea); text-align: left; vertical-align: top; }
-thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
-.scroll { overflow-x: auto; }
+.porque { margin: .8rem 0; padding-left: .9rem; border-left: 3px dotted var(--c-clave); font-size: .96rem; }
+.analogia { margin: 1.1rem 0; padding: .8rem 1.1rem; border: 2px dashed color-mix(in srgb, var(--c-def) 45%, var(--papel));
+            border-radius: var(--r-control); background: var(--papel); font-style: italic; }
 
-/* 1. Tabla de decisión: la última columna es la respuesta */
-table.decision td:first-child { font-weight: 600; }
-table.decision td:nth-child(3) { font-weight: 700; color: var(--def); }
+/* Pasos numerados */
+ol.pasos { list-style: none; counter-reset: paso; display: grid; gap: .65rem; margin: 1.1rem 0; padding: 0; }
+ol.pasos > li { counter-increment: paso; position: relative; min-height: 4rem; padding: .95rem 1.15rem .95rem 4.1rem;
+                border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+ol.pasos > li::before { content: counter(paso); position: absolute; left: 1rem; top: .95rem; width: 2.1rem; height: 2.1rem;
+                        display: grid; place-items: center; border-radius: 50%; font: 700 1rem/1 var(--ui);
+                        background: var(--c-def); color: var(--sobre); }
+.paso-titulo { display: block; font-weight: 700; }
 
-/* 2. Navegación fija por tipo de ejercicio */
-nav.tipos { display: flex; flex-wrap: wrap; gap: .35rem; padding: .6rem 0; margin: 1rem 0;
-            background: var(--fondo); border-bottom: 1px solid var(--linea); }
-nav.tipos a { padding: .35rem .8rem; border: 2px solid var(--def); border-radius: 999px; font-size: .85rem;
-              font-weight: 600; text-decoration: none; min-height: 2.25rem; display: inline-flex; align-items: center; }
-nav.tipos a:hover, nav.tipos a:focus-visible { background: var(--def); color: var(--fondo); }
-@media (min-width: 48rem) { nav.tipos { position: sticky; top: 0; z-index: 2; } }
+/* Línea de tiempo: una tarjeta con la línea dentro */
+ol.linea-tiempo { list-style: none; margin: 1.1rem 0; padding: 1.3rem 1.25rem .3rem 1.6rem; border-radius: var(--r-tarjeta);
+                  background: var(--papel); box-shadow: var(--sombra); }
+ol.linea-tiempo > li { position: relative; padding: 0 0 1.05rem 1.5rem; border-left: 3px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ol.linea-tiempo > li:last-child { border-color: transparent; }
+ol.linea-tiempo > li::before { content: ""; position: absolute; left: -.55rem; top: 0; width: .95rem; height: .95rem;
+                               border-radius: 50%; background: var(--papel); border: 3px solid var(--c-def); }
+.fecha { display: block; margin-bottom: .2rem; font: 700 .88rem/1.1 var(--ui); color: var(--c-def); }
+
+/* Tablas. Con más de 4 columnas, dentro de <div class="scroll"> */
+table { width: 100%; margin: 1.1rem 0; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: var(--r-control);
+        background: var(--papel); box-shadow: var(--sombra); font-size: .94rem; }
+th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
+tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
+tbody tr:last-child > * { border-bottom: 0; }
+.scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
+
+/* Figuras: tarjeta con el dibujo y su pie */
+figure { margin: 1.1rem 0; padding: 1rem; overflow-x: auto; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { margin-top: .5rem; font-size: .88rem; color: var(--suave); }
+
+/* Dentro de otra tarjeta no se repite la sombra */
+.caja table, .caja figure, figure table, details table { box-shadow: none; }
+.caja figure { border-radius: var(--r-control); }
+
+/* Soluciones plegables */
+details { margin: 1.1rem 0; padding: 0 1rem; border: 1px solid var(--linea); border-radius: var(--r-control); background: var(--papel); }
+summary { display: flex; align-items: center; gap: .65rem; min-height: 3rem; margin: 0 -1rem; padding: .55rem 1rem; border-radius: var(--r-control);
+          list-style: none; cursor: pointer; font: 650 .95rem/1.35 var(--ui); color: var(--c-def); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .15rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0;
+                  transform: rotate(-45deg); transition: transform .15s; }
+summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
+details[open] > summary::before { transform: rotate(45deg); }
+
+/* Árbol / clasificación */
+ul.arbol, ul.arbol ul { list-style: none; margin: 0; padding: 0; }
+ul.arbol { margin: 1.1rem 0; }
+ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ul.arbol li { margin: .25rem 0; }
+ul.arbol ul > li::before { content: "— "; color: var(--c-def); }
+ul.arbol > li > strong:first-child { color: var(--c-def); }
+
+/* Cadena causa → efecto */
+ol.cadena { list-style: none; display: grid; gap: 1.7rem; margin: 1.1rem 0; padding: 0; }
+ol.cadena > li { position: relative; padding: .7rem 1rem; border-radius: var(--r-control); text-align: center;
+                 background: var(--papel); box-shadow: var(--sombra); }
+ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.65rem;
+                                         transform: translateX(-50%); color: var(--c-def); font-weight: 700; }
+
+/* Método Cornell */
+.cornell { margin: 1.1rem 0; overflow: hidden; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+.cornell .fila { display: grid; grid-template-columns: 30% 1fr; border-bottom: 1px solid var(--linea); }
+.cornell .pregunta { padding: .8rem 1rem; font-weight: 650; background: color-mix(in srgb, var(--c-clave) var(--tinte), var(--papel)); }
+.cornell .notas, .cornell .sintesis { padding: .8rem 1rem; }
+
+/* ---- Solo del formato "examen de problemas" ---- */
+
+/* 1. Tabla de decisión: la columna "Qué usas" es la respuesta */
+table.decision td:first-child { font-weight: 650; }
+table.decision td:nth-child(3) { font-weight: 700; color: var(--c-def); }
 
 /* 3. Teoría: fórmula destacada */
-.formula { margin: .7rem 0; padding: .55rem .9rem; border-radius: 6px; font-weight: 700; overflow-x: auto;
-           background: color-mix(in srgb, var(--def) 10%, var(--fondo)); color: var(--def); }
-.tema { margin: 1.2rem 0 2rem; }
+.formula { margin: .9rem 0; padding: .8rem 1.1rem; overflow-x: auto; border-radius: var(--r-control); font-weight: 700; white-space: pre-wrap;
+           border: 1px solid color-mix(in srgb, var(--c-def) 28%, var(--papel)); color: var(--c-def); background: color-mix(in srgb, var(--c-def) var(--tinte), var(--papel)); }
+.tema { margin: 1.2rem 0 2.2rem; }
 
 /* 4. Ejercicios por tipo */
-article.ejercicio { margin: 2rem 0; padding-top: .4rem; border-top: 1px solid var(--linea); }
-.etiqueta-ej { display: inline-block; margin-top: .6rem; padding: .15rem .7rem; border-radius: 999px; font-size: .8rem;
-               font-weight: 600; color: var(--def); background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
-.enunciado { margin: .8rem 0; padding: .7rem 1rem; border: 1px solid color-mix(in srgb, var(--clave) 35%, var(--fondo));
-             border-radius: 6px; background: color-mix(in srgb, var(--clave) 7%, var(--fondo)); }
-.enunciado::before { content: "Enunciado"; display: block; font-size: .75rem; font-weight: 700; letter-spacing: .06em;
-                     text-transform: uppercase; color: var(--clave); }
-/* La "hoja": fondo rayado con margen, como la solución que se entrega */
-.hoja { position: relative; margin: 1rem 0; padding: .5rem 1rem .5rem 2.2rem; line-height: 2rem;
-        border: 1px solid var(--linea); border-radius: 6px;
-        background: var(--fondo) repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px),
-                    color-mix(in srgb, var(--def) 16%, var(--fondo)) calc(2rem - 1px) 2rem);
-        background-position: 0 .5rem; }
-.hoja::before { content: ""; position: absolute; left: 1.4rem; top: 0; bottom: 0;
-                border-left: 2px solid color-mix(in srgb, var(--ojo) 40%, var(--fondo)); }
-.hoja p, .formula { white-space: pre-wrap; }
-.hoja p { margin: 0; }
-.hoja .apartado { font-weight: 700; color: var(--def); }
-.hoja table { width: auto; margin: .3rem 0; line-height: 1.4; background: var(--fondo); }
-.resultado { padding: 0 .4rem; border-radius: 4px; font-weight: 700; white-space: nowrap;
-             background: var(--def); color: var(--fondo); }
-.conclusion { margin: .3rem 0 !important; padding: .2rem .6rem; line-height: 1.5;
-              background: color-mix(in srgb, var(--def) 10%, var(--fondo)); border-radius: 4px; }
+article.ejercicio { margin: 2.4rem 0; }
+article.ejercicio h3 { margin-top: .6rem; }
+.etiqueta-ej { display: inline-block; padding: .2rem .8rem; border-radius: 999px; font: 600 .82rem/1.45 var(--ui);
+               color: var(--c-def); background: color-mix(in srgb, var(--c-def) 13%, var(--papel)); }
+.enunciado { margin: 1.1rem 0; padding: 1.05rem 1.25rem; border-radius: var(--r-tarjeta); box-shadow: var(--sombra);
+             border: 1px solid color-mix(in srgb, var(--c-clave) 28%, var(--papel)); background: color-mix(in srgb, var(--c-clave) var(--tinte), var(--papel)); }
+.enunciado::before { content: "Enunciado"; display: table; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
+                     background: var(--c-clave); color: var(--sobre); }
+.enunciado > :last-child { margin-bottom: 0; }
+/* La "hoja": papel rayado con margen, como la solución que se entrega */
+.hoja { position: relative; margin: 1.1rem 0; padding: .75rem 1.25rem .75rem 2.6rem; line-height: 2rem; overflow: hidden;
+        border-radius: var(--r-tarjeta); box-shadow: var(--sombra);
+        background: var(--papel) repeating-linear-gradient(to bottom, transparent 0 calc(2rem - 1px),
+                    color-mix(in srgb, var(--c-def) 16%, var(--papel)) calc(2rem - 1px) 2rem) 0 .75rem; }
+.hoja::before { content: ""; position: absolute; left: 1.7rem; top: 0; bottom: 0;
+                border-left: 2px solid color-mix(in srgb, var(--c-ojo) 40%, var(--papel)); }
+.hoja p { margin: 0; white-space: pre-wrap; }
+.hoja .apartado { font-weight: 700; color: var(--c-def); }
+.hoja table { width: auto; margin: .5rem 0; line-height: 1.4; box-shadow: none; border: 1px solid var(--linea); }
+.hoja .conclusion { margin: .5rem 0; padding: .55rem .9rem; line-height: 1.6; border-radius: var(--r-control);
+                    background: color-mix(in srgb, var(--c-def) var(--tinte), var(--papel)); }
+.resultado { padding: .05rem .5rem; border-radius: 6px; font-weight: 700; white-space: nowrap; background: var(--c-def); color: var(--sobre); }
 
 /* 5. Gráficas: SVG inline generado por el script del final; la tabla de datos queda siempre debajo */
-figure.grafica { margin: .8rem 0; max-width: 30rem; }
-figure.grafica svg { display: block; width: 100%; height: auto; background: var(--fondo); border: 1px solid var(--linea); border-radius: 6px; }
-figure.grafica figcaption { font-size: .85rem; color: var(--suave); margin: .3rem 0; }
-figure.grafica table { font-size: .8rem; margin: .3rem 0; width: auto; }
-.s0 { color: var(--def); } .s1 { color: var(--ojo); } .s2 { color: var(--ejemplo); }
-.r0 { color: var(--ojo); } .r1 { color: var(--clave); }
+figure.grafica { max-width: 31rem; line-height: 1.5; }
+figure.grafica svg { width: 100%; }
+figure.grafica table { width: auto; margin: .6rem 0 0; font-size: .82rem; }
+figure.grafica :is(th, td) { padding: .35rem .75rem; }
+.hoja figure.grafica { margin: .5rem 0; box-shadow: none; border: 1px solid var(--linea); border-radius: var(--r-control); }
+.s0 { color: var(--c-def); } .s1 { color: var(--c-ojo); } .s2 { color: var(--c-ejemplo); }
+.r0 { color: var(--c-ojo); } .r1 { color: var(--c-clave); }
 
 /* 6. Checklist final y 7. Plan de hoy */
-ul.checklist { list-style: none; padding: 0; }
-ul.checklist li { position: relative; padding: .25rem 0 .25rem 1.8rem; }
-ul.checklist li::before { content: ""; position: absolute; left: 0; top: .5rem; width: 1rem; height: 1rem;
-                          border: 2px solid var(--def); border-radius: 3px; }
-section.plan-hoy { margin: 1.2rem 0; padding: .8rem 1rem; border-top: 4px solid var(--def);
-                   background: color-mix(in srgb, var(--def) 5%, var(--fondo)); }
-section.plan-hoy h2 { margin-top: .2rem; border: 0; }
-section.plan-hoy ol { list-style: none; padding: 0; }
-section.plan-hoy li { margin: .4rem 0; }
-section.plan-hoy label { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
-section.plan-hoy input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; flex: none; accent-color: var(--def); }
-.duracion { flex: none; min-width: 3.6rem; font-weight: 700; color: var(--def); }
+ul.checklist { list-style: none; display: grid; gap: .55rem; margin: 1.1rem 0; padding: 0; }
+ul.checklist li { position: relative; padding: .7rem 1.1rem .7rem 3rem; border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+ul.checklist li::before { content: ""; position: absolute; left: 1.1rem; top: 1rem; width: 1.05rem; height: 1.05rem;
+                          border: 2px solid var(--c-ejemplo); border-radius: 5px; }
+section.plan-hoy { margin: 1.6rem 0; padding: 1.25rem; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+section.plan-hoy h2 { margin-top: 0; }
+section.plan-hoy ol { list-style: none; margin: .8rem 0 0; padding: 0; }
+section.plan-hoy label { display: flex; gap: .7rem; align-items: flex-start; padding: .45rem 0; cursor: pointer; }
+section.plan-hoy input { flex: none; width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; accent-color: var(--c-def); }
+.duracion { flex: none; min-width: 3.8rem; font-weight: 700; color: var(--c-def); }
 section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--suave); }
 
-@media (max-width: 34rem) { table { font-size: .85rem; } }
-/* Tablas en el móvil: cada fila pasa a tarjeta. Solo CSS: cada <td> lleva data-l con la cabecera de su columna
-   (lo escribe scripts/etiquetar_tablas.py al generar el HTML; no hay JS en tiempo de ejecución). */
-@media (max-width: 34rem) {
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Móvil. Tablas: cada fila pasa a tarjeta, solo con CSS; cada <td> lleva data-l con la cabecera de su columna
+   (lo escribe scripts/etiquetar_tablas.py al generar el HTML). Las de las figuras se quedan como tabla. */
+@media screen and (max-width: 34rem) {
+  .cornell .fila { grid-template-columns: 1fr; }
+  table:not(figure table):has(td[data-l]) { display: block; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
   table:not(figure table):has(td[data-l]) thead { display: none; }
-  table:not(figure table):has(td[data-l]), table:not(figure table):has(td[data-l]) tbody, table:not(figure table):has(td[data-l]) tr { display: block; width: 100%; }
-  table:not(figure table):has(td[data-l]) tr { margin: 0 0 .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); border-radius: 6px; }
-  table:not(figure table):has(td[data-l]) td, table:not(figure table):has(td[data-l]) tbody th { display: block; border: 0; padding: .3rem .6rem; }
-  table:not(figure table):has(td[data-l]) tbody th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
-  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: .75rem; font-weight: 700; color: var(--def); }
+  table:not(figure table):has(td[data-l]) tbody { display: grid; gap: .75rem; }
+  table:not(figure table):has(td[data-l]) tr { display: block; overflow: hidden; padding: .35rem 0; border-radius: var(--r-control);
+                                               background: var(--papel); box-shadow: var(--sombra); }
+  table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
+  table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c-def); }
 }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* Impresión: blanco y negro, sin fondos ni sombras; los <details> salen desplegados */
 @media print {
   @page { size: A4; margin: 1.8cm 1.6cm; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --papel: #fff; --pagina: #fff; --tinta: #000; --suave: #333; --linea: #888; --c-def: #000; --c-ejemplo: #000; --c-ojo: #000;
+          --c-clave: #000; --sobre: #000; --banda: #fff; --sobre-banda: #000; --tinte: 0%; --sombra: none; --r-tarjeta: 6px; --r-control: 6px; }
   body { font-size: 11pt; }
   main { max-width: none; padding: 0; }
-  nav.tipos, section.plan-hoy { display: none; }
-  h2, h3 { break-after: avoid; }
-  .caja, .enunciado, .formula, figure.grafica, table { break-inside: avoid; }
+  main > header { margin-bottom: 1rem; padding: 0 0 .6rem; border-image: none; border-bottom: 2px solid #000; }
+  nav.tipos, .leyenda { display: none; }
+  nav.indice { position: static; width: auto; padding: 0; overflow: visible; border-radius: 0; }
+  nav.indice ol { display: block; columns: 2; }
+  nav.indice a { min-height: 0; padding: .1rem 0; white-space: normal; }
+  nav.indice a:target-current { background: none; color: #000; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 15pt; border-bottom-width: 1px; }
+  h1, h2, h3, h4, summary { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
+  .caja, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
+  .etiqueta, ol.pasos > li::before { background: none; border: 1px solid #000; }
+  thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
+  tbody th { background: none; }
+  ol.linea-tiempo { padding-left: .6rem; }
+  .caja, table, figure, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
+  .scroll, figure { overflow: visible; }
+  details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
+  summary::before { display: none; }
+  section.plan-hoy { display: none; }
+  .enunciado, .hoja, .formula, ul.checklist li { border: 1px solid #888; }
+  .hoja { background: none; }
+  .hoja .conclusion { padding: .2rem 0; }
+  .enunciado::before { background: none; border: 1px solid #000; }
+  .etiqueta-ej { padding: 0; background: none; }
+  .resultado { background: none; border: 1.5px solid #000; }
+  .enunciado, .formula, ul.checklist li { break-inside: avoid; }
 }
 </style>
 </head>

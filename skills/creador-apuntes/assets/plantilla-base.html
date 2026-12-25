@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apuntes: TEMA</title>
 <style>
-/* Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente). */
+/* Plantilla base. Solo fuentes del sistema: nada de Google Fonts ni recursos externos. */
 :root {
+  /* Paleta: copiar aquí los 6 valores de references/paletas.md (y la fuente). Es lo único que cambia por asignatura. */
   --fondo: #ffffff;
   --texto: #1f1f1f;
   --def: #1f5f8b;
@@ -14,113 +15,216 @@
   --ojo: #a3261b;
   --clave: #7a4b00;
   --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Derivados de la paleta: no se tocan. Los componentes usan solo estos; el modo oscuro y la impresión los cambian. */
+  --papel: var(--fondo);
+  --pagina: color-mix(in srgb, var(--def) 7%, var(--fondo));
+  --tinta: var(--texto);
+  --suave: color-mix(in srgb, var(--texto) 74%, var(--fondo));
+  --linea: color-mix(in srgb, var(--texto) 16%, var(--fondo));
+  --c-def: var(--def);
+  --c-ejemplo: var(--ejemplo);
+  --c-ojo: var(--ojo);
+  --c-clave: var(--clave);
+  --sobre: var(--fondo);
+  --banda: color-mix(in srgb, var(--def) 50%, #000);
+  --sobre-banda: #fff;
+  --tinte: 10%;
+
+  /* Mismas medidas que creador-tests: tarjetas 20px, controles 12px, etiquetas en píldora */
+  --ancho: 48rem;
+  --r-tarjeta: 20px;
+  --r-control: 12px;
+  --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --papel: color-mix(in srgb, var(--texto) 85%, #000);
+    --pagina: color-mix(in srgb, var(--texto) 62%, #000);
+    --tinta: color-mix(in srgb, #fff 90%, var(--texto));
+    --suave: color-mix(in srgb, #fff 66%, var(--texto));
+    --linea: color-mix(in srgb, #fff 18%, var(--texto));
+    --c-def: color-mix(in srgb, var(--def) 50%, #fff);
+    --c-ejemplo: color-mix(in srgb, var(--ejemplo) 50%, #fff);
+    --c-ojo: color-mix(in srgb, var(--ojo) 50%, #fff);
+    --c-clave: color-mix(in srgb, var(--clave) 50%, #fff);
+    --sobre: var(--pagina);
+    --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
+  }
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 var(--fuente); }
-main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
-h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .3rem; color: var(--def); }
-h2 { font-size: 1.35rem; margin: 2rem 0 .6rem; padding-bottom: .2rem; color: var(--def);
-     border-bottom: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
-h3 { font-size: 1.1rem; margin: 1.4rem 0 .4rem; }
-p { margin: .5rem 0; }
-.subtitulo { margin: 0 0 1rem; font-size: .95rem; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 4.75rem; }
+body { margin: 0; background: var(--pagina); color: var(--tinta); font: 17px/1.55 var(--fuente); overflow-wrap: break-word; }
+main { max-width: var(--ancho); margin: 0 auto; padding: 0 1rem 3.5rem; }
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(1.8rem, 1.2rem + 3vw, 2.6rem); letter-spacing: -.015em; }
+h2 { width: fit-content; margin: 2.6rem 0 .9rem; padding-bottom: .3rem; font-size: 1.55rem; letter-spacing: -.01em;
+     border-bottom: 3px solid var(--c-def); }
+h3 { margin: 1.8rem 0 .5rem; font-size: 1.2rem; }
+h4 { margin: 1.2rem 0 .3rem; font-size: 1.02rem; }
+p { margin: .6rem 0; }
+a { color: var(--c-def); text-underline-offset: .15em; }
+sub, sup { line-height: 0; }
+pre { overflow-x: auto; }
+:focus-visible { outline: 3px solid var(--c-def); outline-offset: 3px; border-radius: 4px; }
 
 /* Color de cada tipo: lo usan cajas, leyenda y etiquetas */
-.def { --c: var(--def); }
-.ejemplo { --c: var(--ejemplo); }
-.ojo { --c: var(--ojo); }
-.clave { --c: var(--clave); }
+.def, .idea { --c: var(--c-def); }
+.ejemplo { --c: var(--c-ejemplo); }
+.ojo { --c: var(--c-ojo); }
+.clave { --c: var(--c-clave); }
 
+/* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
+main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
+                border-image: conic-gradient(var(--banda) 0 0) fill 0 / 0 / 0 100vmax; }
+.subtitulo { margin: .5rem 0 0; font-size: .97rem; color: var(--suave); }
+header .subtitulo { color: color-mix(in srgb, var(--sobre-banda) 82%, var(--banda)); }
 /* Leyenda: solo con los tipos de caja que aparezcan */
-.leyenda { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .4rem 0 1.6rem; font-size: .8rem; }
-.leyenda span { padding: .05rem .5rem; border-left: 4px solid var(--c); color: var(--c); font-weight: 600;
-                background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+.leyenda { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.2rem; font: 600 .82rem/1.35 var(--ui); }
+.leyenda span { display: inline-flex; align-items: center; gap: .45rem; padding: .28rem .8rem; border-radius: 999px;
+                background: color-mix(in srgb, var(--sobre-banda) 13%, var(--banda)); }
+.leyenda span::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 50%, #fff); }
+
+/* Índice en píldoras, fijo al hacer scroll. nav.tipos es solo de pantalla; nav.indice (documentos largos) también va a Word */
+nav.indice, nav.tipos { position: sticky; top: .5rem; z-index: 2; width: fit-content; max-width: 100%; margin: 0 auto 1.6rem; padding: .3rem;
+                        overflow-x: auto; scrollbar-width: none; scroll-target-group: auto; border-radius: 999px;
+                        background: var(--banda); box-shadow: var(--sombra); font: 600 .88rem/1.2 var(--ui); }
+nav.indice::-webkit-scrollbar, nav.tipos::-webkit-scrollbar { display: none; }
+nav.tipos, nav.indice ol { display: flex; gap: .2rem; }
+nav.indice ol { list-style: none; margin: 0; padding: 0; }
+nav.indice h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+nav.indice a, nav.tipos a { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: .35rem 1rem; border-radius: 999px;
+                            color: var(--sobre-banda); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+nav.indice a:hover, nav.tipos a:hover { background: color-mix(in srgb, var(--sobre-banda) 14%, var(--banda)); }
+nav.indice a:focus-visible, nav.tipos a:focus-visible { outline-color: var(--sobre-banda); outline-offset: -4px; }
+nav.indice a:target-current, nav.tipos a:target-current { background: var(--sobre-banda); color: var(--banda); }
+nav.indice a:target-current:focus-visible, nav.tipos a:target-current:focus-visible { outline-color: var(--banda); }
 
 /* Cajas semánticas: siempre con <span class="etiqueta"> */
-.caja { margin: 1rem 0; padding: .7rem 1rem; border-left: 5px solid var(--c); border-radius: 0 6px 6px 0;
-        background: color-mix(in srgb, var(--c) 10%, var(--fondo)); }
+.caja { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); box-shadow: var(--sombra);
+        border: 1px solid color-mix(in srgb, var(--c) 28%, var(--papel)); background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
 .caja > :last-child { margin-bottom: 0; }
-.etiqueta { display: block; margin-bottom: .2rem; font-size: .75rem; font-weight: 700;
-            letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
+            background: var(--c); color: var(--sobre); }
 
-.porque { margin: .6rem 0; padding-left: .8rem; border-left: 2px dotted var(--clave); font-size: .95rem; }
-.analogia { font-style: italic; }
+.porque { margin: .8rem 0; padding-left: .9rem; border-left: 3px dotted var(--c-clave); font-size: .96rem; }
+.analogia { margin: 1.1rem 0; padding: .8rem 1.1rem; border: 2px dashed color-mix(in srgb, var(--c-def) 45%, var(--papel));
+            border-radius: var(--r-control); background: var(--papel); font-style: italic; }
 
 /* Pasos numerados */
-ol.pasos { list-style: none; counter-reset: paso; margin: 1rem 0; padding: 0; }
-ol.pasos > li { counter-increment: paso; position: relative; padding: 0 0 .9rem 2.6rem; }
-ol.pasos > li::before { content: counter(paso); position: absolute; left: 0; top: 0; width: 1.8rem; height: 1.8rem;
-                        border-radius: 50%; background: var(--def); color: var(--fondo); font-weight: 700;
-                        text-align: center; line-height: 1.8rem; }
-ol.pasos > li:not(:last-child)::after { content: ""; position: absolute; left: .85rem; top: 2rem; bottom: .2rem;
-                                        border-left: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
+ol.pasos { list-style: none; counter-reset: paso; display: grid; gap: .65rem; margin: 1.1rem 0; padding: 0; }
+ol.pasos > li { counter-increment: paso; position: relative; min-height: 4rem; padding: .95rem 1.15rem .95rem 4.1rem;
+                border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+ol.pasos > li::before { content: counter(paso); position: absolute; left: 1rem; top: .95rem; width: 2.1rem; height: 2.1rem;
+                        display: grid; place-items: center; border-radius: 50%; font: 700 1rem/1 var(--ui);
+                        background: var(--c-def); color: var(--sobre); }
 .paso-titulo { display: block; font-weight: 700; }
 
-/* Línea de tiempo */
-ol.linea-tiempo { list-style: none; margin: 1rem 0; padding: 0 0 0 1.2rem;
-                  border-left: 3px solid color-mix(in srgb, var(--def) 45%, var(--fondo)); }
-ol.linea-tiempo > li { position: relative; margin: 0 0 1rem; padding-left: .9rem; }
-ol.linea-tiempo > li::before { content: ""; position: absolute; left: -1.75rem; top: .35rem; width: .8rem; height: .8rem;
-                               border-radius: 50%; background: var(--fondo); border: 3px solid var(--def); }
-.fecha { display: block; font-size: .85rem; font-weight: 700; letter-spacing: .03em; color: var(--def); }
+/* Línea de tiempo: una tarjeta con la línea dentro */
+ol.linea-tiempo { list-style: none; margin: 1.1rem 0; padding: 1.3rem 1.25rem .3rem 1.6rem; border-radius: var(--r-tarjeta);
+                  background: var(--papel); box-shadow: var(--sombra); }
+ol.linea-tiempo > li { position: relative; padding: 0 0 1.05rem 1.5rem; border-left: 3px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ol.linea-tiempo > li:last-child { border-color: transparent; }
+ol.linea-tiempo > li::before { content: ""; position: absolute; left: -.55rem; top: 0; width: .95rem; height: .95rem;
+                               border-radius: 50%; background: var(--papel); border: 3px solid var(--c-def); }
+.fecha { display: block; margin-bottom: .2rem; font: 700 .88rem/1.1 var(--ui); color: var(--c-def); }
 
-/* Tabla comparativa */
-table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: .95rem; }
-th, td { padding: .45rem .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); text-align: left; vertical-align: top; }
-thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
-tbody th { font-weight: 600; }
+/* Tablas. Con más de 4 columnas, dentro de <div class="scroll"> */
+table { width: 100%; margin: 1.1rem 0; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: var(--r-control);
+        background: var(--papel); box-shadow: var(--sombra); font-size: .94rem; }
+th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
+tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
+tbody tr:last-child > * { border-bottom: 0; }
+.scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
+
+/* Figuras: tarjeta con el dibujo y su pie */
+figure { margin: 1.1rem 0; padding: 1rem; overflow-x: auto; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { margin-top: .5rem; font-size: .88rem; color: var(--suave); }
+
+/* Dentro de otra tarjeta no se repite la sombra */
+.caja table, .caja figure, figure table, details table { box-shadow: none; }
+.caja figure { border-radius: var(--r-control); }
+
+/* Soluciones plegables */
+details { margin: 1.1rem 0; padding: 0 1rem; border: 1px solid var(--linea); border-radius: var(--r-control); background: var(--papel); }
+summary { display: flex; align-items: center; gap: .65rem; min-height: 3rem; margin: 0 -1rem; padding: .55rem 1rem; border-radius: var(--r-control);
+          list-style: none; cursor: pointer; font: 650 .95rem/1.35 var(--ui); color: var(--c-def); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .15rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0;
+                  transform: rotate(-45deg); transition: transform .15s; }
+summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
+details[open] > summary::before { transform: rotate(45deg); }
 
 /* Árbol / clasificación */
 ul.arbol, ul.arbol ul { list-style: none; margin: 0; padding: 0; }
-ul.arbol { margin: 1rem 0; }
-ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
-ul.arbol li { margin: .2rem 0; }
-ul.arbol ul > li::before { content: "— "; color: var(--def); }
-ul.arbol > li > strong:first-child { color: var(--def); }
+ul.arbol { margin: 1.1rem 0; }
+ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ul.arbol li { margin: .25rem 0; }
+ul.arbol ul > li::before { content: "— "; color: var(--c-def); }
+ul.arbol > li > strong:first-child { color: var(--c-def); }
 
 /* Cadena causa → efecto */
-ol.cadena { list-style: none; margin: 1rem 0; padding: 0; }
-ol.cadena > li { position: relative; padding: .45rem .8rem; border-radius: 6px; text-align: center;
-                 border: 1px solid color-mix(in srgb, var(--def) 40%, var(--fondo)); }
-ol.cadena > li:not(:last-child) { margin-bottom: 1.5rem; }
-ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.45rem;
-                                         transform: translateX(-50%); color: var(--def); font-weight: 700; }
+ol.cadena { list-style: none; display: grid; gap: 1.7rem; margin: 1.1rem 0; padding: 0; }
+ol.cadena > li { position: relative; padding: .7rem 1rem; border-radius: var(--r-control); text-align: center;
+                 background: var(--papel); box-shadow: var(--sombra); }
+ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.65rem;
+                                         transform: translateX(-50%); color: var(--c-def); font-weight: 700; }
 
 /* Método Cornell */
-.cornell { margin: 1rem 0; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
-.cornell .fila { display: grid; grid-template-columns: 30% 1fr; border-bottom: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
-.cornell .pregunta { padding: .5rem .7rem; font-weight: 600; background: color-mix(in srgb, var(--clave) 10%, var(--fondo)); }
-.cornell .notas { padding: .5rem .7rem; }
-.cornell .sintesis { padding: .6rem .7rem; }
+.cornell { margin: 1.1rem 0; overflow: hidden; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+.cornell .fila { display: grid; grid-template-columns: 30% 1fr; border-bottom: 1px solid var(--linea); }
+.cornell .pregunta { padding: .8rem 1rem; font-weight: 650; background: color-mix(in srgb, var(--c-clave) var(--tinte), var(--papel)); }
+.cornell .notas, .cornell .sintesis { padding: .8rem 1rem; }
 
-/* Índice para documentos largos */
-nav.indice { margin: 1rem 0 2rem; font-size: .95rem; }
-nav.indice a { color: var(--def); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-@media (max-width: 34rem) {
+/* Móvil. Tablas: cada fila pasa a tarjeta, solo con CSS; cada <td> lleva data-l con la cabecera de su columna
+   (lo escribe scripts/etiquetar_tablas.py al generar el HTML). Las de las figuras se quedan como tabla. */
+@media screen and (max-width: 34rem) {
   .cornell .fila { grid-template-columns: 1fr; }
-}
-
-/* Tablas en el móvil: cada fila pasa a tarjeta. Solo CSS: cada <td> lleva data-l con la cabecera de su columna
-   (lo escribe scripts/etiquetar_tablas.py al generar el HTML; no hay JS en tiempo de ejecución). */
-@media (max-width: 34rem) {
+  table:not(figure table):has(td[data-l]) { display: block; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
   table:not(figure table):has(td[data-l]) thead { display: none; }
-  table:not(figure table):has(td[data-l]), table:not(figure table):has(td[data-l]) tbody, table:not(figure table):has(td[data-l]) tr { display: block; width: 100%; }
-  table:not(figure table):has(td[data-l]) tr { margin: 0 0 .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); border-radius: 6px; }
-  table:not(figure table):has(td[data-l]) td, table:not(figure table):has(td[data-l]) tbody th { display: block; border: 0; padding: .3rem .6rem; }
-  table:not(figure table):has(td[data-l]) tbody th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
-  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-size: .75rem; font-weight: 700; color: var(--def); }
+  table:not(figure table):has(td[data-l]) tbody { display: grid; gap: .75rem; }
+  table:not(figure table):has(td[data-l]) tr { display: block; overflow: hidden; padding: .35rem 0; border-radius: var(--r-control);
+                                               background: var(--papel); box-shadow: var(--sombra); }
+  table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
+  table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c-def); }
 }
 
+/* Impresión: blanco y negro, sin fondos ni sombras; los <details> salen desplegados */
 @media print {
   @page { size: A4; margin: 1.8cm 1.6cm; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --papel: #fff; --pagina: #fff; --tinta: #000; --suave: #333; --linea: #888; --c-def: #000; --c-ejemplo: #000; --c-ojo: #000;
+          --c-clave: #000; --sobre: #000; --banda: #fff; --sobre-banda: #000; --tinte: 0%; --sombra: none; --r-tarjeta: 6px; --r-control: 6px; }
   body { font-size: 11pt; }
   main { max-width: none; padding: 0; }
-  h2, h3 { break-after: avoid; }
-  .caja, table, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
+  main > header { margin-bottom: 1rem; padding: 0 0 .6rem; border-image: none; border-bottom: 2px solid #000; }
+  nav.tipos, .leyenda { display: none; }
+  nav.indice { position: static; width: auto; padding: 0; overflow: visible; border-radius: 0; }
+  nav.indice ol { display: block; columns: 2; }
+  nav.indice a { min-height: 0; padding: .1rem 0; white-space: normal; }
+  nav.indice a:target-current { background: none; color: #000; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 15pt; border-bottom-width: 1px; }
+  h1, h2, h3, h4, summary { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
+  .caja, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
+  .etiqueta, ol.pasos > li::before { background: none; border: 1px solid #000; }
+  thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
+  tbody th { background: none; }
+  ol.linea-tiempo { padding-left: .6rem; }
+  .caja, table, figure, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
+  .scroll, figure { overflow: visible; }
+  details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
+  summary::before { display: none; }
 }
 </style>
 </head>
@@ -137,11 +241,20 @@ nav.indice a { color: var(--def); }
   </div>
 </header>
 
+<!-- Índice: con dos o más secciones, un enlace por <h2 id="…">. Con una sola, borrarlo.
+     En documentos de más de 30 páginas, nav.indice (ver references/estructuras.md). -->
+<nav class="tipos" aria-label="Secciones">
+  <a href="#seccion-1">SECCIÓN 1</a>
+  <a href="#seccion-2">SECCIÓN 2</a>
+</nav>
+
 <!-- Contenido. Cajas disponibles:
 <div class="caja def"><span class="etiqueta">Definición</span><p>…</p></div>
 <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>…</p></div>
 <div class="caja ojo"><span class="etiqueta">Ojo</span><p>…</p></div>
 <div class="caja clave"><span class="etiqueta">Dato clave</span><p>…</p></div>
+Solución plegable (en papel sale desplegada):
+<details><summary>Ver solución</summary><p>…</p></details>
 Estructuras: ver references/estructuras.md -->
 
 </main>

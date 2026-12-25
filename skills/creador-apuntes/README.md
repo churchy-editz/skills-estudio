@@ -15,7 +15,7 @@ El agente calcula la extensión sobre el original, elige la paleta de la asignat
 | Archivo | Para qué |
 |---|---|
 | `SKILL.md` | Instrucciones de la skill |
-| `assets/plantilla-base.html` | Plantilla del HTML, con estilos de impresión |
+| `assets/plantilla-base.html` | Plantilla del HTML: cabecera, índice en píldoras, tarjetas, modo oscuro e impresión |
 | `assets/plantilla-problemas.html` | Plantilla del formato examen de problemas (asignaturas de cálculo): tabla de decisión, ejercicios en hoja, gráficas SVG |
 | `references/estructuras.md` | HTML de cada estructura (pasos, línea de tiempo, tabla, árbol, cadena, Cornell) y patrones de uso |
 | `references/paletas.md` | Paletas por asignatura, con contraste WCAG AA verificado |
@@ -26,6 +26,6 @@ El agente calcula la extensión sobre el original, elige la paleta de la asignat
 | `prompt-portable.md` | Todo lo anterior en un solo texto, para subir como archivo de conocimiento en chats sin skills |
 | `prompt-portable-lite.md` | Lo esencial en menos de 7.500 caracteres, para el campo de instrucciones de un GPT o un Gem |
 | `examples/` | Tres fuentes inventadas y sus apuntes: hemostasia (biología), la Transición (historia) y cinemática (física, formato examen de problemas) |
-| `tests/` | Tests del conversor |
+| `tests/` | Tests del conversor y del diseño (contraste, CSS sin duplicar) |
 
 Instalación y requisitos: [README del repositorio](../../README.md#instalación).

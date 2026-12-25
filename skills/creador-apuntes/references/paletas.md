@@ -6,10 +6,12 @@ Cada paleta tiene 6 valores: 4 colores semánticos, fondo y texto. Se copian tal
 
 | Variable    | Caja        | Etiqueta impresa | Para qué                                        |
 |-------------|-------------|------------------|-------------------------------------------------|
-| `--def`     | `.def`      | DEFINICIÓN       | Qué es algo. También colorea los títulos.       |
+| `--def`     | `.def`      | DEFINICIÓN       | Qué es algo. De él salen también la banda de la cabecera, el índice y el subrayado de los títulos. |
 | `--ejemplo` | `.ejemplo`  | EJEMPLO          | Un caso concreto de la fuente.                  |
 | `--ojo`     | `.ojo`      | OJO              | Error frecuente, confusión típica o "verificar". |
 | `--clave`   | `.clave`    | DATO CLAVE       | Lo que hay que saberse sí o sí.                 |
+
+No hay que elegir más colores: el resto se calcula en la plantilla a partir de estos 6 con `color-mix`. En modo oscuro (automático, según el sistema) los colores semánticos se aclaran al 50 % con blanco; al imprimir, todo pasa a blanco y negro. Los seis valores se escriben siempre en claro.
 
 El fondo de cada caja no es un color aparte: es el 10 % del color semántico mezclado con `--fondo` (`color-mix` en CSS; el conversor a DOCX hace la misma cuenta).
 
@@ -35,20 +37,18 @@ Si la asignatura no encaja en ninguna, usar la neutra. Si el tema mezcla dos (hi
 
 ## Contraste verificado (WCAG 2.1 AA, mínimo 4,5:1)
 
-Se comprobaron tres combinaciones por cada color semántico: color sobre `--fondo` (títulos y leyenda), color sobre el fondo de su caja (etiqueta) y `--texto` sobre el fondo de la caja (cuerpo). La tabla da el peor de esos valores por color.
+`tests/test_diseno.py` calcula el contraste sobre el CSS de la plantilla, en claro y en oscuro: texto, texto suave y enlaces sobre la página, las tarjetas y las cuatro cajas; etiquetas y números de paso (texto sobre el color sólido); cabecera, índice y cabecera de las tablas (blanco sobre la banda). La tabla da el peor valor de cada paleta.
 
-| Paleta | texto/fondo | def | ejemplo | ojo | clave | Peor caso |
-|---|---|---|---|---|---|---|
-| Neutra | 16,48 | 5,90 | 5,56 | 6,22 | 6,36 | 5,56 |
-| Ciencias | 15,38 | 5,17 | 5,36 | 5,48 | 6,21 | 5,17 |
-| Matemáticas | 16,71 | 7,06 | 5,36 | 5,48 | 5,76 | 5,36 |
-| Historia | 14,98 | 6,74 | 5,58 | 6,39 | 6,64 | 5,58 |
-| Lengua y literatura | 16,41 | 7,91 | 5,08 | 5,63 | 5,08 | 5,08 |
-| Idiomas | 15,53 | 5,48 | 4,97 | 5,38 | 5,85 | 4,97 |
-| Derecho / oposiciones | 17,22 | 9,11 | 6,23 | 7,43 | 6,60 | 6,23 |
-| Economía | 15,47 | 6,31 | 5,45 | 5,10 | 6,80 | 5,10 |
-| Arte y humanidades | 15,00 | 6,70 | 5,28 | 5,86 | 6,28 | 5,28 |
+| Paleta | Peor caso en claro | Peor caso en oscuro |
+|---|---|---|
+| Neutra | 5,63 | 5,97 |
+| Ciencias | 4,93 | 5,87 |
+| Matemáticas | 6,07 | 5,75 |
+| Historia | 5,49 | 5,37 |
+| Lengua y literatura | 5,83 | 5,38 |
+| Idiomas | 5,25 | 5,83 |
+| Derecho / oposiciones | 6,12 | 5,39 |
+| Economía | 5,68 | 5,57 |
+| Arte y humanidades | 5,51 | 5,25 |
 
-Los números de `ol.pasos` usan `--fondo` sobre `--def`: es el mismo par que "def sobre fondo", así que también pasa.
-
-Si se cambia un color, volver a medir las tres combinaciones antes de usarlo.
+Si se cambia un color o se añade una paleta, volver a pasar ese test antes de usarla.

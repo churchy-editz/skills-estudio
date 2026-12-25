@@ -1,6 +1,6 @@
 # Estructuras según el contenido
 
-Cada sección se maqueta según el tipo de contenido que tiene, no según una plantilla. Las clases y su CSS completo están en `assets/plantilla-base.html`; aquí va el HTML mínimo, el CSS esencial y cómo queda en Word.
+Cada sección se maqueta según el tipo de contenido que tiene, no según una plantilla. Las clases y su CSS completo están en `assets/plantilla-base.html`; aquí va el HTML mínimo, el CSS esencial y cómo queda en Word. El CSS de las plantillas no se amplía ni se redefine en un segundo bloque: solo cambia la paleta.
 
 `scripts/html_a_docx.py` solo reconoce estas clases. Cualquier otra se convierte en texto normal (no se pierde contenido, pero sí la forma).
 
@@ -26,10 +26,11 @@ Cuándo: hay un orden y saltarse un paso cambia el resultado (fases de un proces
 ```
 
 ```css
-ol.pasos { list-style: none; counter-reset: paso; padding: 0; }
-ol.pasos > li { counter-increment: paso; position: relative; padding: 0 0 .9rem 2.6rem; }
-ol.pasos > li::before { content: counter(paso); position: absolute; left: 0;
-  width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--def); color: var(--fondo); }
+ol.pasos { list-style: none; counter-reset: paso; display: grid; gap: .65rem; padding: 0; }
+ol.pasos > li { counter-increment: paso; position: relative; padding: .95rem 1.15rem .95rem 4.1rem;
+  border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+ol.pasos > li::before { content: counter(paso); position: absolute; left: 1rem;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--c-def); color: var(--sobre); }
 ```
 
 En Word: lista numerada (estilo "Lista con números"), que empieza en 1 en cada bloque. El título del paso va en negrita y el detalle en la línea siguiente.
@@ -46,9 +47,10 @@ Cuándo: lo que importa es el orden en el tiempo y las fechas son evaluables. M�
 ```
 
 ```css
-ol.linea-tiempo { list-style: none; padding-left: 1.2rem; border-left: 3px solid var(--def); }
+ol.linea-tiempo { list-style: none; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+ol.linea-tiempo > li { position: relative; padding-left: 1.5rem; border-left: 3px solid …; }
 ol.linea-tiempo > li::before { /* punto sobre la línea */ }
-.fecha { display: block; font-weight: 700; color: var(--def); }
+.fecha { display: block; font-weight: 700; color: var(--c-def); }
 ```
 
 En Word: tabla de dos columnas (Fecha | Hecho) con la fila de cabecera sombreada. La línea vertical y los puntos se pierden; el orden y las fechas no.
@@ -67,10 +69,12 @@ Cuándo: dos o más conceptos que el alumno suele mezclar (mitosis y meiosis, do
 ```
 
 ```css
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: .45rem .6rem; border: 1px solid color-mix(in srgb, var(--texto) 20%, var(--fondo)); }
-thead th { background: color-mix(in srgb, var(--def) 10%, var(--fondo)); }
+table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden;
+  border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+thead th { background: var(--banda); color: var(--sobre-banda); }
 ```
+
+Con más de 4 columnas, la tabla va dentro de `<div class="scroll">`: la página no tiene scroll horizontal y, sin ese contenedor, lo que no quepa se corta.
 
 En Word: tabla con bordes y la cabecera sombreada y en negrita. Se mantiene igual.
 
@@ -93,8 +97,8 @@ Cuándo: hay categorías y subcategorías (tipos de tejidos, clases de contratos
 
 ```css
 ul.arbol, ul.arbol ul { list-style: none; padding: 0; }
-ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--def) 30%, var(--fondo)); }
-ul.arbol ul > li::before { content: "— "; color: var(--def); }
+ul.arbol ul { margin-left: .5rem; padding-left: 1rem; border-left: 2px solid color-mix(in srgb, var(--c-def) 35%, var(--papel)); }
+ul.arbol ul > li::before { content: "— "; color: var(--c-def); }
 ```
 
 En Word: lista con viñetas anidada (niveles 1, 2 y 3). Se pierden las líneas verticales; la jerarquía se ve por la sangría.
@@ -112,10 +116,10 @@ Cuándo: cada elemento provoca el siguiente (cascada de la coagulación, causas 
 ```
 
 ```css
-ol.cadena { list-style: none; padding: 0; }
-ol.cadena > li { position: relative; padding: .45rem .8rem; border: 1px solid var(--def); text-align: center; }
-ol.cadena > li:not(:last-child) { margin-bottom: 1.5rem; }
-ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.45rem; }
+ol.cadena { list-style: none; display: grid; gap: 1.7rem; padding: 0; }
+ol.cadena > li { position: relative; padding: .7rem 1rem; border-radius: var(--r-control); text-align: center;
+  background: var(--papel); box-shadow: var(--sombra); }
+ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -1.65rem; }
 ```
 
 En Word: lista numerada. Las flechas se pierden; el número marca el orden de la cadena. Dentro de un elemento se puede escribir "→" como texto y sí se conserva.
@@ -136,22 +140,48 @@ Cuándo: teoría densa sin un orden claro (un tema de filosofía, un bloque de d
 
 ```css
 .cornell .fila { display: grid; grid-template-columns: 30% 1fr; }
-.cornell .pregunta { font-weight: 600; background: color-mix(in srgb, var(--clave) 10%, var(--fondo)); }
+.cornell .pregunta { font-weight: 650; background: color-mix(in srgb, var(--c-clave) var(--tinte), var(--papel)); }
 ```
 
 En Word: tabla de dos columnas, preguntas a la izquierda con fondo de color, y una última fila a todo el ancho con la síntesis.
 
-## Índice navegable (documentos de más de 30 páginas)
+## Soluciones plegables
+
+Cuándo: ejercicios para practicar ("Practica tú"), si el usuario los pide o la fuente los trae. El enunciado queda a la vista y la solución, dentro de un `<details>` cerrado. Va suelto o dentro de una caja Ejemplo. Los ejercicios resueltos en la hoja (`div.hoja`) no se pliegan.
 
 ```html
-<nav class="indice">
+<div class="caja ejemplo"><span class="etiqueta">Ejercicio 1</span>
+  <p>Enunciado.</p>
+  <details><summary>Ver solución</summary><p>…</p></details>
+</div>
+```
+
+Se abre con clic, Intro o espacio, sin JS. En papel sale siempre desplegada. En Word: el texto del `summary` y, debajo, la solución entera.
+
+## Índice en píldoras
+
+Barra fija arriba al hacer scroll, con desplazamiento horizontal en el móvil. Va justo después de la cabecera (en el formato de problemas, después de la tabla de decisión). Con dos o más secciones, un enlace por `<h2 id="…">`, con textos de una a cuatro palabras. Con una sola sección no se pone.
+
+```html
+<nav class="tipos" aria-label="Secciones">
+  <a href="#fases">Las cuatro fases</a>
+  <a href="#cadena">La cadena</a>
+</nav>
+```
+
+`nav.tipos` es solo de pantalla: ni se imprime ni pasa a Word. En los navegadores que admiten `:target-current`, la sección que se está leyendo sale marcada; en el resto, la barra funciona igual sin la marca.
+
+En documentos de más de 30 páginas se usa `nav.indice`, con el mismo aspecto en pantalla, que sí se imprime (como lista) y pasa a Word:
+
+```html
+<nav class="indice" aria-label="Índice">
   <h2>Índice</h2>
   <ol><li><a href="#tema-1">Tema 1. …</a></li></ol>
 </nav>
 <section id="tema-1"><h2>Tema 1. …</h2> …</section>
 ```
 
-En Word: lista numerada con los títulos (sin enlaces). Los títulos usan estilos de título, así que Word puede generar un índice automático con Referencias > Tabla de contenido.
+El `<h2>` del índice no se ve en pantalla: es para Word y los lectores de pantalla. En Word: lista numerada con los títulos (sin enlaces). Los títulos usan estilos de título, así que Word puede generar un índice automático con Referencias > Tabla de contenido.
 
 ## Patrones de uso probados
 

@@ -6,6 +6,7 @@ Uso:
 
 Capturas (PNG optimizado con Pillow si está instalado, máx. 300 KB):
   apuntes-hemostasia.png, apuntes-transicion.png  parte superior de los dos HTML
+  apuntes-cinematica.png  un ejercicio del formato examen de problemas, con el índice fijo
   test-pregunta.png    una pregunta respondida, con la explicación visible
   test-resultado.png   la pantalla final con nota y desglose por sección
   test-varias.png      una pregunta de varias correctas comprobada (acertada, olvidada e incorrecta)
@@ -22,8 +23,8 @@ comentarios y pypdfium2 lo convierte en imagen. Si falta alguno, esa captura se
 salta y se avisa; las demás se generan igual.
 
 Los apuntes y el test se capturan como en un móvil grande (720 px de ancho, a
-doble resolución) y se recortan al contenido, para que el texto se lea en el
-README. La comparación del reescritor va a 1200 px porque son dos columnas.
+doble resolución) para que el texto se lea en el README. El test se recorta al
+contenido; los apuntes no, porque su cabecera va a todo el ancho. La comparación del reescritor va a 1200 px porque son dos columnas.
 
 El test se captura desde una copia temporal: se fija la semilla del barajado
 (siempre salen las mismas preguntas) y un script responde por el usuario.
@@ -255,8 +256,10 @@ def optimizar(png: Path) -> None:
         print("  (sin Pillow: PNG sin optimizar; pip install pillow)")
         return
     with Image.open(png) as img:
-        reducida = img.convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    reducida.save(png, optimize=True)
+        rgb = img.convert("RGB")
+    rgb.save(png, optimize=True)
+    if png.stat().st_size > MAX_BYTES:  # a 256 colores se pierden los matices pequeños (puntos de la leyenda)
+        rgb.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(png, optimize=True)
 
 
 def parrafos_html(texto: str, marcado: bool) -> str:
@@ -282,12 +285,20 @@ def main(argv: list[str]) -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        # Headless captura mal una página ya desplazada (y el scroll suave la deja a medias): va en un iframe.
+        (tmp / "cinematica.html").write_text(
+            (RAIZ / "skills/creador-apuntes/examples/apuntes-cinematica.html").read_text(encoding="utf-8")
+            .replace("scroll-behavior: smooth", "scroll-behavior: auto"), encoding="utf-8")
+        marco = tmp / "marco-cinematica.html"
+        marco.write_text('<!doctype html><body style="margin:0"><iframe src="cinematica.html#e2" '
+                         'style="display:block;border:0;width:1000px;height:1250px"></iframe>', encoding="utf-8")
         trabajos = [
             # (página, archivo, ancho, alto, escala, ancla, recortar)
             (RAIZ / "skills/creador-apuntes/examples/apuntes-hemostasia.html", "apuntes-hemostasia.png",
-             ESTRECHO, 900, 2, "", True),
+             ESTRECHO, 900, 2, "", False),
             (RAIZ / "skills/creador-apuntes/examples/apuntes-transicion.html", "apuntes-transicion.png",
-             ESTRECHO, 900, 2, "", True),
+             ESTRECHO, 900, 2, "", False),
+            (marco, "apuntes-cinematica.png", 1000, 1250, 1, "", False),
         ]
 
         fuente = (RAIZ / "skills/creador-tests/examples/test-hemostasia.html").read_text(encoding="utf-8")
