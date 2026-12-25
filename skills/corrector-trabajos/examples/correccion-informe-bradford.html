@@ -92,8 +92,9 @@ nav.tipos { position: sticky; top: .5rem; z-index: 2; width: fit-content; max-wi
             overflow-x: auto; scrollbar-width: none; scroll-target-group: auto; border-radius: 999px;
             background: var(--banda); box-shadow: var(--sombra); font: 600 .88rem/1.2 var(--ui); display: flex; gap: .2rem; }
 nav.tipos::-webkit-scrollbar { display: none; }
+/* Sin transición: el texto cambia de color al instante y, mientras el fondo se anima, la activa no se lee */
 nav.tipos a { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: .35rem 1rem; border-radius: 999px;
-              color: var(--sobre-banda); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+              color: var(--sobre-banda); text-decoration: none; white-space: nowrap; }
 nav.tipos a:hover { background: color-mix(in srgb, var(--sobre-banda) 14%, var(--banda)); }
 nav.tipos a:focus-visible { outline-color: var(--sobre-banda); outline-offset: -4px; }
 nav.tipos a:target-current { background: var(--sobre-banda); color: var(--banda); }

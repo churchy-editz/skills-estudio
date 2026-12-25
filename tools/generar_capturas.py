@@ -25,8 +25,8 @@ salta y se avisa; las demás se generan igual.
 
 Los apuntes, el test, el informe del corrector y el resumen del tutor se capturan
 como en un móvil grande (720-760 px de ancho, a doble resolución) para que el texto se
-lea en el README. El test se recorta al contenido; los demás no, porque su cabecera
-va a todo el ancho. La comparación del reescritor va a 1200 px porque son dos columnas.
+lea en el README. Su cabecera va a todo el ancho: al test solo se le recorta el fondo
+que sobra por abajo y los demás van sin recortar. La comparación del reescritor va a 1200 px porque son dos columnas.
 
 El test se captura desde una copia temporal: se fija la semilla del barajado
 (siempre salen las mismas preguntas) y un script responde por el usuario.
@@ -233,21 +233,22 @@ def capturar_word(docx: Path, salida: Path, pagina: int = 1, escala: float = 2.0
     return True
 
 
-def recortar(png: Path, escala: int) -> None:
-    """Quita los márgenes del color de fondo, dejando MARGEN px alrededor del contenido."""
+def recortar(png: Path, escala: int, solo_abajo: bool = False) -> None:
+    """Quita los márgenes del color de fondo, dejando MARGEN px alrededor del contenido. Con solo_abajo
+    conserva los lados y la parte de arriba, para las páginas con cabecera a todo el ancho."""
     try:
         from PIL import Image, ImageChops
     except ImportError:
         return
     with Image.open(png) as img:
         rgb = img.convert("RGB")
-    fondo = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
+    fondo = Image.new("RGB", rgb.size, rgb.getpixel((0, rgb.height - 1 if solo_abajo else 0)))
     diferencia = ImageChops.difference(rgb, fondo).convert("L").point(lambda v: 255 if v > 12 else 0)
     caja = diferencia.getbbox()
     if not caja:
         return
     m = MARGEN * escala
-    izq, arr, der, aba = caja
+    izq, arr, der, aba = (0, 0, rgb.width, caja[3]) if solo_abajo else caja
     rgb.crop((max(izq - m, 0), max(arr - m, 0), min(der + m, rgb.width), min(aba + m, rgb.height))).save(png)
 
 
@@ -313,11 +314,11 @@ def main(argv: list[str]) -> int:
         test = test[:cierre] + CONDUCTOR + "\n" + test[cierre:]
         pagina_test = tmp / "test.html"
         pagina_test.write_text(test, encoding="utf-8")
-        trabajos += [(pagina_test, "test-pregunta.png", ESTRECHO, 1100, 2, "#pregunta", True),
-                     (pagina_test, "test-resultado.png", ESTRECHO, 1450, 2, "#resultado", True)]
-        for ejemplo, nombre, ancla, alto in [("test-multiple", "test-varias.png", "#varias", 1100),
-                                             ("test-huecos", "test-huecos.png", "#huecos", 1150),
-                                             ("test-respuesta-corta", "test-corta.png", "#corta", 1250)]:
+        trabajos += [(pagina_test, "test-pregunta.png", ESTRECHO, 1300, 2, "#pregunta", True),
+                     (pagina_test, "test-resultado.png", ESTRECHO, 1650, 2, "#resultado", True)]
+        for ejemplo, nombre, ancla, alto in [("test-multiple", "test-varias.png", "#varias", 1300),
+                                             ("test-huecos", "test-huecos.png", "#huecos", 1350),
+                                             ("test-respuesta-corta", "test-corta.png", "#corta", 1450)]:
             fuente = (RAIZ / f"skills/creador-tests/examples/{ejemplo}.html").read_text(encoding="utf-8")
             pagina = fuente.replace("<head>", "<head>\n" + SEMILLA, 1)
             cierre = pagina.rfind("</body>")
@@ -348,7 +349,7 @@ def main(argv: list[str]) -> int:
             salida = DESTINO / nombre
             capturar(navegador, pagina, salida, ancho, alto, escala, ancla)
             if recorte:
-                recortar(salida, escala)
+                recortar(salida, escala, solo_abajo=True)
             optimizar(salida)
             kb = salida.stat().st_size / 1024
             aviso = "" if salida.stat().st_size <= MAX_BYTES else "  ← más de 300 KB"

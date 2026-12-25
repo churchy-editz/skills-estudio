@@ -69,7 +69,8 @@ def _clave(nombre: str) -> str:
 # --- Colores derivados (modo claro y oscuro) -------------------------------------------
 # La plantilla usa, además de los seis colores de la paleta:
 #   --pagina (fondo detrás de la tarjeta), --texto-suave, --linea, --pista (carril de la
-#   barra de progreso) y --sobre (texto sobre un color semántico sólido).
+#   barra de progreso), --sobre (texto sobre un color semántico sólido) y --banda (cabecera
+#   oscura con texto blanco; es la misma en los dos modos).
 # En modo oscuro, los colores semánticos se aclaran hasta CONTRASTE_OSCURO sobre la tarjeta
 # para que sigan pasando AA sobre sus propios tintes (la plantilla tiñe como mucho un TINTE_MAX).
 # verificar_contraste() comprueba todas las combinaciones que usa la plantilla.
@@ -123,17 +124,20 @@ def colores(nombre: str) -> tuple[dict[str, str], dict[str, str]]:
     """(claro, oscuro): todas las variables de color de la plantilla para una paleta."""
     fondo, texto, d, ej, ojo, cl, _ = PALETAS[_clave_paleta(nombre)]
     pagina = mezcla(d, fondo, 0.07)
+    banda = mezcla(d, "#000000", 0.5)
     tintes = tuple(mezcla(c, fondo, TINTE_MAX) for c in (d, ej, ojo, cl))
     claro = {"fondo": fondo, "pagina": pagina, "texto": texto, "def": d, "ejemplo": ej, "ojo": ojo, "clave": cl,
              "texto-suave": _hasta(fondo, texto, (fondo, pagina, *tintes), 4.6, 0.6),
-             "linea": mezcla(texto, fondo, 0.16), "pista": mezcla(d, fondo, 0.14), "sobre": fondo}
+             "linea": mezcla(texto, fondo, 0.16), "pista": mezcla(d, fondo, 0.14), "sobre": fondo,
+             "banda": banda}
     tarjeta, pagina_o = mezcla(texto, "#000000", 0.85), mezcla(texto, "#000000", 0.62)
     # Cada color semántico, aclarado con blanco lo justo para llegar a CONTRASTE_OSCURO sobre la tarjeta.
     sem = {k: _hasta(v, "#ffffff", (tarjeta,), CONTRASTE_OSCURO) for k, v in zip(SEMANTICOS, (d, ej, ojo, cl))}
     tintes_o = tuple(mezcla(c, tarjeta, TINTE_MAX) for c in sem.values())
     oscuro = {"fondo": tarjeta, "pagina": pagina_o, "texto": mezcla("#ffffff", texto, 0.9), **sem,
               "texto-suave": _hasta(tarjeta, "#ffffff", (tarjeta, pagina_o, *tintes_o), 4.6, 0.5),
-              "linea": mezcla("#ffffff", tarjeta, 0.13), "pista": mezcla(sem["def"], tarjeta, 0.22), "sobre": pagina_o}
+              "linea": mezcla("#ffffff", tarjeta, 0.13), "pista": mezcla(sem["def"], tarjeta, 0.22), "sobre": pagina_o,
+              "banda": banda}
     return claro, oscuro
 
 
@@ -159,6 +163,8 @@ def verificar_contraste(v: dict[str, str]) -> list[str]:
         exigir(v["sobre"], v[k], 4.5, f"texto sobre {k} sólido")
     exigir(v["def"], v["pista"], 3, "barra de progreso sobre su carril")
     exigir(v["texto-suave"], v["fondo"], 3, "borde de los campos")
+    exigir("#ffffff", v["banda"], 7, "título sobre la banda")
+    exigir(mezcla("#ffffff", v["banda"], 0.82), v["banda"], 4.5, "subtítulo sobre la banda")
     return fallos
 
 

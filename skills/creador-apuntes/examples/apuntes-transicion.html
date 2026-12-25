@@ -97,8 +97,9 @@ nav.indice::-webkit-scrollbar, nav.tipos::-webkit-scrollbar { display: none; }
 nav.tipos, nav.indice ol { display: flex; gap: .2rem; }
 nav.indice ol { list-style: none; margin: 0; padding: 0; }
 nav.indice h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+/* Sin transición: el texto cambia de color al instante y, mientras el fondo se anima, la activa no se lee */
 nav.indice a, nav.tipos a { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: .35rem 1rem; border-radius: 999px;
-                            color: var(--sobre-banda); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+                            color: var(--sobre-banda); text-decoration: none; white-space: nowrap; }
 nav.indice a:hover, nav.tipos a:hover { background: color-mix(in srgb, var(--sobre-banda) 14%, var(--banda)); }
 nav.indice a:focus-visible, nav.tipos a:focus-visible { outline-color: var(--sobre-banda); outline-offset: -4px; }
 nav.indice a:target-current, nav.tipos a:target-current { background: var(--sobre-banda); color: var(--banda); }

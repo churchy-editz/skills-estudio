@@ -25,7 +25,9 @@
   --linea: #d7dbd8;
   --pista: #d9e9e7;
   --sobre: #fbfdfb;
+  --banda: #063734;
 /* paleta clara: fin */
+  --sobre-banda: #fff;
   --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
   --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light dark;
@@ -44,24 +46,28 @@
     --linea: #333d38;
     --pista: #283f39;
     --sobre: #0f1813;
+    --banda: #063734;
 /* paleta oscura: fin */
     --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
   }
 }
 
 * { box-sizing: border-box; }
+html, body { overflow-x: clip; }
 body { margin: 0; background: var(--pagina); color: var(--texto); font: 17px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
-main { max-width: 42rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+main { max-width: 42rem; margin: 0 auto; padding: 0 1rem 3rem; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--def); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
-/* Cabecera */
-header { margin: .3rem .2rem 1rem; }
-h1 { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; color: var(--texto); }
-.subtitulo { margin: .15rem 0 0; font-size: .88rem; color: var(--texto-suave); }
-
-.cabecera-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-top: .6rem; }
+/* Cabecera: banda a todo el ancho, como en las demás skills de estudio. La pinta border-image, que sobresale sin
+   ensanchar la página. Debajo, el botón de Word y la barra de progreso */
+.banda { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
+         border-image: conic-gradient(var(--banda) 0 0) fill 0 / 0 / 0 100vmax; }
+h1, .subtitulo { font-family: var(--fuente); }
+h1 { margin: 0; font-size: clamp(1.8rem, 1.2rem + 3vw, 2.6rem); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+.subtitulo { margin: .5rem 0 0; font-size: .97rem; color: color-mix(in srgb, var(--sobre-banda) 82%, var(--banda)); }
+.cabecera-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: 0 0 1rem; }
 .boton.boton-peq { min-height: 2.5rem; padding: .35rem .9rem; font-size: .9rem; }
 .estado-word { font-size: .85rem; font-weight: 650; color: var(--ejemplo); }
 
@@ -238,7 +244,6 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
 .rev-contexto { margin: 0 0 .4rem; font-size: .92rem; color: var(--texto-suave); }
 
 @media (min-width: 40rem) {
-  main { padding-top: 2.2rem; }
   .tarjeta { padding: 2rem 2rem 1.7rem; }
 }
 @media (max-width: 30rem) {
@@ -270,8 +275,8 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
   :root { color-scheme: light; }
   body { background: #fff; color: #000; font: 11pt/1.45 Georgia, "Times New Roman", serif; }
   main { max-width: none; padding: 0; }
-  header { margin: 0 0 .8rem; }
-  h1 { font-size: 15pt; color: #000; }
+  .banda { margin-bottom: 1rem; padding: 0 0 .6rem; border-image: none; border-bottom: 2px solid #000; color: #000; }
+  h1 { font-size: 20pt; }
   .subtitulo { color: #333; }
   .solo-pantalla { display: none !important; }
   .solo-papel { display: block; }
@@ -299,8 +304,10 @@ thead th { font-size: .82rem; font-weight: 700; color: var(--texto-suave); }
 <body>
 <main>
 <header>
-  <h1 id="titulo"></h1>
-  <p class="subtitulo" id="subtitulo"></p>
+  <div class="banda">
+    <h1 id="titulo"></h1>
+    <p class="subtitulo" id="subtitulo"></p>
+  </div>
   <div class="cabecera-acciones solo-pantalla">
     <button type="button" class="boton boton-peq" id="btn-word-test">Descargar test en Word</button>
     <span class="estado-word" id="estado-word" role="status" aria-live="polite"></span>

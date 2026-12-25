@@ -3,8 +3,8 @@
 El contraste se calcula sobre el CSS real de la plantilla: se resuelven sus var() y color-mix()
 con cada paleta de references/paletas.md, en modo claro y en modo oscuro.
 
-Incluye los otros dos HTML con el mismo diseño: el informe de corrector-trabajos y el resumen de
-tutor-explicativo. Cada skill lleva su copia del CSS para funcionar sola; aquí se comprueba que lo
+Incluye los otros HTML con el mismo diseño: el informe de corrector-trabajos, el resumen de
+tutor-explicativo y la cabecera del test de creador-tests. Cada skill lleva su copia del CSS para funcionar sola; aquí se comprueba que lo
 compartido sigue siendo idéntico.
 
     python -m unittest discover -s skills/creador-apuntes/tests -v
@@ -30,6 +30,7 @@ TIPOS = ("def", "ejemplo", "ojo", "clave")
 
 CORRECTOR = RAIZ.parent / "corrector-trabajos"
 TUTOR = RAIZ.parent / "tutor-explicativo"
+TESTS = RAIZ.parent / "creador-tests"
 
 
 def _script(ruta: Path):
@@ -42,6 +43,7 @@ def _script(ruta: Path):
 
 informe = _script(CORRECTOR / "scripts" / "informe_html.py")
 progreso = _script(TUTOR / "scripts" / "progreso.py")
+generar_test = _script(TESTS / "scripts" / "generar_html.py")
 
 
 def _json(ruta: Path) -> dict:
@@ -318,6 +320,73 @@ class TestDisenoComun(unittest.TestCase):
             with self.subTest(nombre):
                 self.assertEqual((CORRECTOR / "examples" / f"correccion-{nombre}.html").read_text(encoding="utf-8"),
                                  informe_de(nombre, paleta))
+
+
+class TestPildoraActiva(unittest.TestCase):
+    """La sección actual del índice se lee en todas las plantillas que lo llevan, con cada paleta y en los dos modos."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.css = {"base": css_de(BASE), "problemas": css_de(PROBLEMAS),
+                   "corrector": css_de(informe_de()), "tutor": css_de(resumen_del_tutor())}
+
+    def test_contraste(self):
+        # Los colores se leen de las propias reglas: si alguien los cambia, se comprueba lo que haya.
+        for nombre, css in self.css.items():
+            enlaces = {s: d for (contexto, s), d in por_selector(css).items() if not contexto and re.match(r"nav\.\w+ a\b", s)}
+            navs = {s.split()[0] for s in enlaces}
+            self.assertIn("nav.tipos", navs)
+            for nav in navs:
+                normal, encima, activa = (enlaces[f"{nav} a{estado}"] for estado in ("", ":hover", ":target-current"))
+                foco = enlaces[f"{nav} a:target-current:focus-visible"]
+                pares = [(activa["color"], activa["background"], 4.5), (normal["color"], "var(--banda)", 4.5),
+                         (normal["color"], encima["background"], 4.5), (foco["outline-color"], activa["background"], 3)]
+                for paleta, colores in paletas().items():
+                    for oscuro in (False, True):
+                        v = {**variables(css, oscuro), **colores}
+                        for texto, fondo, minimo in pares:
+                            with self.subTest(nombre, nav=nav, paleta=paleta, oscuro=oscuro, texto=texto, fondo=fondo):
+                                self.assertGreaterEqual(round(contraste(color(texto, v), color(fondo, v)), 2), minimo)
+
+    def test_texto_y_fondo_cambian_a_la_vez(self):
+        # Con el fondo en transición, el texto oscuro queda unos instantes sobre la banda oscura.
+        for nombre, css in self.css.items():
+            with self.subTest(nombre):
+                enlaces = [(s, d) for (contexto, s), d in por_selector(css).items() if not contexto and re.match(r"nav\.\w+ a\b", s)]
+                self.assertEqual([s for s, d in enlaces if any(p.startswith(("transition", "animation")) for p in d)], [])
+                # Misma especificidad: la activa va después de :hover para ganarle con el ratón encima.
+                orden = [s for s, _ in enlaces]
+                self.assertLess(orden.index("nav.tipos a:hover"), orden.index("nav.tipos a:target-current"))
+
+
+class TestCabeceraDelTest(unittest.TestCase):
+    """El test lleva la cabecera en banda de los demás HTML; su CSS es propio, pero la banda es la misma."""
+
+    PLANTILLA = TESTS / "assets" / "plantilla-test.html"
+
+    def test_misma_banda(self):
+        suyas, base = por_selector(css_de(self.PLANTILLA)), por_selector(css_de(BASE))
+        self.assertEqual(suyas["", ".banda"], base["", "main > header"])
+        # El cuerpo del test va con la fuente de interfaz: aquí el título y los datos piden la de la paleta.
+        fuente = {"font-family": "var(--fuente)"}
+        self.assertEqual(suyas["", ".subtitulo"], {**base["", ".subtitulo"], **base["", "header .subtitulo"], **fuente})
+        self.assertEqual(suyas["", "h1"], {**base["", "h1"], **fuente})
+
+    def test_mismo_color_con_cada_paleta(self):
+        base = variables(css_de(BASE))
+        for clave, paleta in generar_test.PALETAS.items():
+            esperado = color("var(--banda)", {**base, **dict(zip(COLORES, paleta))})
+            for modo in generar_test.colores(clave):
+                with self.subTest(clave):
+                    for a, b in zip(color(modo["banda"], {}), esperado):
+                        self.assertAlmostEqual(a, b, delta=1)
+
+    def test_datos_en_la_banda_y_controles_debajo(self):
+        html = self.PLANTILLA.read_text(encoding="utf-8")
+        banda = re.search(r'<header>\s*<div class="banda">(.*?)</div>', html, re.S).group(1)
+        self.assertEqual(re.findall(r'id="([\w-]+)"', banda), ["titulo", "subtitulo"])
+        orden = [html.index(f'id="{i}"') for i in ("subtitulo", "btn-word-test", "progreso", "enunciado")]
+        self.assertEqual(orden, sorted(orden))
 
 
 if __name__ == "__main__":
