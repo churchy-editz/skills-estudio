@@ -77,7 +77,7 @@ pre { overflow-x: auto; }
 .def, .idea { --c: var(--c-def); }
 .ejemplo { --c: var(--c-ejemplo); }
 .ojo { --c: var(--c-ojo); }
-.clave { --c: var(--c-clave); }
+.clave, .examen { --c: var(--c-clave); }
 
 /* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
 main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
@@ -111,6 +111,11 @@ nav.indice a:target-current:focus-visible, nav.tipos a:target-current:focus-visi
 .caja > :last-child { margin-bottom: 0; }
 .etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
             background: var(--c); color: var(--sobre); }
+/* Procedencia de ejemplos y soluciones: oficial, material, propuesta o anadido */
+.procedencia { display: inline-block; margin-bottom: .5rem; padding: .1rem .7rem; border: 1px solid currentColor; border-radius: 999px;
+               font: 600 .78rem/1.45 var(--ui); background: var(--papel); color: var(--suave); }
+.procedencia.oficial { color: var(--c-def); }
+.etiqueta:has(+ .procedencia) { display: inline-block; margin-right: .4rem; }
 
 .porque { margin: .8rem 0; padding-left: .9rem; border-left: 3px dotted var(--c-clave); font-size: .96rem; }
 .analogia { margin: 1.1rem 0; padding: .8rem 1.1rem; border: 2px dashed color-mix(in srgb, var(--c-def) 45%, var(--papel));
@@ -141,12 +146,31 @@ th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-ali
 thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
 tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
 tbody tr:last-child > * { border-bottom: 0; }
+/* Reglas que se suelen romper: Regla | Bien | Mal */
+table.bien-mal td { background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
+table.bien-mal td:nth-child(2) { --c: var(--c-ejemplo); }
+table.bien-mal td:nth-child(3) { --c: var(--c-ojo); }
 .scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
 
 /* Figuras: tarjeta con el dibujo y su pie */
 figure { margin: 1.1rem 0; padding: 1rem; overflow-x: auto; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
 figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure svg { font-family: var(--ui); }
+figure .rotulo { paint-order: stroke; stroke: var(--papel); stroke-opacity: .8; stroke-width: 4px; stroke-linejoin: round; }
 figcaption { margin-top: .5rem; font-size: .88rem; color: var(--suave); }
+
+/* Diagramas técnicos: los dibuja assets/diagramas.js. En pantallas estrechas se desplazan dentro de la figura */
+figure.diagrama svg { min-width: calc(var(--w) * .8); fill: none; stroke: var(--tinta); stroke-width: 1.5px; }
+figure.diagrama text { fill: var(--tinta); }
+figure.diagrama text:not(.rotulo) { stroke: none; }
+figure.diagrama .nombre { font-weight: 700; }
+figure.diagrama .pk { text-decoration: underline; }
+figure.diagrama .nodo { fill: color-mix(in srgb, var(--c-def) var(--tinte), var(--papel)); stroke: var(--c-def); }
+figure.diagrama .lado { fill: color-mix(in srgb, var(--c-def) 25%, var(--papel)); }
+figure.diagrama .artefacto, figure.diagrama .hueco { fill: var(--papel); }
+figure.diagrama .lleno { fill: var(--tinta); }
+figure.diagrama .grupo { stroke: var(--suave); stroke-dasharray: 3 4; }
+figure.diagrama .punteado { stroke-dasharray: 7 5; }
 
 /* Dentro de otra tarjeta no se repite la sombra */
 .caja table, .caja figure, figure table, details table { box-shadow: none; }
@@ -161,6 +185,12 @@ summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 
                   transform: rotate(-45deg); transition: transform .15s; }
 summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
 details[open] > summary::before { transform: rotate(45deg); }
+
+/* Practica tú: un ejercicio por tarjeta, con la solución plegada. section.soluciones es la copia para el papel */
+.reto { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+.reto > :last-child { margin-bottom: 0; }
+.reto h3 { margin: 0 0 .5rem; }
+section.soluciones { display: none; }
 
 /* Árbol / clasificación */
 ul.arbol, ul.arbol ul { list-style: none; margin: 0; padding: 0; }
@@ -212,6 +242,8 @@ article.ejercicio h3 { margin-top: .6rem; }
 .hoja::before { content: ""; position: absolute; left: 1.7rem; top: 0; bottom: 0;
                 border-left: 2px solid color-mix(in srgb, var(--c-ojo) 40%, var(--papel)); }
 .hoja p { margin: 0; white-space: pre-wrap; }
+/* La procedencia ocupa justo un renglón */
+.hoja > .procedencia { display: block; width: fit-content; height: 1.4rem; margin: .3rem 0; padding: 0 .7rem; line-height: calc(1.4rem - 2px); }
 .hoja .apartado { font-weight: 700; color: var(--c-def); }
 .hoja table { width: auto; margin: .5rem 0; line-height: 1.4; box-shadow: none; border: 1px solid var(--linea); }
 .hoja .conclusion { margin: .5rem 0; padding: .55rem .9rem; line-height: 1.6; border-radius: var(--r-control);
@@ -254,7 +286,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
                                                background: var(--papel); box-shadow: var(--sombra); }
   table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
   table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
-  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c-def); }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c, var(--c-def)); }
 }
 
 /* Impresión: blanco y negro, sin fondos ni sombras; los <details> salen desplegados */
@@ -274,7 +306,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   h2 { font-size: 15pt; border-bottom-width: 1px; }
   h1, h2, h3, h4, summary { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
-  .caja, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
+  .caja, .reto, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
   .etiqueta, ol.pasos > li::before { background: none; border: 1px solid #000; }
   thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
   tbody th { background: none; }
@@ -282,7 +314,12 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   .caja, table, figure, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
   .scroll, figure { overflow: visible; }
   details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
-  summary::before { display: none; }
+  summary::before, figure.diagrama:has(svg) .en-texto { display: none; }
+  figure.diagrama svg { min-width: 0; }
+  .reto, .solucion { break-inside: avoid; }
+  /* Las soluciones se imprimen al final. Sin JS no hay copia y salen desplegadas en su sitio. */
+  section.soluciones:has(.solucion) { display: block; break-before: page; }
+  body:has(.solucion) .reto > details { display: none; }
   section.plan-hoy { display: none; }
   .enunciado, .hoja, .formula, ul.checklist li { border: 1px solid #888; }
   .hoja { background: none; }
@@ -316,6 +353,12 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
 </section>
 -->
 
+<!-- Solo si el usuario aporta exámenes anteriores o dice cómo son. Si no, borrarlo.
+<div class="caja examen"><span class="etiqueta">Qué pide el examen</span>
+  <p>Qué ejercicio o tipo de pregunta cae y cómo ha cambiado.</p>
+  <table><thead><tr><th>Examen</th><th>Qué cayó</th><th>Puntos</th></tr></thead><tbody><tr><th>AÑO</th><td data-l="Qué cayó">…</td><td data-l="Puntos">…</td></tr></tbody></table>
+</div> -->
+
 <section id="decision">
   <h2>Qué método usar según los datos</h2>
   <div class="scroll"><table class="decision">
@@ -329,6 +372,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
 <nav class="tipos" aria-label="Tipos de ejercicio">
   <a href="#teoria">Teoría</a>
   <a href="#e1">TIPO 1</a>
+  <a href="#practica">Practica tú</a>
   <a href="#entregar">Antes de entregar</a>
 </nav>
 
@@ -340,7 +384,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
     <div class="caja idea"><span class="etiqueta">La idea</span><p>Una frase.</p><p class="analogia">Analogía: …</p></div>
     <p class="porque">Por qué …</p>
     <p class="formula">FÓRMULA</p>
-    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>Números pequeños.</p></div>
+    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span> <span class="procedencia material">Del material</span><p>Números pequeños.</p></div>
     <table class="resumen"><thead><tr><th>…</th><th>…</th></tr></thead><tbody><tr><td data-l="…">…</td><td data-l="…">…</td></tr></tbody></table>
   </div>
 </section>
@@ -352,6 +396,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
     <h3>1. TIPO DE EJERCICIO</h3>
     <div class="enunciado"><p>…</p></div>
     <div class="hoja">
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
       <p class="apartado">a)</p>
       <p>Datos, planteamiento, cálculos.</p>
       <!-- Gráfica: el script dibuja el SVG; la tabla de datos se queda (accesible e imprimible).
@@ -366,6 +411,30 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   </article>
 </section>
 
+<section class="practica" id="practica">
+  <h2>Practica tú</h2>
+  <p>Intenta cada uno antes de abrir la solución.</p>
+  <!-- De 2 a 4. Procedencia del enunciado y de la solución: ver references/estructuras.md -->
+  <div class="reto">
+    <h3>1. TÍTULO</h3>
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+  <div class="reto">
+    <h3>2. TÍTULO</h3>
+    <span class="procedencia material">Del material</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia oficial">Solución oficial · DE QUÉ EXAMEN O DE QUIÉN</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+</section>
+
 <section id="entregar">
   <h2>Antes de entregar</h2>
   <ul class="checklist">
@@ -373,6 +442,8 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   </ul>
 </section>
 
+<!-- Vacía: al imprimir y en Word, aquí van las soluciones de "Practica tú". -->
+<section class="soluciones"><h2>Soluciones</h2></section>
 </main>
 <script>
 /* Gráficas en SVG inline, sin librerías. Cada figure.grafica elige su tipo con data-tipo:
@@ -381,9 +452,10 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
    - "region": la curva sale de data-f (expresión en x, p. ej. "Math.exp(-x*x/2)", con data-desde y data-hasta)
      o de data-puntos; data-regiones='[[a, b], [c, d]]' (una o dos zonas sombreadas) y
      data-marca='{"x": 1.73, "texto": "t = 1,73"}' (línea vertical con etiqueta).
-   Todas usan data-x y data-y para los ejes y el figcaption como texto alternativo. */
+   Todas usan data-x y data-y para los ejes y el figcaption como texto alternativo.
+   Las etiquetas se colocan solas en el hueco libre más cercano: no pisan curvas, ejes, rejilla ni otras etiquetas. */
 var Graficas = (function () {
-  var W = 420, H = 260, M = { i: 48, d: 14, a: 16, b: 38 };
+  var W = 420, H = 260, M = { i: 48, d: 14, a: 24, b: 38 };
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
   function num(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
   function paso(min, max) {
@@ -391,6 +463,54 @@ var Graficas = (function () {
     return p * [1, 2, 5, 10].find(function (k) { return r / (p * k) <= 6; });
   }
   function f1(v) { return v.toFixed(1); }
+
+  /* Ancho aproximado (por exceso) de un texto: sin medir en el DOM, da lo mismo en cualquier navegador y en los tests. */
+  function ancho(texto, tam) {
+    return String(texto).split("").reduce(function (s, c) {
+      return s + (/[ilI.,:;'|!()\[\]jtfr ]/.test(c) ? 0.38 : /[mwMW@%…—→]/.test(c) ? 0.95 : /[A-ZÁÉÍÓÚÑ0-9<>=+−]/.test(c) ? 0.7 : 0.62);
+    }, 0) * tam;
+  }
+  function caja(p, texto) {
+    var w = ancho(texto, 12), x = p.ancla === "end" ? p.x - w : p.ancla === "middle" ? p.x - w / 2 : p.x;
+    return [x, p.y - 10, x + w, p.y + 3];
+  }
+  /* ¿El segmento [x1, y1, x2, y2] toca la caja, con un margen m? (Liang-Barsky) */
+  function toca(s, b, m) {
+    var dx = s[2] - s[0], dy = s[3] - s[1], t0 = 0, t1 = 1;
+    var p = [-dx, dx, -dy, dy], q = [s[0] - b[0] + m, b[2] + m - s[0], s[1] - b[1] + m, b[3] + m - s[1]];
+    for (var i = 0; i < 4; i++) {
+      if (!p[i]) { if (q[i] < 0) return false; continue; }
+      var r = q[i] / p[i];
+      if (p[i] < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  function lados(b) { return [[b[0], b[1], b[2], b[1]], [b[2], b[1], b[2], b[3]], [b[2], b[3], b[0], b[3]], [b[0], b[3], b[0], b[1]]]; }
+  function distancia(x, y, segs) {
+    return Math.min.apply(null, segs.map(function (s) {
+      var dx = s[2] - s[0], dy = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (y - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - s[0] - k * dx, y - s[1] - k * dy);
+    }));
+  }
+  function segmentos(pts, e) {
+    return pts.slice(1).map(function (p, j) { return [e.px(pts[j][0]), e.py(pts[j][1]), e.px(p[0]), e.py(p[1])]; });
+  }
+  /* Escribe el texto en el primer candidato libre; si no hay ninguno, en el que menos trazos toca (el halo del CSS lo separa). */
+  function rotular(texto, candidatos, e, clase) {
+    if (!texto) return "";
+    var mejor = null, menos = Infinity;
+    candidatos.forEach(function (p) {
+      if (!menos) return;
+      var b = caja(p, texto);
+      if (b[0] < M.i + 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - M.b) return;
+      var n = e.trazos.filter(function (s) { return toca(s, b, 2.5); }).length;
+      if (n < menos) { menos = n; mejor = p; }
+    });
+    mejor = mejor || candidatos[0];
+    e.trazos = e.trazos.concat(lados(caja(mejor, texto)));
+    return '<text class="rotulo' + (clase ? " " + clase : "") + '" x="' + f1(mejor.x) + '" y="' + f1(mejor.y) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="' + mejor.ancla + '">' + esc(texto) + "</text>";
+  }
   /* Ejes, rejilla y escalas para unos puntos dados; devuelve las funciones de escala y el SVG de fondo. */
   function ejes(pts, cfg) {
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }).concat(0);
@@ -401,33 +521,59 @@ var Graficas = (function () {
     var py = function (y) { return H - M.b - (y - y0) / (y1 - y0 || 1) * (H - M.a - M.b); };
     var base = py(Math.max(y0, Math.min(0, y1))), s = '<g fill="currentColor" font-size="11" style="color:var(--suave)">';
     var sx = paso(x0, x1), sy = paso(y0, y1), x, y;
-    for (x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx)
+    var trazos = [[M.i, base, W - M.d, base], [M.i, M.a, M.i, H - M.b]];
+    for (x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) {
+      trazos.push([px(x), base, px(x), base + 4]);
       s += '<line x1="' + f1(px(x)) + '" x2="' + f1(px(x)) + '" y1="' + f1(base) + '" y2="' + f1(base + 4) + '" stroke="currentColor"/><text x="' + f1(px(x)) + '" y="' + f1(H - M.b + 16) + '" text-anchor="middle">' + num(x) + "</text>";
-    for (y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy)
+    }
+    for (y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) {
+      trazos.push([M.i, py(y), W - M.d, py(y)]);
       s += '<line x1="' + M.i + '" x2="' + (W - M.d) + '" y1="' + f1(py(y)) + '" y2="' + f1(py(y)) + '" stroke="currentColor" stroke-opacity=".15"/><text x="' + (M.i - 6) + '" y="' + f1(py(y) + 4) + '" text-anchor="end">' + num(y) + "</text>";
+    }
     s += '<line x1="' + M.i + '" x2="' + (W - M.d) + '" y1="' + f1(base) + '" y2="' + f1(base) + '" stroke="currentColor"/>';
     s += '<line x1="' + M.i + '" x2="' + M.i + '" y1="' + M.a + '" y2="' + (H - M.b) + '" stroke="currentColor"/>';
-    s += '<text x="' + (W - M.d) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(cfg.ejeX) + '</text><text x="' + (M.i + 4) + '" y="' + (M.a - 4) + '">' + esc(cfg.ejeY) + "</text></g>";
-    return { px: px, py: py, base: base, fondo: s };
+    s += '<text x="' + (W - M.d) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(cfg.ejeX) + '</text><text x="' + (M.i + 4) + '" y="' + (M.a - 10) + '">' + esc(cfg.ejeY) + "</text></g>";
+    return { px: px, py: py, base: base, fondo: s, trazos: trazos };
   }
   function svg(cuerpo, cfg) {
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(cfg.titulo || "Gráfica") + '">' + cuerpo + "</svg>";
   }
   function trazo(pts, e) { return pts.map(function (p, j) { return (j ? "L" : "M") + f1(e.px(p[0])) + " " + f1(e.py(p[1])); }).join(""); }
-  function rotulo(x, y, texto, clase) {
-    return '<text class="' + clase + '" x="' + f1(x) + '" y="' + f1(Math.max(M.a + 12, y)) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="end">' + esc(texto) + "</text>";
+  /* Sitios junto a una línea, del final al principio y cada vez más separados. */
+  function juntoA(segs, otras, texto) {
+    var sitios = [];
+    segs.forEach(function (s, i) {
+      for (var k = 1; k >= 0; k -= 0.05) {
+        var x = s[0] + (s[2] - s[0]) * k, y = s[1] + (s[3] - s[1]) * k, lejos = (segs.length - i - k) / segs.length;
+        [5, 9, 14, 20].forEach(function (d) {
+          [[-d, -d, "end"], [d, -d, "start"], [-d, d + 9, "end"], [d, d + 9, "start"], [0, -d - 2, "middle"], [0, d + 11, "middle"]].forEach(function (o) {
+            sitios.push({ x: x + o[0], y: y + o[1], ancla: o[2], coste: lejos * 60 + d });
+          });
+        });
+      }
+    });
+    return sitios.filter(function (p) {  /* más cerca de su línea que de cualquier otra */
+      var b = caja(p, texto), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      return !otras.length || distancia(cx, cy, segs) < 0.7 * distancia(cx, cy, otras);
+    }).sort(function (a, b) { return a.coste - b.coste; });
   }
 
   function lineas(cfg) {
     var todos = [];
     cfg.series.forEach(function (s) { todos = todos.concat(s.puntos); });
-    var e = ejes(todos, cfg), c = e.fondo;
+    var e = ejes(todos, cfg), c = e.fondo, segs = cfg.series.map(function (s) { return segmentos(s.puntos, e); });
+    segs.forEach(function (s) { e.trazos = e.trazos.concat(s); });
     cfg.series.forEach(function (s, i) {
-      var d = trazo(s.puntos, e), a = s.puntos[0], b = s.puntos[s.puntos.length - 1], u = b;
+      var d = trazo(s.puntos, e), a = s.puntos[0], b = s.puntos[s.puntos.length - 1];
       c += '<g class="s' + (i % 3) + '" fill="none" stroke="currentColor" stroke-width="2.5">';
       if (s.relleno) c += '<path d="' + d + "L" + f1(e.px(b[0])) + " " + f1(e.base) + "L" + f1(e.px(a[0])) + " " + f1(e.base) + 'Z" fill="currentColor" fill-opacity=".15" stroke="none"/>';
       c += '<path d="' + d + '"' + (i % 2 ? ' stroke-dasharray="7 4"' : "") + "/></g>";
-      c += rotulo(e.px(u[0]) - 4, e.py(u[1]) - 8, s.nombre || "", "s" + (i % 3));
+    });
+    cfg.series.forEach(function (s, i) {
+      if (!s.nombre) return;
+      var otras = [].concat.apply([], segs.filter(function (_, j) { return j !== i; }));
+      var sitios = juntoA(segs[i], otras, s.nombre), fin = segs[i][segs[i].length - 1];
+      c += rotular(s.nombre, sitios.length ? sitios : [{ x: fin[2] - 4, y: fin[3] - 8, ancla: "end" }], e, "s" + (i % 3));
     });
     return svg(c, cfg);
   }
@@ -460,25 +606,37 @@ var Graficas = (function () {
     if (cfg.marca) {
       var mx = e.px(cfg.marca.x), top = Math.max(M.a + 14, e.py(Math.max.apply(null, pts.map(function (p) { return p[1]; }))) - 2);
       c += '<g class="marca s0"><line x1="' + f1(mx) + '" x2="' + f1(mx) + '" y1="' + f1(e.base) + '" y2="' + f1(top) + '" stroke="currentColor" stroke-width="3"/>';
-      var izq = mx > W / 2;
-      c += '<text x="' + f1(mx + (izq ? -6 : 6)) + '" y="' + f1(top + 10) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="' + (izq ? "end" : "start") + '">' + esc(cfg.marca.texto) + "</text></g>";
+      e.trazos = e.trazos.concat(segmentos(pts, e), [[mx, e.base, mx, top]]);
+      /* A un lado de la marca, de arriba abajo; primero, el lado con más sitio. */
+      var sitios = [], izq = mx > W / 2;
+      for (var y = top + 10; y < e.base - 4; y += 3)
+        [izq, !izq].forEach(function (l, k) { sitios.push({ x: mx + (l ? -7 : 7), y: y, ancla: l ? "end" : "start", coste: y - top + k * 60 }); });
+      sitios.sort(function (a, b) { return a.coste - b.coste; });
+      c += rotular(cfg.marca.texto, sitios, e) + "</g>";
     }
     return svg(c, cfg);
   }
 
-  return { lineas: lineas, dispersion: dispersion, region: region };
+  /* Lee los data-* de la figura (o de un objeto igual, en los tests). */
+  function configurar(ds, titulo) {
+    function json(v, defecto) { try { return v ? JSON.parse(v) : defecto; } catch (e) { return defecto; } }
+    var cfg = { ejeX: ds.x, ejeY: ds.y, titulo: titulo, series: json(ds.series, []), puntos: json(ds.puntos, null),
+                recta: json(ds.recta, null), regiones: json(ds.regiones, []), marca: json(ds.marca, null), desde: +ds.desde, hasta: +ds.hasta };
+    if (ds.f) cfg.f = new Function("x", "return " + ds.f);
+    return cfg;
+  }
+
+  return { lineas: lineas, dispersion: dispersion, region: region, configurar: configurar };
 })();
 
 if (typeof document !== "undefined") (function () {
-  function json(v, defecto) { try { return v ? JSON.parse(v) : defecto; } catch (e) { return defecto; } }
   document.querySelectorAll("figure.grafica").forEach(function (fig) {
-    var ds = fig.dataset, cap = fig.querySelector("figcaption"), tipo = ds.tipo || "lineas";
-    var cfg = { ejeX: ds.x, ejeY: ds.y, titulo: cap ? cap.textContent : "", series: json(ds.series, []),
-                puntos: json(ds.puntos, null), recta: json(ds.recta, null), regiones: json(ds.regiones, []),
-                marca: json(ds.marca, null), desde: +ds.desde, hasta: +ds.hasta };
-    if (ds.f) { try { cfg.f = new Function("x", "return " + ds.f); } catch (e) { return; } }
+    var cap = fig.querySelector("figcaption"), tipo = fig.dataset.tipo || "lineas";
     if (!Graficas[tipo]) return;
-    try { fig.insertAdjacentHTML("afterbegin", Graficas[tipo](cfg)); } catch (e) { /* sin gráfica: queda la tabla de datos */ }
+    try {
+      var cfg = Graficas.configurar(fig.dataset, cap ? cap.textContent : "");
+      fig.insertAdjacentHTML("afterbegin", Graficas[tipo](cfg));
+    } catch (e) { /* sin gráfica: queda la tabla de datos */ }
   });
   /* Plan de hoy: casillas guardadas en localStorage (si el navegador no deja, funcionan igual sin guardar) */
   var plan = document.querySelector("section.plan-hoy");
@@ -499,6 +657,23 @@ if (typeof document !== "undefined") (function () {
     pintar();
   });
 })();
+</script>
+<script>
+/* Practica tú: copia cada solución plegada en section.soluciones, que solo se ve al imprimir. */
+if (typeof document !== "undefined") addEventListener("load", function () {
+  var destino = document.querySelector("section.soluciones");
+  if (destino) document.querySelectorAll(".practica .reto").forEach(function (reto) {
+    var solucion = reto.querySelector("details");
+    if (!solucion) return;
+    var copia = document.createElement("article"), titulo = document.createElement("h3");
+    copia.className = "solucion";
+    titulo.textContent = reto.querySelector("h3").textContent;
+    copia.append(titulo);
+    Array.prototype.forEach.call(solucion.children, function (n) { if (n.tagName !== "SUMMARY") copia.append(n.cloneNode(true)); });
+    copia.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    destino.append(copia);
+  });
+});
 </script>
 </body>
 </html>

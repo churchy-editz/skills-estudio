@@ -21,6 +21,9 @@ Formato "examen de problemas" (assets/plantilla-problemas.html):
   - .enunciado -> recuadro con la etiqueta "Enunciado"
   - .hoja (solución rayada) -> recuadro con borde y etiqueta "Solución"
   - .resultado / .etiqueta-ej -> negrita; figure.grafica -> su tabla de datos (el SVG se omite)
+  - .caja.examen -> caja "Qué pide el examen"; .procedencia -> línea en cursiva
+  - .practica .reto -> el ejercicio en su sitio; su solución (<details>), al final, en "Soluciones"
+  - figure.diagrama -> su pie y su versión en texto (el SVG se omite)
   - casillas (input) y ul.checklist -> "☐ "; nav.tipos se omite (solo sirve en pantalla)
 Los colores se leen de las variables CSS del :root (--fondo, --texto, --def,
 --ejemplo, --ojo, --clave). Cualquier otro elemento se convierte en texto
@@ -57,9 +60,10 @@ INLINE = {
     "a", "abbr", "b", "strong", "i", "em", "u", "span", "code", "small", "sub", "sup",
     "mark", "q", "cite", "time", "br", "s", "kbd", "var", "dfn",
 }
-TIPOS_CAJA = ("def", "ejemplo", "ojo", "clave", "idea")
-ETIQUETAS = {"def": "Definición", "ejemplo": "Ejemplo", "ojo": "Ojo", "clave": "Dato clave", "idea": "La idea"}
-COLOR_CAJA = {"idea": "def"}  # tipos de caja sin color propio en la paleta
+TIPOS_CAJA = ("def", "ejemplo", "ojo", "clave", "idea", "examen")
+ETIQUETAS = {"def": "Definición", "ejemplo": "Ejemplo", "ojo": "Ojo", "clave": "Dato clave", "idea": "La idea",
+             "examen": "Qué pide el examen"}
+COLOR_CAJA = {"idea": "def", "examen": "clave"}  # tipos de caja sin color propio en la paleta
 PALETA_NEUTRA = {
     "fondo": "FFFFFF", "texto": "1F1F1F", "def": "1F5F8B",
     "ejemplo": "2E6B30", "ojo": "A3261B", "clave": "7A4B00",
@@ -242,6 +246,7 @@ class Conversor:
     def __init__(self, paleta: dict[str, str]):
         self.p = paleta
         self.doc = Document()
+        self.soluciones: list[tuple[str, Nodo]] = []  # (título del ejercicio, <details>), para el final
         self._configurar()
 
     def _configurar(self) -> None:
@@ -278,6 +283,8 @@ class Conversor:
                 f["b"] = True
             if "etiqueta-ej" in h.clases:
                 f["color"] = self.p["def"]
+            if "procedencia" in h.clases:
+                f["i"], f["tam"] = True, 9
             if h.tag in ("i", "em", "cite", "dfn"):
                 f["i"] = True
             if h.tag in ("code", "kbd", "var"):
@@ -394,6 +401,12 @@ class Conversor:
                 par.paragraph_format.left_indent = Cm(0.5)
         elif t == "nav" and "tipos" in c:
             return
+        elif t == "details" and n.padre is not None and "reto" in n.padre.clases:
+            titulo = n.padre.buscar(lambda x: x.tag == "h3")
+            self.soluciones.append((titulo.texto() if titulo is not None else "Solución", n))
+            cont.add_paragraph().add_run("Solución: al final, en «Soluciones».").italic = True
+        elif t == "section" and "soluciones" in c:
+            self.volcar_soluciones(cont)
         elif "enunciado" in c:
             self.recuadro(cont, n, etiqueta="Enunciado", color=self.p["clave"],
                           fondo=mezcla(self.p["clave"], self.p["fondo"], 0.07))
@@ -423,6 +436,17 @@ class Conversor:
                 self._parrafo(cont, h, {**fmt, "b": h.tag == "dt"})
         else:  # contenedores: main, header, section, article, nav, div, figure...
             self.bloques(cont, n, fmt)
+
+    def volcar_soluciones(self, cont) -> None:
+        """Sección final con las soluciones de «Practica tú», en página nueva."""
+        if not self.soluciones:
+            return
+        cont.add_paragraph("Soluciones", style="Heading 2").paragraph_format.page_break_before = True
+        pendientes, self.soluciones = self.soluciones, []
+        for titulo, detalles in pendientes:
+            cont.add_paragraph(titulo, style="Heading 3")
+            resumen = {id(h) for h in detalles.elementos() if h.tag == "summary"}
+            self.bloques(cont, detalles, saltar=resumen)
 
     def lista(self, cont, n: Nodo, nivel: int, numerada: bool, fmt: dict) -> None:
         base = "List Number" if numerada else "List Bullet"
@@ -614,6 +638,7 @@ def convertir(entrada: str | Path, salida: str | Path) -> Path:
         conversor.doc.core_properties.title = constructor.titulo.strip()
     cuerpo = constructor.raiz.buscar(lambda x: x.tag == "body") or constructor.raiz
     conversor.bloques(conversor.doc, cuerpo)
+    conversor.volcar_soluciones(conversor.doc)  # por si falta section.soluciones
     salida.parent.mkdir(parents=True, exist_ok=True)
     conversor.doc.save(str(salida))
     return salida

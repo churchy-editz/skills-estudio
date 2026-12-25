@@ -12,7 +12,7 @@ Cinco skills para agentes de IA: convierten material de estudio en apuntes y en 
 
 ### creador-apuntes
 
-Convierte un PDF, un DOCX, una transcripción de clase o fotos de apuntes en apuntes para aprender el tema. Cada sección toma la forma que pide su contenido: pasos para un proceso, línea de tiempo para una cronología, tabla para conceptos que se confunden. Entrega un HTML imprimible y un DOCX.
+Convierte un PDF, un DOCX, una transcripción de clase o fotos de apuntes en apuntes para aprender el tema. Cada sección toma la forma que pide su contenido: pasos para un proceso, línea de tiempo para una cronología, tabla para conceptos que se confunden. Al final propone unos ejercicios con la solución plegada, y cada ejemplo y cada solución dice si es oficial, del material o una propuesta. Entrega un HTML imprimible y un DOCX.
 
 | Biología: un proceso | Historia: una cronología |
 |---|---|
@@ -21,6 +21,10 @@ Convierte un PDF, un DOCX, una transcripción de clase o fotos de apuntes en apu
 En asignaturas de problemas (física, estadística, matemáticas) usa otro formato: una tabla para decidir qué fórmula toca según los datos, la teoría con el porqué de cada fórmula y los ejercicios resueltos tal como se entregan en el examen, con sus gráficas.
 
 ![Ejercicio de cinemática resuelto en una hoja rayada, con la gráfica v–t sombreada](docs/img/apuntes-cinematica.png)
+
+En las técnicas dibuja los diagramas que pide la asignatura (UML, entidad-relación, de flujo) y enfrenta cada convención bien y mal escrita. Si le das exámenes de otros años, empieza por lo que suele caer.
+
+![Apuntes de diseño de software con el diagrama de componentes de una biblioteca inventada](docs/img/apuntes-biblioteca.png)
 
 > «Hazme apuntes de este PDF para el examen del jueves.»
 

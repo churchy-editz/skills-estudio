@@ -68,13 +68,18 @@ Los scripts extraen el texto, revisan estructura, referencias y cifras, recalcul
 - **Código:** si no puedes ejecutar un programa, no inventes su salida. Di que es la salida esperada o pide al usuario que lo ejecute y te diga qué sale.""",
 
     "creador-apuntes": """\
-Esta skill no tiene validador automático; `scripts/html_a_docx.py` convierte el HTML en Word y `scripts/etiquetar_tablas.py` añade `data-l` a las celdas.
+`scripts/revisar_apuntes.py` revisa los apuntes, `scripts/html_a_docx.py` convierte el HTML en Word, `scripts/etiquetar_tablas.py` añade `data-l` a las celdas y `scripts/insertar_diagramas.py` incrusta el motor de los diagramas. Sin código:
 
 - **Sin ejecutar código:** entrega solo el HTML, partiendo de la plantilla del anexo `assets/plantilla-base.html`, y di que se abre con Word y se guarda como .docx con "Guardar como".
 - **Sin poder crear archivos:** entrega Markdown con la misma estructura. Cada caja va como cita que empieza por su etiqueta en negrita (`> **Ojo.** …`).
 - **Extensión:** cuenta a mano las palabras de los apuntes, sin la leyenda ni las etiquetas, y compáralas con el objetivo (±15 %).
 - **Cajas:** como mucho 3-4 por cada ~500 palabras, y todas con su etiqueta de texto.
 - **Tono:** repasa la lista de prohibiciones del anexo `tono.md` frase a frase.
+- **Procedencia:** recorre una a una las cajas Ejemplo, las hojas de solución y los ejercicios de "Practica tú" (enunciado y solución). Cada uno lleva su etiqueta, y "Solución oficial" dice de qué examen o de quién es. Si no puedes señalar en el material de dónde sale, es "Propuesta".
+- **Practica tú:** de 2 a 4 ejercicios, con la solución en un `<details>` cerrado y `section.soluciones` vacía al final. En Markdown, las soluciones van al final, bajo el título "Soluciones".
+- **Qué pide el examen:** si el usuario no ha dado exámenes ni ha dicho cómo son, no puede estar.
+- **Tabla bien/mal:** columnas Regla, Bien y Mal, sin celdas vacías.
+- **Diagramas:** copia el anexo `assets/diagramas.js` dentro de `<script id="diagramas">…</script>`, antes de `</body>`. Comprueba que el JSON es válido, que cada `de` y `a` existe, que no hay dos nodos en la misma casilla y que la versión en texto nombra todos los nodos. En Markdown, solo la versión en texto.
 - **Examen de problemas:** rehaz a mano dos veces cada cálculo de los ejemplos y las soluciones. Sin el script de gráficas, deja la tabla de datos de cada gráfica.
 - **Tablas en el móvil:** sin `etiquetar_tablas.py`, escribe en cada `<td>` el atributo `data-l` con el texto de la cabecera de su columna.""",
 

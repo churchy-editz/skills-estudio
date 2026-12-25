@@ -12,6 +12,10 @@ Cada sección se maqueta según el tipo de contenido que tiene, no según una pl
 | Clasificación, tipos, jerarquía | Árbol | `ul.arbol` |
 | Causas y consecuencias, mecanismo | Cadena de flechas | `ol.cadena` |
 | Teoría densa para memorizar | Cornell | `div.cornell` |
+| Reglas o convenciones que se suelen romper | Tabla bien / mal | `table.bien-mal` |
+| Diagramas UML, entidad-relación o de flujo | Diagrama técnico | `figure.diagrama` |
+| Lo que cae en el examen (solo con exámenes del usuario) | Qué pide el examen | `.caja.examen` |
+| Ejercicios para el alumno (siempre) | Practica tú | `section.practica` |
 | Asignatura de problemas (examen de ejercicios) | Examen de problemas | `assets/plantilla-problemas.html` |
 
 ## Pasos numerados
@@ -145,18 +149,243 @@ Cuándo: teoría densa sin un orden claro (un tema de filosofía, un bloque de d
 
 En Word: tabla de dos columnas, preguntas a la izquierda con fondo de color, y una última fila a todo el ancho con la síntesis.
 
-## Soluciones plegables
+## Practica tú
 
-Cuándo: ejercicios para practicar ("Practica tú"), si el usuario los pide o la fuente los trae. El enunciado queda a la vista y la solución, dentro de un `<details>` cerrado. Va suelto o dentro de una caja Ejemplo. Los ejercicios resueltos en la hoja (`div.hoja`) no se pliegan.
+Cuándo: siempre, en los tres formatos (teoría, problemas y mixto). Al final del documento o, si tiene varios temas largos, al final de cada tema. De 2 a 4 ejercicios o preguntas, con la solución plegada.
+
+- Si el material trae ejercicios sin resolver, se usan esos. Si no trae, o ya están resueltos en los apuntes, se crean y se marcan como propuestos.
+- En teoría: preguntas que obliguen a razonar (ordenar, explicar un caso, predecir qué pasa si falta algo), no "¿qué es…?". En problemas: el mismo tipo que los resueltos, con otros datos.
+- El enunciado lleva su procedencia y la solución, la suya: un ejercicio del material puede tener una solución propuesta.
+- No cuenta para la extensión.
 
 ```html
-<div class="caja ejemplo"><span class="etiqueta">Ejercicio 1</span>
-  <p>Enunciado.</p>
-  <details><summary>Ver solución</summary><p>…</p></details>
+<section class="practica" id="practica">
+  <h2>Practica tú</h2>
+  <p>Intenta cada uno antes de abrir la solución.</p>
+  <div class="reto">
+    <h3>1. Un paciente sin vitamina K</h3>
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+</section>
+
+<section class="soluciones"><h2>Soluciones</h2></section>
+```
+
+`section.soluciones` va una sola vez, al final del documento, vacía y con su `<h2>`. En pantalla no se ve. Al imprimir, el script de la plantilla copia ahí las soluciones, en página aparte, y las de arriba desaparecen; si el navegador no ejecuta scripts, salen desplegadas debajo de cada ejercicio. Con dos secciones "Practica tú", la segunda cambia el `id` y numera los ejercicios de seguido.
+
+En Word: cada ejercicio con su enunciado y la nota "Solución: al final, en «Soluciones»"; las soluciones, en una sección aparte que empieza en página nueva.
+
+Un `<details>` fuera de "Practica tú" también vale (por ejemplo, una demostración larga). En papel y en Word sale desplegado en su sitio, y si es una solución lleva su procedencia.
+
+## Etiquetas de procedencia
+
+Cuándo: en cada caja Ejemplo, en cada solución (la hoja del formato de problemas y las de "Practica tú") y en cada enunciado de "Practica tú". Dicen de dónde sale, para que el alumno sepa de qué puede fiarse en el examen.
+
+| Etiqueta | Clase | Cuándo |
+|---|---|---|
+| Solución oficial · examen de junio de 2024 | `oficial` | La publicó el profesor o el tribunal, y está en lo que ha dado el usuario. Tras el "·", siempre de dónde sale |
+| Del material | `material` | El ejemplo, el enunciado o la solución están en la fuente. Se puede concretar: "Del material · ejercicio de clase" |
+| Propuesta (no está en el material) | `propuesta` | La ha escrito el asistente: soluciones y ejercicios |
+| Ejemplo añadido | `anadido` | Ejemplo que ha puesto el asistente para explicar algo |
+
+```html
+<div class="caja ejemplo">
+  <span class="etiqueta">Ejemplo</span> <span class="procedencia material">Del material</span>
+  <p>…</p>
+</div>
+<div class="hoja">
+  <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+  <p>…</p>
 </div>
 ```
 
-Se abre con clic, Intro o espacio, sin JS. En papel sale siempre desplegada. En Word: el texto del `summary` y, debajo, la solución entera.
+- Nada se presenta como oficial sin serlo. Con la duda, "Propuesta".
+- Que el enunciado sea de examen no hace oficial la solución: si el usuario solo dio el enunciado, la solución es propuesta.
+- El texto de la etiqueta no cambia, solo lo que va tras el "·".
+
+En Word: una línea en cursiva bajo la etiqueta de la caja.
+
+## Qué pide el examen
+
+Cuándo: SOLO si el usuario aporta exámenes anteriores o cuenta cómo son. Sin exámenes no se pone, ni con un "suele caer".
+
+Va al principio, tras la cabecera y el índice (en el formato de problemas, antes de la tabla de decisión). Dice qué ejercicio o tipo de pregunta cae, cuántos puntos vale y cómo ha cambiado con los años. Una caja por documento.
+
+```html
+<div class="caja examen">
+  <span class="etiqueta">Qué pide el examen</span>
+  <p>El ejercicio 2, siempre: un diagrama de componentes. Desde 2023 lleva una segunda parte.</p>
+  <table>
+    <thead><tr><th>Examen</th><th>Diagrama</th><th>Segunda parte</th></tr></thead>
+    <tbody><tr><th>Junio de 2023</th><td>4 puntos</td><td>Operaciones de una interfaz, 2 puntos</td></tr></tbody>
+  </table>
+</div>
+```
+
+- Una fila por examen. Lo que no se sabe (los puntos, por ejemplo) se deja como "no consta".
+- Si solo hay un examen, no se habla de evolución: "en el de 2024 cayó…".
+- No va en la leyenda ni cuenta para el límite de cajas.
+
+En Word: caja con el color de Dato clave y su tabla dentro.
+
+## Tabla bien / mal
+
+Cuándo: el material tiene reglas o convenciones que se suelen romper (notación, nombres, sintaxis, unidades, redacción, ortografía). No sirve para comparar dos conceptos válidos: eso es la tabla comparativa.
+
+```html
+<table class="bien-mal">
+  <thead><tr><th>Regla</th><th>Bien</th><th>Mal</th></tr></thead>
+  <tbody>
+    <tr><th>La ruta nombra recursos, no acciones</th><td>GET /libros</td><td>GET /verLibros</td></tr>
+  </tbody>
+</table>
+```
+
+- Siempre esas tres columnas, en ese orden. Una regla por fila y un ejemplo corto en cada celda: el mismo caso, bien y mal escrito.
+- El "Mal" es un fallo que alguien cometería, no un disparate. Si el ejemplo no está en la fuente, se dice debajo de la tabla.
+
+En Word: tabla normal con las mismas columnas (sin el fondo verde y rojo; las cabeceras ya lo dicen).
+
+## Diagramas técnicos
+
+Cuándo: la asignatura los usa y el alumno tiene que leerlos o dibujarlos (diseño de software, bases de datos, programación, redes). Si basta con una lista o una cadena de flechas, sobra el diagrama.
+
+El HTML lleva los datos en `data-diagrama` (JSON) y el script de `assets/diagramas.js` dibuja el SVG, sin librerías. No va en las plantillas: al terminar el HTML,
+
+`python scripts/insertar_diagramas.py apuntes-<tema>.html`
+
+lo incrusta si hay diagramas. Sin código, se copia el archivo dentro de `<script id="diagramas">…</script>`, antes de `</body>`.
+
+Cada figura tiene cuatro partes obligatorias: `data-tipo`, `data-diagrama`, `figcaption` (que es también el `aria-label` del SVG) y `details.en-texto`, con una lista o una tabla que nombre todos los elementos y diga cómo se unen.
+
+**Nodos:** `id`, `texto`, `col` y `fila` (la casilla, desde 1; dos nodos no comparten casilla).
+**Enlaces:** `de`, `a` y, opcionales, `tipo`, `texto`, `deTexto` y `aTexto` (lo que va junto a cada extremo: multiplicidades, cardinalidades).
+**Grupos** (opcional): `texto` y `nodos`, un recuadro discontinuo que los rodea.
+Tamaños, recorrido de las líneas y sitio de las etiquetas los calcula el script.
+
+| `data-tipo` | `tipo` de nodo (el primero, por defecto) | Otros campos del nodo | `tipo` de enlace |
+|---|---|---|---|
+| `componentes` | `componente`, `interfaz` (bola) | `estereotipo` | `ofrece` (línea a la bola), `usa` (semicírculo), `dependencia` |
+| `despliegue` | `nodo` (cubo) | `estereotipo`, `artefactos` | `linea`, con el protocolo en `texto` |
+| `clases` | `clase` | `estereotipo`, `atributos`, `metodos` | `linea`, `herencia`, `realizacion`, `composicion`, `agregacion`, `dependencia` |
+| `er` | `entidad`, `relacion` (rombo) | `atributos`, `clave` (los que se subrayan) | `linea`, con la cardinalidad en `deTexto` o `aTexto` |
+| `flujo` | `proceso`, `inicio`, `fin`, `decision`, `datos` | | `flecha`, con "sí" o "no" en `texto` |
+
+En `herencia` y `realizacion`, `de` es la clase hija y `a`, la madre o la interfaz. En `composicion` y `agregacion`, `de` es el todo (donde va el rombo).
+
+Componentes:
+
+```html
+<figure class="diagrama" data-tipo="componentes" data-diagrama='{
+  "nodos": [
+    {"id": "app", "texto": "App", "col": 1, "fila": 1},
+    {"id": "api", "tipo": "interfaz", "texto": "API Pedidos", "col": 2, "fila": 1},
+    {"id": "pedidos", "texto": "Pedidos", "col": 3, "fila": 1}
+  ],
+  "enlaces": [{"de": "app", "a": "api", "tipo": "usa"}, {"de": "pedidos", "a": "api", "tipo": "ofrece"}],
+  "grupos": [{"texto": "Servidor", "nodos": ["pedidos"]}]
+}'>
+  <figcaption>La app usa la API que ofrece Pedidos.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>App</strong>: usa API Pedidos.</li><li><strong>Pedidos</strong> (en el servidor): ofrece API Pedidos.</li></ul>
+  </details>
+</figure>
+```
+
+Despliegue:
+
+```html
+<figure class="diagrama" data-tipo="despliegue" data-diagrama='{
+  "nodos": [
+    {"id": "m", "texto": "Móvil", "estereotipo": "device", "col": 1, "fila": 1, "artefactos": ["app.apk"]},
+    {"id": "s", "texto": "Servidor web", "estereotipo": "server", "col": 2, "fila": 1, "artefactos": ["pedidos.jar"]},
+    {"id": "b", "texto": "Base de datos", "col": 2, "fila": 2}
+  ],
+  "enlaces": [{"de": "m", "a": "s", "texto": "HTTPS"}, {"de": "s", "a": "b", "texto": "TCP/IP"}]
+}'>
+  <figcaption>Dónde se instala cada parte.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>Móvil</strong> (app.apk): habla con Servidor web por HTTPS.</li><li><strong>Servidor web</strong> (pedidos.jar): habla con Base de datos por TCP/IP.</li></ul>
+  </details>
+</figure>
+```
+
+Clases:
+
+```html
+<figure class="diagrama" data-tipo="clases" data-diagrama='{
+  "nodos": [
+    {"id": "u", "texto": "Usuario", "estereotipo": "abstract", "col": 1, "fila": 1, "atributos": ["correo: String"]},
+    {"id": "c", "texto": "Cliente", "col": 1, "fila": 2, "metodos": ["comprar(carrito)"]},
+    {"id": "p", "texto": "Pedido", "col": 2, "fila": 2, "atributos": ["fecha: Date"]},
+    {"id": "l", "texto": "Línea", "col": 2, "fila": 3, "atributos": ["cantidad: int"]}
+  ],
+  "enlaces": [
+    {"de": "c", "a": "u", "tipo": "herencia"},
+    {"de": "c", "a": "p", "texto": "hace", "deTexto": "1", "aTexto": "0..*"},
+    {"de": "p", "a": "l", "tipo": "composicion", "deTexto": "1", "aTexto": "1..*"}
+  ]
+}'>
+  <figcaption>Clases de un pedido.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>Usuario</strong> (abstracta): correo.</li><li><strong>Cliente</strong>: hereda de Usuario; hace de 0 a muchos pedidos.</li><li><strong>Pedido</strong>: fecha; se compone de una o más líneas.</li><li><strong>Línea</strong>: cantidad.</li></ul>
+  </details>
+</figure>
+```
+
+Entidad-relación:
+
+```html
+<figure class="diagrama" data-tipo="er" data-diagrama='{
+  "nodos": [
+    {"id": "c", "texto": "CLIENTE", "col": 1, "fila": 1, "atributos": ["dni", "nombre"], "clave": ["dni"]},
+    {"id": "h", "tipo": "relacion", "texto": "hace", "col": 2, "fila": 1},
+    {"id": "p", "texto": "PEDIDO", "col": 3, "fila": 1, "atributos": ["numero", "fecha"], "clave": ["numero"]}
+  ],
+  "enlaces": [{"de": "c", "a": "h", "deTexto": "1"}, {"de": "h", "a": "p", "aTexto": "N"}]
+}'>
+  <figcaption>Un cliente hace muchos pedidos.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>CLIENTE</strong>: dni (clave), nombre.</li><li><strong>PEDIDO</strong>: numero (clave), fecha.</li><li>CLIENTE hace PEDIDO: 1 a N.</li></ul>
+  </details>
+</figure>
+```
+
+Flujo:
+
+```html
+<figure class="diagrama" data-tipo="flujo" data-diagrama='{
+  "nodos": [
+    {"id": "i", "tipo": "inicio", "texto": "Inicio", "col": 1, "fila": 1},
+    {"id": "n", "tipo": "datos", "texto": "Leer n", "col": 1, "fila": 2},
+    {"id": "q", "tipo": "decision", "texto": "¿n es par?", "col": 1, "fila": 3},
+    {"id": "a", "texto": "Dividir entre 2", "col": 1, "fila": 4},
+    {"id": "b", "texto": "Sumar 1", "col": 2, "fila": 3},
+    {"id": "f", "tipo": "fin", "texto": "Fin", "col": 1, "fila": 5}
+  ],
+  "enlaces": [
+    {"de": "i", "a": "n"}, {"de": "n", "a": "q"}, {"de": "q", "a": "a", "texto": "sí"},
+    {"de": "q", "a": "b", "texto": "no"}, {"de": "a", "a": "f"}, {"de": "b", "a": "f"}
+  ]
+}'>
+  <figcaption>Qué se hace con n según sea par o impar.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ol><li>Inicio. Leer n.</li><li>¿n es par? Sí: Dividir entre 2. No: Sumar 1.</li><li>Fin.</li></ol>
+  </details>
+</figure>
+```
+
+- Mejor alto que ancho: hasta 3 o 4 columnas caben sin desplazar; en el móvil, la figura se desplaza por dentro.
+- Más de unos 12 nodos no se leen: partir en dos diagramas.
+- Un apóstrofo dentro del JSON se escribe `&#39;`, porque el atributo va entre comillas simples.
+- La notación es la del profesor. Si en su material usa otra (Chen, pata de gallo), se dice en el pie qué cambia.
+
+En Word y al imprimir sin scripts: el pie y la versión en texto. Al imprimir con el SVG, la versión en texto se omite.
 
 ## Índice en píldoras
 
@@ -225,9 +454,12 @@ El formato se elige por el tipo de asignatura y de material, no por defecto. Lo 
 
 | Tipo de asignatura | Formato recomendado | Por qué | Ejemplos |
 |---|---|---|---|
-| De teoría o memoria | Los de arriba, según el contenido de cada sección | El examen pide explicar, definir o recitar: la estructura tiene que seguir al contenido | Historia, biología descriptiva, derecho, lengua, filosofía |
-| De problemas o cálculo | Examen de problemas (`assets/plantilla-problemas.html`) | El examen pide elegir un método y aplicarlo: lo que más puntúa es la decisión y la forma de entregar la solución | Matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo |
+| De teoría o memoria | Los de arriba, según el contenido de cada sección; tabla bien / mal si hay normas de redacción, ortografía o cita | El examen pide explicar, definir o recitar: la estructura tiene que seguir al contenido | Historia, biología descriptiva, derecho, lengua, filosofía |
+| De problemas o cálculo | Examen de problemas (`assets/plantilla-problemas.html`), con gráficas; tabla bien / mal para notación y unidades; diagramas de flujo en programación | El examen pide elegir un método y aplicarlo: lo que más puntúa es la decisión y la forma de entregar la solución | Matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo |
 | Mixta | Por secciones, en el mismo documento: teoría con el formato habitual y los bloques de ejercicios con el de problemas | Cada parte se examina de una forma distinta | Bioquímica (rutas y cálculos), bases de datos (teoría y SQL), física con conceptos y problemas |
+| De diseño técnico | Los de arriba, con el diagrama en el centro de cada caso: diagramas técnicos (componentes, despliegue, clases, ER, flujo) y tabla bien / mal para las convenciones | El examen pide dibujar o leer un modelo y justificarlo | Diseño de software, modelado de bases de datos, redes, análisis de sistemas |
+
+En todos: "Practica tú" al final y etiquetas de procedencia en ejemplos y soluciones. "Qué pide el examen", al principio y solo si el usuario aporta exámenes.
 
 Señales para decidir:
 - proporción de fórmulas y de ejercicios resueltos en el material;
@@ -248,18 +480,19 @@ Orden fijo del documento:
    - caja **La idea** (`.caja.idea`): una frase y una analogía cotidiana marcada (`p.analogia`);
    - el porqué de cada fórmula (`p.porque`): por qué ese divisor, ese signo o ese término, y no otro;
    - la fórmula destacada (`p.formula`; varias fórmulas, separadas por espacios dobles);
-   - un ejemplo pequeño con números (`.caja.ejemplo`);
+   - un ejemplo pequeño con números (`.caja.ejemplo`), con su procedencia;
    - tabla resumen del tema (`table.resumen`).
 4. **Ejercicios por tipo** (`article.ejercicio`, con `id` para la navegación), cada uno con:
    - etiqueta (`span.etiqueta-ej`): tema · frecuencia en exámenes anteriores si el usuario los aporta ("cae en 3 de 4 ordinarios") · puntuación si se conoce. Sin exámenes anteriores no hay frecuencia: se escribe "ejercicio de ejemplo", nunca una frecuencia inventada;
    - enunciado en caja (`div.enunciado`), con su origen si es de examen ("Ordinaria 2024");
-   - solución en la **hoja** (`div.hoja`, fondo rayado con margen), escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
+   - solución en la **hoja** (`div.hoja`, fondo rayado con margen), que empieza por su etiqueta de procedencia y va escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
    - caja **Ojo** con el error típico de ese tipo de ejercicio.
 5. **Gráficas**, solo cuando el examen las pida (regiones críticas, x–t, v–t, dispersión, trayectorias): `figure.grafica` con los datos en `data-series` y el SVG lo dibuja el script de la plantilla, sin librerías. Debajo, siempre, la tabla de datos (accesible, imprimible y lo que llega a Word).
    Tres tipos, con `data-tipo` (los dibuja el mismo script; cada uno es una función que devuelve el SVG):
    - `lineas` (por defecto): `data-series='[{"nombre":"A","puntos":[[x,y],…],"relleno":false}]'`. Para x–t, v–t, trayectorias.
    - `dispersion`: solo puntos, `data-puntos='[[x,y],…]'`, y una recta opcional `data-recta='[a,b]'` (y = a + b·x). Para medidas de laboratorio o regresión.
    - `region`: curva con una o dos zonas sombreadas y una marca vertical con etiqueta. La curva sale de una función (`data-f="Math.exp(-x*x/2)"` con `data-desde` y `data-hasta`) o de `data-puntos`; las zonas, de `data-regiones='[[a,b],[c,d]]'`; la marca, de `data-marca='{"x":1.73,"texto":"t = 1,73"}'`. Para regiones críticas, áreas bajo v–t, integrales.
+   Las etiquetas (nombre de cada serie, texto de la marca) las coloca el script donde no pisan curvas, ejes ni rejilla. Mejor cortas: con más de unos 20 caracteres puede no haber hueco.
 
 ```html
 <figure class="grafica" data-tipo="region" data-x="z" data-y="densidad"
@@ -270,8 +503,9 @@ Orden fijo del documento:
 </figure>
 ```
 
-6. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
-7. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
+6. **Practica tú** (`section.practica`): 2-4 ejercicios de los mismos tipos, con otros datos.
+7. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
+8. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
 
 ```html
 <article class="ejercicio" id="e1">
@@ -279,6 +513,7 @@ Orden fijo del documento:
   <h3>1. Encuentro de dos móviles</h3>
   <div class="enunciado"><p>…</p></div>
   <div class="hoja">
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
     <p>x₁ = 20·t     x₂ = 1400 − 15·t</p>
     <figure class="grafica" data-x="t (s)" data-y="x (m)"
             data-series='[{"nombre":"1","puntos":[[0,0],[70,1400]]}]'>

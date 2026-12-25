@@ -15,7 +15,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 BASE = RAIZ / "assets" / "plantilla-base.html"
 PROBLEMAS = RAIZ / "assets" / "plantilla-problemas.html"
-EJEMPLOS = {"apuntes-hemostasia": BASE, "apuntes-transicion": BASE, "apuntes-cinematica": PROBLEMAS}
+EJEMPLOS = {"apuntes-hemostasia": BASE, "apuntes-transicion": BASE, "apuntes-cinematica": PROBLEMAS,
+            "apuntes-biblioteca": BASE}
 COLORES = ("fondo", "texto", "def", "ejemplo", "ojo", "clave")
 TIPOS = ("def", "ejemplo", "ojo", "clave")
 

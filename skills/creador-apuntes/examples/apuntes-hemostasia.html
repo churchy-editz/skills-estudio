@@ -76,7 +76,7 @@ pre { overflow-x: auto; }
 .def, .idea { --c: var(--c-def); }
 .ejemplo { --c: var(--c-ejemplo); }
 .ojo { --c: var(--c-ojo); }
-.clave { --c: var(--c-clave); }
+.clave, .examen { --c: var(--c-clave); }
 
 /* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
 main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
@@ -110,6 +110,11 @@ nav.indice a:target-current:focus-visible, nav.tipos a:target-current:focus-visi
 .caja > :last-child { margin-bottom: 0; }
 .etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
             background: var(--c); color: var(--sobre); }
+/* Procedencia de ejemplos y soluciones: oficial, material, propuesta o anadido */
+.procedencia { display: inline-block; margin-bottom: .5rem; padding: .1rem .7rem; border: 1px solid currentColor; border-radius: 999px;
+               font: 600 .78rem/1.45 var(--ui); background: var(--papel); color: var(--suave); }
+.procedencia.oficial { color: var(--c-def); }
+.etiqueta:has(+ .procedencia) { display: inline-block; margin-right: .4rem; }
 
 .porque { margin: .8rem 0; padding-left: .9rem; border-left: 3px dotted var(--c-clave); font-size: .96rem; }
 .analogia { margin: 1.1rem 0; padding: .8rem 1.1rem; border: 2px dashed color-mix(in srgb, var(--c-def) 45%, var(--papel));
@@ -140,12 +145,31 @@ th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-ali
 thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
 tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
 tbody tr:last-child > * { border-bottom: 0; }
+/* Reglas que se suelen romper: Regla | Bien | Mal */
+table.bien-mal td { background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
+table.bien-mal td:nth-child(2) { --c: var(--c-ejemplo); }
+table.bien-mal td:nth-child(3) { --c: var(--c-ojo); }
 .scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
 
 /* Figuras: tarjeta con el dibujo y su pie */
 figure { margin: 1.1rem 0; padding: 1rem; overflow-x: auto; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
 figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure svg { font-family: var(--ui); }
+figure .rotulo { paint-order: stroke; stroke: var(--papel); stroke-opacity: .8; stroke-width: 4px; stroke-linejoin: round; }
 figcaption { margin-top: .5rem; font-size: .88rem; color: var(--suave); }
+
+/* Diagramas técnicos: los dibuja assets/diagramas.js. En pantallas estrechas se desplazan dentro de la figura */
+figure.diagrama svg { min-width: calc(var(--w) * .8); fill: none; stroke: var(--tinta); stroke-width: 1.5px; }
+figure.diagrama text { fill: var(--tinta); }
+figure.diagrama text:not(.rotulo) { stroke: none; }
+figure.diagrama .nombre { font-weight: 700; }
+figure.diagrama .pk { text-decoration: underline; }
+figure.diagrama .nodo { fill: color-mix(in srgb, var(--c-def) var(--tinte), var(--papel)); stroke: var(--c-def); }
+figure.diagrama .lado { fill: color-mix(in srgb, var(--c-def) 25%, var(--papel)); }
+figure.diagrama .artefacto, figure.diagrama .hueco { fill: var(--papel); }
+figure.diagrama .lleno { fill: var(--tinta); }
+figure.diagrama .grupo { stroke: var(--suave); stroke-dasharray: 3 4; }
+figure.diagrama .punteado { stroke-dasharray: 7 5; }
 
 /* Dentro de otra tarjeta no se repite la sombra */
 .caja table, .caja figure, figure table, details table { box-shadow: none; }
@@ -160,6 +184,12 @@ summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 
                   transform: rotate(-45deg); transition: transform .15s; }
 summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
 details[open] > summary::before { transform: rotate(45deg); }
+
+/* Practica tú: un ejercicio por tarjeta, con la solución plegada. section.soluciones es la copia para el papel */
+.reto { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+.reto > :last-child { margin-bottom: 0; }
+.reto h3 { margin: 0 0 .5rem; }
+section.soluciones { display: none; }
 
 /* Árbol / clasificación */
 ul.arbol, ul.arbol ul { list-style: none; margin: 0; padding: 0; }
@@ -196,7 +226,7 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
                                                background: var(--papel); box-shadow: var(--sombra); }
   table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
   table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
-  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c-def); }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c, var(--c-def)); }
 }
 
 /* Impresión: blanco y negro, sin fondos ni sombras; los <details> salen desplegados */
@@ -216,7 +246,7 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
   h2 { font-size: 15pt; border-bottom-width: 1px; }
   h1, h2, h3, h4, summary { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
-  .caja, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
+  .caja, .reto, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
   .etiqueta, ol.pasos > li::before { background: none; border: 1px solid #000; }
   thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
   tbody th { background: none; }
@@ -224,7 +254,12 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
   .caja, table, figure, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
   .scroll, figure { overflow: visible; }
   details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
-  summary::before { display: none; }
+  summary::before, figure.diagrama:has(svg) .en-texto { display: none; }
+  figure.diagrama svg { min-width: 0; }
+  .reto, .solucion { break-inside: avoid; }
+  /* Las soluciones se imprimen al final. Sin JS no hay copia y salen desplegadas en su sitio. */
+  section.soluciones:has(.solucion) { display: block; break-before: page; }
+  body:has(.solucion) .reto > details { display: none; }
 }
 </style>
 </head>
@@ -244,6 +279,7 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
 <nav class="tipos" aria-label="Secciones">
   <a href="#fases">Las cuatro fases</a>
   <a href="#cadena">La cadena de la coagulación</a>
+  <a href="#practica">Practica tú</a>
 </nav>
 
 <div class="caja def">
@@ -280,9 +316,53 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
 </div>
 <p>La antitrombina y la proteína C la frenan fuera de la herida.</p>
 <div class="caja ejemplo">
-  <span class="etiqueta">Ejemplo</span>
+  <span class="etiqueta">Ejemplo</span> <span class="procedencia material">Del material</span>
   <p><strong>Hemofilia A:</strong> sin factor VIII, heridas pequeñas sangran mucho rato.</p>
 </div>
+
+<section class="practica" id="practica">
+  <h2>Practica tú</h2>
+  <p>Intenta cada uno antes de abrir la solución.</p>
+
+  <div class="reto">
+    <h3>1. Ordena el proceso</h3>
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+    <p>Ordena: red de fibrina, tapón plaquetario, plasmina, vasoconstricción. ¿Cuál es la hemostasia primaria?</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+      <p>Vasoconstricción → tapón plaquetario → red de fibrina → plasmina. La primaria acaba con el tapón plaquetario; la red de fibrina ya es la secundaria.</p>
+    </details>
+  </div>
+
+  <div class="reto">
+    <h3>2. Un paciente sin vitamina K</h3>
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+    <p>Tiene plaquetas normales y sangra más de lo habitual. ¿Qué fase falla y por qué?</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+      <p>La coagulación. Sin vitamina K, el hígado no fabrica los factores II, VII, IX y X, y la cadena se queda sin piezas. El tapón plaquetario se forma, pero no se refuerza.</p>
+    </details>
+  </div>
+</section>
+
+<section class="soluciones"><h2>Soluciones</h2></section>
 </main>
+<script>
+/* Practica tú: copia cada solución plegada en section.soluciones, que solo se ve al imprimir. */
+if (typeof document !== "undefined") addEventListener("load", function () {
+  var destino = document.querySelector("section.soluciones");
+  if (destino) document.querySelectorAll(".practica .reto").forEach(function (reto) {
+    var solucion = reto.querySelector("details");
+    if (!solucion) return;
+    var copia = document.createElement("article"), titulo = document.createElement("h3");
+    copia.className = "solucion";
+    titulo.textContent = reto.querySelector("h3").textContent;
+    copia.append(titulo);
+    Array.prototype.forEach.call(solucion.children, function (n) { if (n.tagName !== "SUMMARY") copia.append(n.cloneNode(true)); });
+    copia.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    destino.append(copia);
+  });
+});
+</script>
 </body>
 </html>

@@ -19,10 +19,16 @@ Versión corta de la skill, para el campo de instrucciones. Las reglas completas
    - conceptos que se confunden → tabla comparativa;
    - clasificación → árbol;
    - causas y consecuencias encadenadas → cadena de flechas;
-   - teoría densa para memorizar → Cornell.
+   - teoría densa para memorizar → Cornell;
+   - reglas que se suelen romper (notación, nombres, sintaxis, redacción) → tabla Regla / Bien / Mal;
+   - UML, entidad-relación o flujo, si la asignatura los usa → diagrama SVG (`figure.diagrama`, con el motor `diagramas.js` del portable completo), con pie y versión en texto.
    Un tema puede mezclar varias. Si dos temas distintos acaban con el mismo esqueleto, rehaz la estructura.
    Solo si la asignatura es de problemas o cálculo (matemáticas, estadística, física, química de cálculos…), usa el formato **examen de problemas** (`plantilla-problemas.html`, en el portable completo): tabla de decisión "qué método según los datos", navegación por tipo de ejercicio, teoría (la idea con analogía → porqué → fórmula → ejemplo → tabla resumen), ejercicios resueltos en hoja con resultado, conclusión y caja Ojo, gráficas SVG si el examen las pide y checklist "Antes de entregar". Teoría o memoria: formatos de arriba. Mixta: cada sección con el suyo. Si no está claro, añade a la pregunta de extensión "¿Es más de teoría, de problemas o mixta?". Frecuencias ("cae en 3 de 4") y puntuaciones solo con exámenes del usuario; "Plan de hoy" solo si da fecha y tiempo. Recalcula cada resultado.
-5. Escribe, haz la autorrevisión y entrega.
+5. En todos los formatos:
+   - **Practica tú**, al final: 2-4 ejercicios con la solución plegada (`<details>`). Los del material si los trae sin resolver; si no, creados y marcados como propuestos. En papel, Word y Markdown, las soluciones van al final, aparte.
+   - **Procedencia** en cada ejemplo y cada solución: "Solución oficial · de qué examen o de quién", "Del material", "Propuesta (no está en el material)" o "Ejemplo añadido". Nada es oficial sin serlo.
+   - **Qué pide el examen**, caja al principio solo si el usuario aporta exámenes o dice cómo son: qué cae, puntos y cómo ha cambiado. Sin exámenes, se omite.
+6. Escribe, haz la autorrevisión y entrega.
 
 ## Reglas duras
 
@@ -38,7 +44,7 @@ Versión corta de la skill, para el campo de instrucciones. Las reglas completas
 - **Word:** si puedes ejecutar código y tienes el script de la skill, genera también el DOCX. Si no, entrega el HTML y di que se abre con Word y se guarda como .docx con "Guardar como".
 - **Sin archivos:** Markdown con la misma estructura; cada caja como cita que empieza por su etiqueta en negrita (`> **Ojo.** …`).
 - **Más de 30 páginas:** trabaja por bloques de 10-15 páginas y únelos en un solo documento con un índice al principio.
-- Termina con una sola línea que ofrezca más: glosario, preguntas de autoevaluación, regla mnemotécnica, diagrama o un test.
+- Termina con una sola línea que ofrezca más: glosario, más ejercicios, regla mnemotécnica o un test.
 
 ## Comprobaciones antes de entregar
 
@@ -48,3 +54,4 @@ Versión corta de la skill, para el campo de instrucciones. Las reglas completas
 4. ¿Suena a IA? Busca las muletillas prohibidas frase a frase.
 5. ¿La estructura sigue al contenido o es genérica?
 6. ¿Hay como mucho 3-4 cajas por página y todas llevan etiqueta?
+7. ¿Hay "Practica tú" y cada ejemplo y solución lleva una procedencia que puedes señalar en el material?

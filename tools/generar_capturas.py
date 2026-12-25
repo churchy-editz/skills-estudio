@@ -6,6 +6,7 @@ Uso:
 
 Capturas (PNG optimizado con Pillow si está instalado, máx. 300 KB):
   apuntes-hemostasia.png, apuntes-transicion.png  parte superior de los dos HTML
+  apuntes-biblioteca.png  el caso con su diagrama de componentes
   apuntes-cinematica.png  un ejercicio del formato examen de problemas, con el índice fijo
   test-pregunta.png    una pregunta respondida, con la explicación visible
   test-resultado.png   la pantalla final con nota y desglose por sección
@@ -286,19 +287,23 @@ def main(argv: list[str]) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         # Headless captura mal una página ya desplazada (y el scroll suave la deja a medias): va en un iframe.
-        (tmp / "cinematica.html").write_text(
-            (RAIZ / "skills/creador-apuntes/examples/apuntes-cinematica.html").read_text(encoding="utf-8")
-            .replace("scroll-behavior: smooth", "scroll-behavior: auto"), encoding="utf-8")
-        marco = tmp / "marco-cinematica.html"
-        marco.write_text('<!doctype html><body style="margin:0"><iframe src="cinematica.html#e2" '
-                         'style="display:block;border:0;width:1000px;height:1250px"></iframe>', encoding="utf-8")
+        def marco(ejemplo: str, ancla: str, alto: int) -> Path:
+            (tmp / f"{ejemplo}.html").write_text(
+                (RAIZ / f"skills/creador-apuntes/examples/apuntes-{ejemplo}.html").read_text(encoding="utf-8")
+                .replace("scroll-behavior: smooth", "scroll-behavior: auto"), encoding="utf-8")
+            pagina = tmp / f"marco-{ejemplo}.html"
+            pagina.write_text(f'<!doctype html><body style="margin:0"><iframe src="{ejemplo}.html#{ancla}" '
+                              f'style="display:block;border:0;width:1000px;height:{alto}px"></iframe>', encoding="utf-8")
+            return pagina
+
         trabajos = [
             # (página, archivo, ancho, alto, escala, ancla, recortar)
             (RAIZ / "skills/creador-apuntes/examples/apuntes-hemostasia.html", "apuntes-hemostasia.png",
              ESTRECHO, 900, 2, "", False),
             (RAIZ / "skills/creador-apuntes/examples/apuntes-transicion.html", "apuntes-transicion.png",
              ESTRECHO, 900, 2, "", False),
-            (marco, "apuntes-cinematica.png", 1000, 1250, 1, "", False),
+            (marco("cinematica", "e2", 1250), "apuntes-cinematica.png", 1000, 1250, 1, "", False),
+            (marco("biblioteca", "caso", 850), "apuntes-biblioteca.png", 1000, 850, 1, "", False),
         ]
 
         fuente = (RAIZ / "skills/creador-tests/examples/test-hemostasia.html").read_text(encoding="utf-8")

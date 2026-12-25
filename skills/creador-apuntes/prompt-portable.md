@@ -49,13 +49,14 @@ La última línea solo se añade si el tipo de asignatura no está claro (secci�
 - Si ya indicó la extensión, no preguntar.
 - Si no responde o dice "da igual", usar la estándar.
 - Oposiciones o normativa: añadir a la pregunta que por debajo del 25 % pueden quedar fuera artículos evaluables.
-- Objetivo = palabras del original × porcentaje, con margen de ±15 %. No cuentan la leyenda, las etiquetas de las cajas ni el índice.
+- Objetivo = palabras del original × porcentaje, con margen de ±15 %. No cuentan la leyenda, las etiquetas de las cajas, el índice, "Practica tú" ni la versión en texto de los diagramas.
 
 ### 4. Salida
 
 Generar siempre dos archivos con el mismo contenido (`<tema>` en minúsculas, con guiones y sin tildes):
 
 1. `apuntes-<tema>.html`: partir de el anexo `plantilla-base.html` (o de el anexo `plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. El diseño ya viene hecho (cabecera en banda, índice en píldoras, tarjetas, modo oscuro e impresión en blanco y negro): se cambia la paleta y se escribe el contenido, sin añadir CSS.
+   Si hay diagramas técnicos (sección 6), `python scripts/insertar_diagramas.py apuntes-<tema>.html` incrusta el script que los dibuja.
    Al terminarlo, `python scripts/etiquetar_tablas.py apuntes-<tema>.html` escribe en cada `<td>` la cabecera de su columna (`data-l`), para que en el móvil cada fila se lea como tarjeta. Sin código, se escribe a mano.
 2. `apuntes-<tema>.docx`: generarlo desde el HTML con
    `python scripts/html_a_docx.py apuntes-<tema>.html apuntes-<tema>.docx`
@@ -87,8 +88,16 @@ Decidir la forma sección a sección según el tipo de contenido. El HTML, el CS
 | una clasificación | árbol (`ul.arbol`) |
 | causas y consecuencias encadenadas | cadena de flechas (`ol.cadena`) |
 | teoría densa para memorizar | Cornell (`div.cornell`) |
+| reglas o convenciones que se suelen romper (notación, nombres, sintaxis, redacción) | tabla Regla / Bien / Mal (`table.bien-mal`) |
+| UML, entidad-relación o diagramas de flujo, si la asignatura los usa | diagrama técnico (`figure.diagrama`), siempre con pie y versión en texto |
 
 Un tema puede mezclar varias. Si dos temas distintos acaban con el mismo esqueleto, se está aplicando una plantilla: rehacer la estructura.
+
+#### En todos los formatos
+
+- **Practica tú** (`section.practica`), al final del documento o de cada tema largo: 2-4 ejercicios o preguntas con la solución plegada. Los del material, si los trae sin resolver; si no, creados y marcados como propuestos. Al imprimir y en Word, las soluciones van al final, en una sección aparte.
+- **Procedencia** (`span.procedencia`), en cada ejemplo y cada solución: "Solución oficial · de dónde sale", "Del material", "Propuesta (no está en el material)" o "Ejemplo añadido". Nada se presenta como oficial sin serlo.
+- **Qué pide el examen** (`.caja.examen`), al principio y solo si el usuario aporta exámenes anteriores o dice cómo son: qué cae, cuántos puntos y cómo ha cambiado. Sin exámenes, se omite.
 
 #### Asignaturas de problemas
 
@@ -112,7 +121,7 @@ Escribir como un buen compañero que explica bien. Lista de prohibiciones y ejem
 ### 8. Fidelidad a la fuente
 
 - No inventar nada que no esté en la fuente: ni datos, ni fechas, ni ejemplos presentados como del temario.
-- Las analogías y los ejemplos que añada el asistente se marcan como tales.
+- Las analogías y los ejemplos que añada el asistente se marcan como tales; las soluciones que no estén en la fuente, como propuestas (sección 6).
 - Si la fuente tiene una errata, una contradicción o un dato dudoso: caja Ojo con la palabra "verificar" y qué hay que comprobar.
 
 ### 9. Documentos largos
@@ -121,7 +130,9 @@ Más de 30 páginas: trabajar por secciones (capítulos o bloques de 10-15 pági
 
 ### 10. Autorrevisión antes de entregar
 
-Comprobar y corregir lo que falle:
+`python scripts/revisar_apuntes.py apuntes-<tema>.html` comprueba la procedencia, "Practica tú", la caja del examen, las tablas bien/mal y los diagramas. Con `--examenes` solo si el usuario ha aportado exámenes o ha dicho cómo son. Corregir hasta que diga OK, y después generar el DOCX.
+
+Lo que el script no ve, a mano:
 1. ¿Falta algún concepto evaluable? Recorrer los títulos, las negritas y las definiciones de la fuente.
 2. ¿Hay algo inventado? Cada dato tiene que poder señalarse en la fuente.
 3. ¿Se respeta la extensión? Contar las palabras (sin leyenda ni etiquetas) y compararlas con el objetivo ±15 %.
@@ -129,21 +140,27 @@ Comprobar y corregir lo que falle:
 5. ¿La estructura sigue al contenido o es genérica?
 6. ¿Hay como mucho 3-4 cajas por página y todas llevan etiqueta?
 7. Formato de problemas: ¿cada resultado está recalculado y ninguna frecuencia o puntuación es inventada?
+8. ¿Cada etiqueta de procedencia dice la verdad? "Oficial" y "Del material" tienen que poder señalarse en lo que dio el usuario.
 
 ### 11. Entrega
 
-Dar las rutas de los dos archivos. Sin extras por defecto. Terminar con una sola línea que ofrezca más, por ejemplo:
-"Si te sirve, puedo añadir un glosario, preguntas de autoevaluación, una regla mnemotécnica o un diagrama, o convertir esto en un test con creador-tests."
+Dar las rutas de los dos archivos. Sin más extras que los de la sección 6. Terminar con una sola línea que ofrezca más, por ejemplo:
+"Si te sirve, puedo añadir un glosario, más ejercicios o una regla mnemotécnica, o convertir esto en un test con creador-tests."
 
 ## Si no puedes ejecutar código
 
-Esta skill no tiene validador automático; `scripts/html_a_docx.py` convierte el HTML en Word y `scripts/etiquetar_tablas.py` añade `data-l` a las celdas.
+`scripts/revisar_apuntes.py` revisa los apuntes, `scripts/html_a_docx.py` convierte el HTML en Word, `scripts/etiquetar_tablas.py` añade `data-l` a las celdas y `scripts/insertar_diagramas.py` incrusta el motor de los diagramas. Sin código:
 
 - **Sin ejecutar código:** entrega solo el HTML, partiendo de la plantilla del anexo `assets/plantilla-base.html`, y di que se abre con Word y se guarda como .docx con "Guardar como".
 - **Sin poder crear archivos:** entrega Markdown con la misma estructura. Cada caja va como cita que empieza por su etiqueta en negrita (`> **Ojo.** …`).
 - **Extensión:** cuenta a mano las palabras de los apuntes, sin la leyenda ni las etiquetas, y compáralas con el objetivo (±15 %).
 - **Cajas:** como mucho 3-4 por cada ~500 palabras, y todas con su etiqueta de texto.
 - **Tono:** repasa la lista de prohibiciones del anexo `tono.md` frase a frase.
+- **Procedencia:** recorre una a una las cajas Ejemplo, las hojas de solución y los ejercicios de "Practica tú" (enunciado y solución). Cada uno lleva su etiqueta, y "Solución oficial" dice de qué examen o de quién es. Si no puedes señalar en el material de dónde sale, es "Propuesta".
+- **Practica tú:** de 2 a 4 ejercicios, con la solución en un `<details>` cerrado y `section.soluciones` vacía al final. En Markdown, las soluciones van al final, bajo el título "Soluciones".
+- **Qué pide el examen:** si el usuario no ha dado exámenes ni ha dicho cómo son, no puede estar.
+- **Tabla bien/mal:** columnas Regla, Bien y Mal, sin celdas vacías.
+- **Diagramas:** copia el anexo `assets/diagramas.js` dentro de `<script id="diagramas">…</script>`, antes de `</body>`. Comprueba que el JSON es válido, que cada `de` y `a` existe, que no hay dos nodos en la misma casilla y que la versión en texto nombra todos los nodos. En Markdown, solo la versión en texto.
 - **Examen de problemas:** rehaz a mano dos veces cada cálculo de los ejemplos y las soluciones. Sin el script de gráficas, deja la tabla de datos de cada gráfica.
 - **Tablas en el móvil:** sin `etiquetar_tablas.py`, escribe en cada `<td>` el atributo `data-l` con el texto de la cabecera de su columna.
 
@@ -165,6 +182,10 @@ Cada sección se maqueta según el tipo de contenido que tiene, no según una pl
 | Clasificación, tipos, jerarquía | Árbol | `ul.arbol` |
 | Causas y consecuencias, mecanismo | Cadena de flechas | `ol.cadena` |
 | Teoría densa para memorizar | Cornell | `div.cornell` |
+| Reglas o convenciones que se suelen romper | Tabla bien / mal | `table.bien-mal` |
+| Diagramas UML, entidad-relación o de flujo | Diagrama técnico | `figure.diagrama` |
+| Lo que cae en el examen (solo con exámenes del usuario) | Qué pide el examen | `.caja.examen` |
+| Ejercicios para el alumno (siempre) | Practica tú | `section.practica` |
 | Asignatura de problemas (examen de ejercicios) | Examen de problemas | el anexo `plantilla-problemas.html` |
 
 #### Pasos numerados
@@ -298,18 +319,243 @@ Cuándo: teoría densa sin un orden claro (un tema de filosofía, un bloque de d
 
 En Word: tabla de dos columnas, preguntas a la izquierda con fondo de color, y una última fila a todo el ancho con la síntesis.
 
-#### Soluciones plegables
+#### Practica tú
 
-Cuándo: ejercicios para practicar ("Practica tú"), si el usuario los pide o la fuente los trae. El enunciado queda a la vista y la solución, dentro de un `<details>` cerrado. Va suelto o dentro de una caja Ejemplo. Los ejercicios resueltos en la hoja (`div.hoja`) no se pliegan.
+Cuándo: siempre, en los tres formatos (teoría, problemas y mixto). Al final del documento o, si tiene varios temas largos, al final de cada tema. De 2 a 4 ejercicios o preguntas, con la solución plegada.
+
+- Si el material trae ejercicios sin resolver, se usan esos. Si no trae, o ya están resueltos en los apuntes, se crean y se marcan como propuestos.
+- En teoría: preguntas que obliguen a razonar (ordenar, explicar un caso, predecir qué pasa si falta algo), no "¿qué es…?". En problemas: el mismo tipo que los resueltos, con otros datos.
+- El enunciado lleva su procedencia y la solución, la suya: un ejercicio del material puede tener una solución propuesta.
+- No cuenta para la extensión.
 
 ```html
-<div class="caja ejemplo"><span class="etiqueta">Ejercicio 1</span>
-  <p>Enunciado.</p>
-  <details><summary>Ver solución</summary><p>…</p></details>
+<section class="practica" id="practica">
+  <h2>Practica tú</h2>
+  <p>Intenta cada uno antes de abrir la solución.</p>
+  <div class="reto">
+    <h3>1. Un paciente sin vitamina K</h3>
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+</section>
+
+<section class="soluciones"><h2>Soluciones</h2></section>
+```
+
+`section.soluciones` va una sola vez, al final del documento, vacía y con su `<h2>`. En pantalla no se ve. Al imprimir, el script de la plantilla copia ahí las soluciones, en página aparte, y las de arriba desaparecen; si el navegador no ejecuta scripts, salen desplegadas debajo de cada ejercicio. Con dos secciones "Practica tú", la segunda cambia el `id` y numera los ejercicios de seguido.
+
+En Word: cada ejercicio con su enunciado y la nota "Solución: al final, en «Soluciones»"; las soluciones, en una sección aparte que empieza en página nueva.
+
+Un `<details>` fuera de "Practica tú" también vale (por ejemplo, una demostración larga). En papel y en Word sale desplegado en su sitio, y si es una solución lleva su procedencia.
+
+#### Etiquetas de procedencia
+
+Cuándo: en cada caja Ejemplo, en cada solución (la hoja del formato de problemas y las de "Practica tú") y en cada enunciado de "Practica tú". Dicen de dónde sale, para que el alumno sepa de qué puede fiarse en el examen.
+
+| Etiqueta | Clase | Cuándo |
+|---|---|---|
+| Solución oficial · examen de junio de 2024 | `oficial` | La publicó el profesor o el tribunal, y está en lo que ha dado el usuario. Tras el "·", siempre de dónde sale |
+| Del material | `material` | El ejemplo, el enunciado o la solución están en la fuente. Se puede concretar: "Del material · ejercicio de clase" |
+| Propuesta (no está en el material) | `propuesta` | La ha escrito el asistente: soluciones y ejercicios |
+| Ejemplo añadido | `anadido` | Ejemplo que ha puesto el asistente para explicar algo |
+
+```html
+<div class="caja ejemplo">
+  <span class="etiqueta">Ejemplo</span> <span class="procedencia material">Del material</span>
+  <p>…</p>
+</div>
+<div class="hoja">
+  <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+  <p>…</p>
 </div>
 ```
 
-Se abre con clic, Intro o espacio, sin JS. En papel sale siempre desplegada. En Word: el texto del `summary` y, debajo, la solución entera.
+- Nada se presenta como oficial sin serlo. Con la duda, "Propuesta".
+- Que el enunciado sea de examen no hace oficial la solución: si el usuario solo dio el enunciado, la solución es propuesta.
+- El texto de la etiqueta no cambia, solo lo que va tras el "·".
+
+En Word: una línea en cursiva bajo la etiqueta de la caja.
+
+#### Qué pide el examen
+
+Cuándo: SOLO si el usuario aporta exámenes anteriores o cuenta cómo son. Sin exámenes no se pone, ni con un "suele caer".
+
+Va al principio, tras la cabecera y el índice (en el formato de problemas, antes de la tabla de decisión). Dice qué ejercicio o tipo de pregunta cae, cuántos puntos vale y cómo ha cambiado con los años. Una caja por documento.
+
+```html
+<div class="caja examen">
+  <span class="etiqueta">Qué pide el examen</span>
+  <p>El ejercicio 2, siempre: un diagrama de componentes. Desde 2023 lleva una segunda parte.</p>
+  <table>
+    <thead><tr><th>Examen</th><th>Diagrama</th><th>Segunda parte</th></tr></thead>
+    <tbody><tr><th>Junio de 2023</th><td>4 puntos</td><td>Operaciones de una interfaz, 2 puntos</td></tr></tbody>
+  </table>
+</div>
+```
+
+- Una fila por examen. Lo que no se sabe (los puntos, por ejemplo) se deja como "no consta".
+- Si solo hay un examen, no se habla de evolución: "en el de 2024 cayó…".
+- No va en la leyenda ni cuenta para el límite de cajas.
+
+En Word: caja con el color de Dato clave y su tabla dentro.
+
+#### Tabla bien / mal
+
+Cuándo: el material tiene reglas o convenciones que se suelen romper (notación, nombres, sintaxis, unidades, redacción, ortografía). No sirve para comparar dos conceptos válidos: eso es la tabla comparativa.
+
+```html
+<table class="bien-mal">
+  <thead><tr><th>Regla</th><th>Bien</th><th>Mal</th></tr></thead>
+  <tbody>
+    <tr><th>La ruta nombra recursos, no acciones</th><td>GET /libros</td><td>GET /verLibros</td></tr>
+  </tbody>
+</table>
+```
+
+- Siempre esas tres columnas, en ese orden. Una regla por fila y un ejemplo corto en cada celda: el mismo caso, bien y mal escrito.
+- El "Mal" es un fallo que alguien cometería, no un disparate. Si el ejemplo no está en la fuente, se dice debajo de la tabla.
+
+En Word: tabla normal con las mismas columnas (sin el fondo verde y rojo; las cabeceras ya lo dicen).
+
+#### Diagramas técnicos
+
+Cuándo: la asignatura los usa y el alumno tiene que leerlos o dibujarlos (diseño de software, bases de datos, programación, redes). Si basta con una lista o una cadena de flechas, sobra el diagrama.
+
+El HTML lleva los datos en `data-diagrama` (JSON) y el script de el anexo `diagramas.js` dibuja el SVG, sin librerías. No va en las plantillas: al terminar el HTML,
+
+`python scripts/insertar_diagramas.py apuntes-<tema>.html`
+
+lo incrusta si hay diagramas. Sin código, se copia el archivo dentro de `<script id="diagramas">…</script>`, antes de `</body>`.
+
+Cada figura tiene cuatro partes obligatorias: `data-tipo`, `data-diagrama`, `figcaption` (que es también el `aria-label` del SVG) y `details.en-texto`, con una lista o una tabla que nombre todos los elementos y diga cómo se unen.
+
+**Nodos:** `id`, `texto`, `col` y `fila` (la casilla, desde 1; dos nodos no comparten casilla).
+**Enlaces:** `de`, `a` y, opcionales, `tipo`, `texto`, `deTexto` y `aTexto` (lo que va junto a cada extremo: multiplicidades, cardinalidades).
+**Grupos** (opcional): `texto` y `nodos`, un recuadro discontinuo que los rodea.
+Tamaños, recorrido de las líneas y sitio de las etiquetas los calcula el script.
+
+| `data-tipo` | `tipo` de nodo (el primero, por defecto) | Otros campos del nodo | `tipo` de enlace |
+|---|---|---|---|
+| `componentes` | `componente`, `interfaz` (bola) | `estereotipo` | `ofrece` (línea a la bola), `usa` (semicírculo), `dependencia` |
+| `despliegue` | `nodo` (cubo) | `estereotipo`, `artefactos` | `linea`, con el protocolo en `texto` |
+| `clases` | `clase` | `estereotipo`, `atributos`, `metodos` | `linea`, `herencia`, `realizacion`, `composicion`, `agregacion`, `dependencia` |
+| `er` | `entidad`, `relacion` (rombo) | `atributos`, `clave` (los que se subrayan) | `linea`, con la cardinalidad en `deTexto` o `aTexto` |
+| `flujo` | `proceso`, `inicio`, `fin`, `decision`, `datos` | | `flecha`, con "sí" o "no" en `texto` |
+
+En `herencia` y `realizacion`, `de` es la clase hija y `a`, la madre o la interfaz. En `composicion` y `agregacion`, `de` es el todo (donde va el rombo).
+
+Componentes:
+
+```html
+<figure class="diagrama" data-tipo="componentes" data-diagrama='{
+  "nodos": [
+    {"id": "app", "texto": "App", "col": 1, "fila": 1},
+    {"id": "api", "tipo": "interfaz", "texto": "API Pedidos", "col": 2, "fila": 1},
+    {"id": "pedidos", "texto": "Pedidos", "col": 3, "fila": 1}
+  ],
+  "enlaces": [{"de": "app", "a": "api", "tipo": "usa"}, {"de": "pedidos", "a": "api", "tipo": "ofrece"}],
+  "grupos": [{"texto": "Servidor", "nodos": ["pedidos"]}]
+}'>
+  <figcaption>La app usa la API que ofrece Pedidos.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>App</strong>: usa API Pedidos.</li><li><strong>Pedidos</strong> (en el servidor): ofrece API Pedidos.</li></ul>
+  </details>
+</figure>
+```
+
+Despliegue:
+
+```html
+<figure class="diagrama" data-tipo="despliegue" data-diagrama='{
+  "nodos": [
+    {"id": "m", "texto": "Móvil", "estereotipo": "device", "col": 1, "fila": 1, "artefactos": ["app.apk"]},
+    {"id": "s", "texto": "Servidor web", "estereotipo": "server", "col": 2, "fila": 1, "artefactos": ["pedidos.jar"]},
+    {"id": "b", "texto": "Base de datos", "col": 2, "fila": 2}
+  ],
+  "enlaces": [{"de": "m", "a": "s", "texto": "HTTPS"}, {"de": "s", "a": "b", "texto": "TCP/IP"}]
+}'>
+  <figcaption>Dónde se instala cada parte.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>Móvil</strong> (app.apk): habla con Servidor web por HTTPS.</li><li><strong>Servidor web</strong> (pedidos.jar): habla con Base de datos por TCP/IP.</li></ul>
+  </details>
+</figure>
+```
+
+Clases:
+
+```html
+<figure class="diagrama" data-tipo="clases" data-diagrama='{
+  "nodos": [
+    {"id": "u", "texto": "Usuario", "estereotipo": "abstract", "col": 1, "fila": 1, "atributos": ["correo: String"]},
+    {"id": "c", "texto": "Cliente", "col": 1, "fila": 2, "metodos": ["comprar(carrito)"]},
+    {"id": "p", "texto": "Pedido", "col": 2, "fila": 2, "atributos": ["fecha: Date"]},
+    {"id": "l", "texto": "Línea", "col": 2, "fila": 3, "atributos": ["cantidad: int"]}
+  ],
+  "enlaces": [
+    {"de": "c", "a": "u", "tipo": "herencia"},
+    {"de": "c", "a": "p", "texto": "hace", "deTexto": "1", "aTexto": "0..*"},
+    {"de": "p", "a": "l", "tipo": "composicion", "deTexto": "1", "aTexto": "1..*"}
+  ]
+}'>
+  <figcaption>Clases de un pedido.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>Usuario</strong> (abstracta): correo.</li><li><strong>Cliente</strong>: hereda de Usuario; hace de 0 a muchos pedidos.</li><li><strong>Pedido</strong>: fecha; se compone de una o más líneas.</li><li><strong>Línea</strong>: cantidad.</li></ul>
+  </details>
+</figure>
+```
+
+Entidad-relación:
+
+```html
+<figure class="diagrama" data-tipo="er" data-diagrama='{
+  "nodos": [
+    {"id": "c", "texto": "CLIENTE", "col": 1, "fila": 1, "atributos": ["dni", "nombre"], "clave": ["dni"]},
+    {"id": "h", "tipo": "relacion", "texto": "hace", "col": 2, "fila": 1},
+    {"id": "p", "texto": "PEDIDO", "col": 3, "fila": 1, "atributos": ["numero", "fecha"], "clave": ["numero"]}
+  ],
+  "enlaces": [{"de": "c", "a": "h", "deTexto": "1"}, {"de": "h", "a": "p", "aTexto": "N"}]
+}'>
+  <figcaption>Un cliente hace muchos pedidos.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ul><li><strong>CLIENTE</strong>: dni (clave), nombre.</li><li><strong>PEDIDO</strong>: numero (clave), fecha.</li><li>CLIENTE hace PEDIDO: 1 a N.</li></ul>
+  </details>
+</figure>
+```
+
+Flujo:
+
+```html
+<figure class="diagrama" data-tipo="flujo" data-diagrama='{
+  "nodos": [
+    {"id": "i", "tipo": "inicio", "texto": "Inicio", "col": 1, "fila": 1},
+    {"id": "n", "tipo": "datos", "texto": "Leer n", "col": 1, "fila": 2},
+    {"id": "q", "tipo": "decision", "texto": "¿n es par?", "col": 1, "fila": 3},
+    {"id": "a", "texto": "Dividir entre 2", "col": 1, "fila": 4},
+    {"id": "b", "texto": "Sumar 1", "col": 2, "fila": 3},
+    {"id": "f", "tipo": "fin", "texto": "Fin", "col": 1, "fila": 5}
+  ],
+  "enlaces": [
+    {"de": "i", "a": "n"}, {"de": "n", "a": "q"}, {"de": "q", "a": "a", "texto": "sí"},
+    {"de": "q", "a": "b", "texto": "no"}, {"de": "a", "a": "f"}, {"de": "b", "a": "f"}
+  ]
+}'>
+  <figcaption>Qué se hace con n según sea par o impar.</figcaption>
+  <details class="en-texto"><summary>El diagrama en texto</summary>
+    <ol><li>Inicio. Leer n.</li><li>¿n es par? Sí: Dividir entre 2. No: Sumar 1.</li><li>Fin.</li></ol>
+  </details>
+</figure>
+```
+
+- Mejor alto que ancho: hasta 3 o 4 columnas caben sin desplazar; en el móvil, la figura se desplaza por dentro.
+- Más de unos 12 nodos no se leen: partir en dos diagramas.
+- Un apóstrofo dentro del JSON se escribe `&#39;`, porque el atributo va entre comillas simples.
+- La notación es la del profesor. Si en su material usa otra (Chen, pata de gallo), se dice en el pie qué cambia.
+
+En Word y al imprimir sin scripts: el pie y la versión en texto. Al imprimir con el SVG, la versión en texto se omite.
 
 #### Índice en píldoras
 
@@ -378,9 +624,12 @@ El formato se elige por el tipo de asignatura y de material, no por defecto. Lo 
 
 | Tipo de asignatura | Formato recomendado | Por qué | Ejemplos |
 |---|---|---|---|
-| De teoría o memoria | Los de arriba, según el contenido de cada sección | El examen pide explicar, definir o recitar: la estructura tiene que seguir al contenido | Historia, biología descriptiva, derecho, lengua, filosofía |
-| De problemas o cálculo | Examen de problemas (el anexo `plantilla-problemas.html`) | El examen pide elegir un método y aplicarlo: lo que más puntúa es la decisión y la forma de entregar la solución | Matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo |
+| De teoría o memoria | Los de arriba, según el contenido de cada sección; tabla bien / mal si hay normas de redacción, ortografía o cita | El examen pide explicar, definir o recitar: la estructura tiene que seguir al contenido | Historia, biología descriptiva, derecho, lengua, filosofía |
+| De problemas o cálculo | Examen de problemas (el anexo `plantilla-problemas.html`), con gráficas; tabla bien / mal para notación y unidades; diagramas de flujo en programación | El examen pide elegir un método y aplicarlo: lo que más puntúa es la decisión y la forma de entregar la solución | Matemáticas, estadística, física, química de cálculos, economía con ejercicios, programación con ejercicios tipo |
 | Mixta | Por secciones, en el mismo documento: teoría con el formato habitual y los bloques de ejercicios con el de problemas | Cada parte se examina de una forma distinta | Bioquímica (rutas y cálculos), bases de datos (teoría y SQL), física con conceptos y problemas |
+| De diseño técnico | Los de arriba, con el diagrama en el centro de cada caso: diagramas técnicos (componentes, despliegue, clases, ER, flujo) y tabla bien / mal para las convenciones | El examen pide dibujar o leer un modelo y justificarlo | Diseño de software, modelado de bases de datos, redes, análisis de sistemas |
+
+En todos: "Practica tú" al final y etiquetas de procedencia en ejemplos y soluciones. "Qué pide el examen", al principio y solo si el usuario aporta exámenes.
 
 Señales para decidir:
 - proporción de fórmulas y de ejercicios resueltos en el material;
@@ -401,18 +650,19 @@ Orden fijo del documento:
    - caja **La idea** (`.caja.idea`): una frase y una analogía cotidiana marcada (`p.analogia`);
    - el porqué de cada fórmula (`p.porque`): por qué ese divisor, ese signo o ese término, y no otro;
    - la fórmula destacada (`p.formula`; varias fórmulas, separadas por espacios dobles);
-   - un ejemplo pequeño con números (`.caja.ejemplo`);
+   - un ejemplo pequeño con números (`.caja.ejemplo`), con su procedencia;
    - tabla resumen del tema (`table.resumen`).
 4. **Ejercicios por tipo** (`article.ejercicio`, con `id` para la navegación), cada uno con:
    - etiqueta (`span.etiqueta-ej`): tema · frecuencia en exámenes anteriores si el usuario los aporta ("cae en 3 de 4 ordinarios") · puntuación si se conoce. Sin exámenes anteriores no hay frecuencia: se escribe "ejercicio de ejemplo", nunca una frecuencia inventada;
    - enunciado en caja (`div.enunciado`), con su origen si es de examen ("Ordinaria 2024");
-   - solución en la **hoja** (`div.hoja`, fondo rayado con margen), escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
+   - solución en la **hoja** (`div.hoja`, fondo rayado con margen), que empieza por su etiqueta de procedencia y va escrita como se entrega en el examen: datos, planteamiento, cálculos (`p.apartado` para cada apartado), resultado resaltado (`span.resultado`) y conclusión en palabras del enunciado (`p.conclusion`);
    - caja **Ojo** con el error típico de ese tipo de ejercicio.
 5. **Gráficas**, solo cuando el examen las pida (regiones críticas, x–t, v–t, dispersión, trayectorias): `figure.grafica` con los datos en `data-series` y el SVG lo dibuja el script de la plantilla, sin librerías. Debajo, siempre, la tabla de datos (accesible, imprimible y lo que llega a Word).
    Tres tipos, con `data-tipo` (los dibuja el mismo script; cada uno es una función que devuelve el SVG):
    - `lineas` (por defecto): `data-series='[{"nombre":"A","puntos":[[x,y],…],"relleno":false}]'`. Para x–t, v–t, trayectorias.
    - `dispersion`: solo puntos, `data-puntos='[[x,y],…]'`, y una recta opcional `data-recta='[a,b]'` (y = a + b·x). Para medidas de laboratorio o regresión.
    - `region`: curva con una o dos zonas sombreadas y una marca vertical con etiqueta. La curva sale de una función (`data-f="Math.exp(-x*x/2)"` con `data-desde` y `data-hasta`) o de `data-puntos`; las zonas, de `data-regiones='[[a,b],[c,d]]'`; la marca, de `data-marca='{"x":1.73,"texto":"t = 1,73"}'`. Para regiones críticas, áreas bajo v–t, integrales.
+   Las etiquetas (nombre de cada serie, texto de la marca) las coloca el script donde no pisan curvas, ejes ni rejilla. Mejor cortas: con más de unos 20 caracteres puede no haber hueco.
 
 ```html
 <figure class="grafica" data-tipo="region" data-x="z" data-y="densidad"
@@ -423,8 +673,9 @@ Orden fijo del documento:
 </figure>
 ```
 
-6. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
-7. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
+6. **Practica tú** (`section.practica`): 2-4 ejercicios de los mismos tipos, con otros datos.
+7. **Antes de entregar** (`ul.checklist`): los fallos que más puntos quitan, en forma de pregunta.
+8. **Plan de hoy** (`section.plan-hoy`), OPCIONAL: solo si el usuario da fecha y tiempo disponible. Tareas con casilla, duración y enlace a la sección; el estado se guarda en `localStorage` dentro de `try/catch`. Si no hay fecha, se borra la sección.
 
 ```html
 <article class="ejercicio" id="e1">
@@ -432,6 +683,7 @@ Orden fijo del documento:
   <h3>1. Encuentro de dos móviles</h3>
   <div class="enunciado"><p>…</p></div>
   <div class="hoja">
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
     <p>x₁ = 20·t     x₂ = 1400 − 15·t</p>
     <figure class="grafica" data-x="t (s)" data-y="x (m)"
             data-series='[{"nombre":"1","puntos":[[0,0],[70,1400]]}]'>
@@ -636,6 +888,344 @@ Antes de entregar, leer en voz alta (mentalmente) el primer párrafo de cada sec
 
 ---
 
+## Anexo: `diagramas.js`
+
+```javascript
+/* Diagramas técnicos en SVG inline, sin librerías. Lo incrusta scripts/insertar_diagramas.py, solo si hay diagramas.
+   <figure class="diagrama" data-tipo="componentes|despliegue|clases|er|flujo" data-diagrama='{"nodos": […], "enlaces": […], "grupos": […]}'>
+   - nodo: {"id", "texto", "col", "fila"} y, según el diagrama, "tipo", "estereotipo", "atributos", "metodos", "clave", "artefactos"
+   - enlace: {"de", "a"} y, opcionales, "tipo", "texto", "deTexto" y "aTexto" (multiplicidades junto a cada extremo)
+   - grupo: {"texto", "nodos": [ids]}: un recuadro que los rodea
+   El autor da la casilla de cada nodo (col y fila, desde 1); el tamaño, el recorrido de las líneas y el sitio de las
+   etiquetas los calcula el script. Los colores salen del CSS de la plantilla. */
+var Diagramas = (function () {
+  var T = 13, L = 18, PAD = 12, BOLA = 8, ZOCALO = 14, FONDO = 12;  // letra, interlineado, margen interior, interfaz, cubo
+  var POR_DEFECTO = { componentes: "componente", despliegue: "nodo", clases: "clase", er: "entidad", flujo: "proceso" };
+  var ROMBOS = { decision: 1, relacion: 1 };
+  /* Remate de cada tipo de enlace: [en el origen, en el destino, discontinuo] */
+  var ENLACES = {
+    linea: ["", ""], flecha: ["", "abierta"], dependencia: ["", "abierta", 1], herencia: ["", "triangulo"], realizacion: ["", "triangulo", 1],
+    composicion: ["rombo-lleno", ""], agregacion: ["rombo", ""], ofrece: ["", ""], usa: ["", ""]
+  };
+
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function f(v) { return String(Math.round(v * 10) / 10); }
+  /* Ancho aproximado, por exceso: no mide en el DOM, así sale igual en cualquier navegador y en los tests. */
+  function ancho(texto) {
+    return String(texto).split("").reduce(function (s, c) {
+      return s + (/[ilI.,:;'|!()\[\]jtfr ]/.test(c) ? 0.38 : /[mwMW@%…—→]/.test(c) ? 0.95 : /[A-ZÁÉÍÓÚÑ0-9<>=+−]/.test(c) ? 0.7 : 0.62);
+    }, 0) * T;
+  }
+  function envolver(texto, max) {
+    var lineas = [];
+    String(texto || "").split("\n").forEach(function (parrafo) {
+      var actual = "";
+      parrafo.split(" ").forEach(function (p) {
+        if (actual && (actual + " " + p).length > max) { lineas.push(actual); actual = p; } else actual = actual ? actual + " " + p : p;
+      });
+      lineas.push(actual);
+    });
+    return lineas;
+  }
+  function maximo(lista) { return Math.max.apply(null, [0].concat(lista)); }
+
+  /* ---- Tamaño de cada nodo ---- */
+  function medir(n, tipo) {
+    n.tipo = n.tipo || POR_DEFECTO[tipo];
+    n.lineas = envolver(n.texto, ROMBOS[n.tipo] ? 16 : 24);
+    n.estereo = n.estereotipo ? "«" + n.estereotipo + "»" : n.tipo === "componente" ? "«component»" : "";
+    var w = maximo(n.lineas.map(ancho).concat(ancho(n.estereo))), h = (n.lineas.length + (n.estereo ? 1 : 0)) * L;
+    n.cuerpo = [];
+    if (n.tipo === "interfaz") { n.w = n.h = 2 * ZOCALO; return; }
+    if (n.tipo === "componente") w = Math.max(w, ancho(n.estereo) + 52);
+    if (n.tipo === "clase" || n.tipo === "entidad") {
+      n.cuerpo = [n.atributos || [], n.metodos || []].filter(function (b, i) { return b.length || (!i && n.tipo === "clase"); });
+      n.cuerpo.forEach(function (b) { w = Math.max(w, maximo(b.map(ancho))); h += b.length * L + 12; });
+    }
+    if (n.tipo === "nodo") (n.artefactos || []).forEach(function (a) { w = Math.max(w, ancho("«artifact» " + a) + 16); h += 32; });
+    if (ROMBOS[n.tipo]) { n.w = Math.max(96, (w + 8) * 1.6); n.h = (h + 4) / (1 - (w + 8) / n.w); return; }
+    n.w = Math.max(76, w + 2 * PAD + (n.tipo === "datos" ? 28 : 0) + (n.tipo === "inicio" || n.tipo === "fin" ? 12 : 0));
+    n.h = Math.max(40, h + 2 * PAD);
+    if (n.tipo === "nodo") { n.w += FONDO; n.h += FONDO; }
+  }
+
+  /* ---- Colocación en la rejilla ---- */
+  function colocar(d) {
+    var porId = {}, cols = {}, filas = {}, conGrupos = d.grupos.length > 0;
+    d.nodos.forEach(function (n) {
+      porId[n.id] = n;
+      cols[n.col] = Math.max(cols[n.col] || 0, n.w);
+      filas[n.fila] = Math.max(filas[n.fila] || 0, n.h);
+    });
+    function ejes(medidas, base, clave) {
+      var orden = Object.keys(medidas).map(Number).sort(function (a, b) { return a - b; }), centro = {}, pos = 0;
+      orden.forEach(function (k, i) {
+        if (i) {
+          var hueco = base;
+          if (clave === "col") d.enlaces.forEach(function (e) {  // entre columnas tiene que caber el texto del enlace
+            var a = porId[e.de], b = porId[e.a];
+            if (Math.min(a.col, b.col) === orden[i - 1] && Math.max(a.col, b.col) === k)
+              hueco = Math.max(hueco, 44 + [e.texto, e.deTexto, e.aTexto].reduce(function (s, t) { return s + (t ? ancho(t) + 6 : 0); }, 0));
+          });
+          pos += hueco;
+        }
+        centro[k] = pos + medidas[k] / 2;
+        pos += medidas[k];
+      });
+      return centro;
+    }
+    var cx = ejes(cols, conGrupos ? 92 : 68, "col"), cy = ejes(filas, conGrupos ? 88 : 60, "fila");
+    d.nodos.forEach(function (n) { n.x = cx[n.col] - n.w / 2; n.y = cy[n.fila] - n.h / 2; });
+    d.grupos.forEach(function (g) {
+      var ns = g.nodos.map(function (id) { return porId[id]; });
+      g.x = Math.min.apply(null, ns.map(function (n) { return n.x; })) - 18;
+      g.y = Math.min.apply(null, ns.map(function (n) { return n.y; })) - 38;
+      g.w = Math.max(maximo(ns.map(function (n) { return n.x + n.w - g.x; })) + 18, ancho(g.texto) * 1.05 + 28);
+      g.h = maximo(ns.map(function (n) { return n.y + n.h - g.y; })) + 18;
+    });
+    return porId;
+  }
+
+  /* ---- Recorrido de las líneas: se prueban varios y gana el más corto que no cruce nodos ---- */
+  var DIR = { d: [1, 0], i: [-1, 0], s: [0, -1], b: [0, 1] };
+  function puerto(n, lado, desp, radio) {  // redondeado: así un tramo recto tiene las dos coordenadas iguales
+    return puntoDe(n, lado, desp, radio).map(function (v) { return Math.round(v * 10) / 10; });
+  }
+  function puntoDe(n, lado, desp, radio) {
+    var cx = n.x + n.w / 2, cy = n.y + n.h / 2, v = DIR[lado];
+    if (n.tipo === "interfaz") return [cx + v[0] * radio, cy + v[1] * radio];
+    if (n.tipo === "datos" && v[0]) return [cx + v[0] * (n.w / 2 - 7), cy];
+    return [cx + v[0] * n.w / 2 + (v[1] ? desp * n.w : 0), cy + v[1] * n.h / 2 + (v[0] ? desp * n.h : 0)];
+  }
+  function caminos(p, lp, q, lq) {
+    var u = DIR[lp], v = DIR[lq], salida = [];
+    function vale(pts) {  // sale de p y llega a q en la dirección de su lado
+      var a = pts[1], b = pts[pts.length - 2];
+      return (a[0] - p[0]) * u[0] + (a[1] - p[1]) * u[1] > 9 && (b[0] - q[0]) * v[0] + (b[1] - q[1]) * v[1] > 9;
+    }
+    if (u[0] && v[0]) {
+      if (Math.abs(p[1] - q[1]) < 0.5) salida.push([p, [q[0], p[1]]]);
+      else [0.5, 0.3, 0.7].forEach(function (k) { var x = p[0] + (q[0] - p[0]) * k; salida.push([p, [x, p[1]], [x, q[1]], q]); });
+      if (lp === lq) [26, 44].forEach(function (k) { var x = u[0] * (Math.max(u[0] * p[0], u[0] * q[0]) + k); salida.push([p, [x, p[1]], [x, q[1]], q]); });
+    } else if (u[1] && v[1]) {
+      if (Math.abs(p[0] - q[0]) < 0.5) salida.push([p, [p[0], q[1]]]);
+      else [0.5, 0.3, 0.7].forEach(function (k) { var y = p[1] + (q[1] - p[1]) * k; salida.push([p, [p[0], y], [q[0], y], q]); });
+      if (lp === lq) [26, 44].forEach(function (k) { var y = u[1] * (Math.max(u[1] * p[1], u[1] * q[1]) + k); salida.push([p, [p[0], y], [q[0], y], q]); });
+    } else salida.push([p, u[0] ? [q[0], p[1]] : [p[0], q[1]], q]);
+    return salida.filter(vale);
+  }
+  function tramos(pts) { return pts.slice(1).map(function (p, i) { return [pts[i][0], pts[i][1], p[0], p[1]]; }); }
+  /* ¿El segmento toca la caja [x0, y0, x1, y1], con un margen m? (Liang-Barsky) */
+  function toca(s, b, m) {
+    var dx = s[2] - s[0], dy = s[3] - s[1], t0 = 0, t1 = 1;
+    var p = [-dx, dx, -dy, dy], q = [s[0] - b[0] + m, b[2] + m - s[0], s[1] - b[1] + m, b[3] + m - s[1]];
+    for (var i = 0; i < 4; i++) {
+      if (!p[i]) { if (q[i] < 0) return false; continue; }
+      var r = q[i] / p[i];
+      if (p[i] < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  function cajaDe(n) { return [n.x, n.y, n.x + n.w, n.y + n.h]; }
+  function lados(b) { return [[b[0], b[1], b[2], b[1]], [b[2], b[1], b[2], b[3]], [b[0], b[3], b[2], b[3]], [b[0], b[1], b[0], b[3]]]; }
+
+  function trazarEnlaces(d, porId) {
+    var hechos = [];
+    var bordes = [].concat.apply([], d.grupos.map(function (g) { return lados(cajaDe(g)); }));
+    function coste(e, pts, extra) {
+      var total = extra + (pts.length - 2) * 45, ts = tramos(pts);
+      ts.forEach(function (s) {
+        total += Math.abs(s[2] - s[0]) + Math.abs(s[3] - s[1]);
+        d.nodos.forEach(function (n) { if (toca(s, cajaDe(n), n === porId[e.de] || n === porId[e.a] ? -3 : 7)) total += 4000; });
+        hechos.forEach(function (h) {
+          if (!toca(s, [Math.min(h[0], h[2]), Math.min(h[1], h[3]), Math.max(h[0], h[2]), Math.max(h[1], h[3])], 5)) return;
+          var paralelos = (s[0] === s[2]) === (h[0] === h[2]);
+          total += paralelos ? 900 : 130;
+        });
+        bordes.forEach(function (h) {
+          if ((s[0] === s[2]) === (h[0] === h[2]) && toca(s, [Math.min(h[0], h[2]), Math.min(h[1], h[3]), Math.max(h[0], h[2]), Math.max(h[1], h[3])], 4)) total += 600;
+        });
+      });
+      return total;
+    }
+    function lejos(e) { var a = porId[e.de], b = porId[e.a]; return Math.abs(a.col - b.col) + Math.abs(a.fila - b.fila); }
+    d.enlaces.slice().sort(function (a, b) { return lejos(a) - lejos(b); }).forEach(function (e) {
+      var a = porId[e.de], b = porId[e.a], radio = e.tipo === "usa" ? ZOCALO : BOLA, mejor = Infinity;
+      function desps(n) { return ROMBOS[n.tipo] || n.tipo === "interfaz" ? [0] : [0, -0.28, 0.28]; }
+      Object.keys(DIR).forEach(function (la) {
+        Object.keys(DIR).forEach(function (lb) {
+          desps(a).forEach(function (da) {
+            desps(b).forEach(function (db) {
+              caminos(puerto(a, la, da, radio), la, puerto(b, lb, db, radio), lb).forEach(function (pts) {
+                var c = coste(e, pts, (da ? 25 : 0) + (db ? 25 : 0));
+                if (c < mejor) { mejor = c; e.pts = pts; e.la = la; e.lb = lb; }
+              });
+            });
+          });
+        });
+      });
+      if (!e.pts) { e.pts = [puerto(a, "d", 0, radio), puerto(b, "i", 0, radio)]; e.la = "d"; e.lb = "i"; }
+      hechos = hechos.concat(tramos(e.pts));
+    });
+  }
+
+  /* ---- Etiquetas: cada una, en el primer sitio libre ---- */
+  function cajaTexto(p, texto) {
+    var w = ancho(texto), x = p[2] === "end" ? p[0] - w : p[2] === "middle" ? p[0] - w / 2 : p[0];
+    return [x, p[1] - 0.82 * T, x + w, p[1] + 0.26 * T];
+  }
+  function rotular(texto, sitios, ocupado, clase, margen) {
+    if (!texto) return "";
+    var mejor = sitios[0], menos = Infinity;
+    sitios.forEach(function (p) {
+      if (!menos) return;
+      var b = cajaTexto(p, texto);
+      var n = ocupado.segs.filter(function (s) { return toca(s, b, margen || 2); }).length +
+        10 * ocupado.cajas.filter(function (c) { return b[0] < c[2] + 3 && b[2] > c[0] - 3 && b[1] < c[3] + 2 && b[3] > c[1] - 2; }).length;
+      if (n < menos) { menos = n; mejor = p; }
+    });
+    ocupado.cajas.push(cajaTexto(mejor, texto));
+    return txt(mejor[0], mejor[1], texto, mejor[2], clase || "rotulo");
+  }
+  function junto(s, distancias, desdeInicio) {  // sitios a los dos lados de un tramo
+    var largo = Math.abs(s[2] - s[0]) + Math.abs(s[3] - s[1]) || 1, ux = (s[2] - s[0]) / largo, uy = (s[3] - s[1]) / largo, sitios = [];
+    distancias.forEach(function (k) {
+      var q = desdeInicio ? k : k * largo, x = s[0] + ux * q, y = s[1] + uy * q;
+      if (ux) sitios.push([x, y - 7, desdeInicio ? (ux > 0 ? "start" : "end") : "middle"], [x, y + 16, desdeInicio ? (ux > 0 ? "start" : "end") : "middle"]);
+      else sitios.push([x + 8, y + 4 + (desdeInicio ? uy * 7 : 0), "start"], [x - 8, y + 4 + (desdeInicio ? uy * 7 : 0), "end"]);
+    });
+    return sitios;
+  }
+
+  /* ---- Dibujo ---- */
+  function txt(x, y, texto, ancla, clase) {
+    return '<text x="' + f(x) + '" y="' + f(y) + '" font-size="' + T + '" text-anchor="' + (ancla || "middle") + '"' + (clase ? ' class="' + clase + '"' : "") + ">" + esc(texto) + "</text>";
+  }
+  function rect(x, y, w, h, clase, rx) {
+    return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '"' + (rx ? ' rx="' + f(rx) + '"' : "") + (clase ? ' class="' + clase + '"' : "") + "/>";
+  }
+  function linea(pts, clase, cerrada) {
+    return '<path d="M' + pts.map(function (p) { return f(p[0]) + " " + f(p[1]); }).join("L") + (cerrada ? "Z" : "") + '"' + (clase ? ' class="' + clase + '"' : "") + "/>";
+  }
+  function dibujarNodo(n) {
+    var x = n.x, y = n.y, w = n.w, h = n.h, s = '<g class="nodo ' + n.tipo + '">', cx, ty;
+    if (n.tipo === "interfaz") return s + '<circle cx="' + f(x + w / 2) + '" cy="' + f(y + h / 2) + '" r="' + BOLA + '"/></g>';
+    if (n.tipo === "nodo") {
+      w -= FONDO; h -= FONDO; y += FONDO;
+      s += linea([[x, y], [x + FONDO, y - FONDO], [x + w + FONDO, y - FONDO], [x + w, y]], "lado", 1);
+      s += linea([[x + w, y], [x + w + FONDO, y - FONDO], [x + w + FONDO, y + h - FONDO], [x + w, y + h]], "lado", 1);
+    }
+    cx = x + w / 2;
+    if (ROMBOS[n.tipo]) s += linea([[cx, y], [x + w, y + h / 2], [cx, y + h], [x, y + h / 2]], "", 1);
+    else if (n.tipo === "datos") s += linea([[x + 14, y], [x + w, y], [x + w - 14, y + h], [x, y + h]], "", 1);
+    else s += rect(x, y, w, h, "", n.tipo === "inicio" || n.tipo === "fin" ? h / 2 : n.tipo === "proceso" ? 6 : 0);
+    if (n.tipo === "componente") {
+      s += rect(x + w - 22, y + 8, 13, 15) + rect(x + w - 26, y + 11, 8, 3.5) + rect(x + w - 26, y + 17, 8, 3.5);
+    }
+    var bloque = (n.lineas.length + (n.estereo ? 1 : 0)) * L;
+    ty = (n.cuerpo.length || n.tipo === "nodo" ? y + PAD : y + (h - bloque) / 2) + 13.5;
+    if (n.estereo) { s += txt(cx, ty, n.estereo); ty += L; }
+    n.lineas.forEach(function (l) { s += txt(cx, ty, l, "middle", "nombre"); ty += L; });
+    n.cuerpo.forEach(function (b) {
+      s += linea([[x, ty - 7], [x + w, ty - 7]]);
+      ty += 11;
+      b.forEach(function (l) {
+        s += txt(x + PAD, ty, l, "start", (n.clave || []).indexOf(l) >= 0 ? "pk" : "");
+        ty += L;
+      });
+      ty += 1;
+    });
+    if (n.tipo === "nodo") (n.artefactos || []).forEach(function (a) {
+      s += rect(x + PAD, ty - 8, w - 2 * PAD, 25, "artefacto") + txt(cx, ty + 9, "«artifact» " + a);
+      ty += 32;
+    });
+    return s + "</g>";
+  }
+  function remate(tipo, p, lado) {  // punta en p, mirando hacia el nodo
+    if (!tipo) return "";
+    var v = DIR[lado], g = function (a, b) { return [p[0] + v[0] * a - v[1] * b, p[1] + v[1] * a + v[0] * b]; };
+    if (tipo === "abierta") return linea([g(10, -5), p, g(10, 5)]);
+    if (tipo === "triangulo") return linea([p, g(13, -7), g(13, 7)], "hueco", 1);
+    return linea([p, g(9, -5.5), g(18, 0), g(9, 5.5)], tipo === "rombo" ? "hueco" : "lleno", 1);
+  }
+  function zocalo(n, lado) {  // semicírculo de «usa», que abraza la bola por el lado de la línea
+    var c = [n.x + n.w / 2, n.y + n.h / 2], v = DIR[lado], k = Math.cos(1.35) * ZOCALO, m = Math.sin(1.35) * ZOCALO;
+    return '<path d="M' + f(c[0] + v[0] * k - v[1] * m) + " " + f(c[1] + v[1] * k + v[0] * m) + "A" + ZOCALO + " " + ZOCALO + " 0 0 0 " +
+      f(c[0] + v[0] * k + v[1] * m) + " " + f(c[1] + v[1] * k - v[0] * m) + '"/>';
+  }
+
+  function dibujar(datos, tipo, titulo) {
+    if (!POR_DEFECTO[tipo]) throw new Error("tipo de diagrama desconocido: " + tipo);
+    var d = JSON.parse(JSON.stringify(datos));
+    d.enlaces = d.enlaces || [];
+    d.grupos = d.grupos || [];
+    d.nodos.forEach(function (n) { medir(n, tipo); });
+    d.enlaces.forEach(function (e) { e.tipo = e.tipo || (tipo === "flujo" ? "flecha" : "linea"); });
+    var porId = colocar(d);
+    trazarEnlaces(d, porId);
+
+    var ocupado = { segs: [], cajas: d.nodos.map(cajaDe) }, cuerpo = "", rotulos = "";
+    d.enlaces.forEach(function (e) { ocupado.segs = ocupado.segs.concat(tramos(e.pts)); });
+    d.grupos.forEach(function (g) {
+      ocupado.segs = ocupado.segs.concat(lados(cajaDe(g)));
+      cuerpo += rect(g.x, g.y, g.w, g.h, "grupo", 10);
+    });
+    d.grupos.forEach(function (g) {  // el título, en la franja de arriba, donde no lo cruce ningún enlace
+      var sitios = [];
+      for (var x = g.x + 14; !sitios.length || x + ancho(g.texto) < g.x + g.w - 12; x += 6) sitios.push([x, g.y + 21, "start"]);
+      rotulos += rotular(g.texto, sitios, ocupado, "rotulo nombre", 6);
+    });
+    d.enlaces.forEach(function (e) {
+      var r = ENLACES[e.tipo];
+      if (!r) throw new Error("tipo de enlace desconocido: " + e.tipo);
+      cuerpo += '<g class="enlace">' + linea(e.pts, r[2] ? "punteado" : "") + remate(r[0], e.pts[0], e.la) + remate(r[1], e.pts[e.pts.length - 1], e.lb);
+      if (e.tipo === "usa") cuerpo += porId[e.a].tipo === "interfaz" ? zocalo(porId[e.a], e.lb) : zocalo(porId[e.de], e.la);
+      cuerpo += "</g>";
+    });
+    d.nodos.forEach(function (n) { cuerpo += dibujarNodo(n); });
+
+    /* Primero lo que tiene menos sitios posibles: extremos, interfaces y, al final, el texto de los enlaces. */
+    d.enlaces.forEach(function (e) {
+      var ts = tramos(e.pts), u = ts[ts.length - 1], r = ENLACES[e.tipo];
+      rotulos += rotular(e.deTexto, junto(ts[0], r[0] ? [22, 28, 34] : [6, 12, 20], true), ocupado);
+      rotulos += rotular(e.aTexto, junto([u[2], u[3], u[0], u[1]], r[1] ? [17, 23, 30] : [6, 12, 20], true), ocupado);
+    });
+    d.nodos.forEach(function (n) {
+      if (n.tipo !== "interfaz") return;
+      var x = n.x + n.w / 2, y = n.y + n.h / 2;
+      rotulos += rotular(n.texto, [[x, y + 30, "middle"], [x, y - 21, "middle"], [x + 20, y + 4, "start"], [x - 20, y + 4, "end"],
+        [x + 18, y + 24, "start"], [x - 18, y + 24, "end"], [x + 18, y - 16, "start"], [x - 18, y - 16, "end"]], ocupado);
+    });
+    d.enlaces.forEach(function (e) {
+      var sitios = [];
+      tramos(e.pts).sort(function (a, b) { return Math.hypot(b[2] - b[0], b[3] - b[1]) - Math.hypot(a[2] - a[0], a[3] - a[1]); })
+        .forEach(function (s) { sitios = sitios.concat(junto(s, [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8])); });
+      rotulos += rotular(e.texto, sitios, ocupado);
+    });
+
+    /* Lienzo: todo lo dibujado, con un margen */
+    var cajas = ocupado.cajas.concat(ocupado.segs.map(function (s) { return [Math.min(s[0], s[2]), Math.min(s[1], s[3]), Math.max(s[0], s[2]), Math.max(s[1], s[3])]; }));
+    var x0 = Math.min.apply(null, cajas.map(function (c) { return c[0]; })) - 8, y0 = Math.min.apply(null, cajas.map(function (c) { return c[1]; })) - 8;
+    var w = Math.max.apply(null, cajas.map(function (c) { return c[2]; })) + 8 - x0, h = Math.max.apply(null, cajas.map(function (c) { return c[3]; })) + 8 - y0;
+    return '<svg viewBox="' + [x0, y0, w, h].map(f).join(" ") + '" width="' + f(w) + '" style="--w:' + f(w) + 'px" role="img" aria-label="' +
+      esc(titulo || "Diagrama") + '">' + cuerpo + rotulos + "</svg>";
+  }
+  return { dibujar: dibujar };
+})();
+
+if (typeof document !== "undefined") document.querySelectorAll("figure.diagrama").forEach(function (fig) {
+  var pie = fig.querySelector("figcaption"), texto = fig.querySelector("details.en-texto");
+  try {
+    fig.insertAdjacentHTML("afterbegin", Diagramas.dibujar(JSON.parse(fig.dataset.diagrama), fig.dataset.tipo, pie ? pie.textContent.trim() : ""));
+  } catch (e) {  /* sin dibujo: se abre la versión en texto */
+    if (texto) texto.open = true;
+  }
+});
+```
+
+---
+
 ## Anexo: `plantilla-base.html`
 
 ```html
@@ -717,7 +1307,7 @@ pre { overflow-x: auto; }
 .def, .idea { --c: var(--c-def); }
 .ejemplo { --c: var(--c-ejemplo); }
 .ojo { --c: var(--c-ojo); }
-.clave { --c: var(--c-clave); }
+.clave, .examen { --c: var(--c-clave); }
 
 /* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
 main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
@@ -751,6 +1341,11 @@ nav.indice a:target-current:focus-visible, nav.tipos a:target-current:focus-visi
 .caja > :last-child { margin-bottom: 0; }
 .etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
             background: var(--c); color: var(--sobre); }
+/* Procedencia de ejemplos y soluciones: oficial, material, propuesta o anadido */
+.procedencia { display: inline-block; margin-bottom: .5rem; padding: .1rem .7rem; border: 1px solid currentColor; border-radius: 999px;
+               font: 600 .78rem/1.45 var(--ui); background: var(--papel); color: var(--suave); }
+.procedencia.oficial { color: var(--c-def); }
+.etiqueta:has(+ .procedencia) { display: inline-block; margin-right: .4rem; }
 
 .porque { margin: .8rem 0; padding-left: .9rem; border-left: 3px dotted var(--c-clave); font-size: .96rem; }
 .analogia { margin: 1.1rem 0; padding: .8rem 1.1rem; border: 2px dashed color-mix(in srgb, var(--c-def) 45%, var(--papel));
@@ -781,12 +1376,31 @@ th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-ali
 thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
 tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
 tbody tr:last-child > * { border-bottom: 0; }
+/* Reglas que se suelen romper: Regla | Bien | Mal */
+table.bien-mal td { background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
+table.bien-mal td:nth-child(2) { --c: var(--c-ejemplo); }
+table.bien-mal td:nth-child(3) { --c: var(--c-ojo); }
 .scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
 
 /* Figuras: tarjeta con el dibujo y su pie */
 figure { margin: 1.1rem 0; padding: 1rem; overflow-x: auto; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
 figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure svg { font-family: var(--ui); }
+figure .rotulo { paint-order: stroke; stroke: var(--papel); stroke-opacity: .8; stroke-width: 4px; stroke-linejoin: round; }
 figcaption { margin-top: .5rem; font-size: .88rem; color: var(--suave); }
+
+/* Diagramas técnicos: los dibuja assets/diagramas.js. En pantallas estrechas se desplazan dentro de la figura */
+figure.diagrama svg { min-width: calc(var(--w) * .8); fill: none; stroke: var(--tinta); stroke-width: 1.5px; }
+figure.diagrama text { fill: var(--tinta); }
+figure.diagrama text:not(.rotulo) { stroke: none; }
+figure.diagrama .nombre { font-weight: 700; }
+figure.diagrama .pk { text-decoration: underline; }
+figure.diagrama .nodo { fill: color-mix(in srgb, var(--c-def) var(--tinte), var(--papel)); stroke: var(--c-def); }
+figure.diagrama .lado { fill: color-mix(in srgb, var(--c-def) 25%, var(--papel)); }
+figure.diagrama .artefacto, figure.diagrama .hueco { fill: var(--papel); }
+figure.diagrama .lleno { fill: var(--tinta); }
+figure.diagrama .grupo { stroke: var(--suave); stroke-dasharray: 3 4; }
+figure.diagrama .punteado { stroke-dasharray: 7 5; }
 
 /* Dentro de otra tarjeta no se repite la sombra */
 .caja table, .caja figure, figure table, details table { box-shadow: none; }
@@ -801,6 +1415,12 @@ summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 
                   transform: rotate(-45deg); transition: transform .15s; }
 summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
 details[open] > summary::before { transform: rotate(45deg); }
+
+/* Practica tú: un ejercicio por tarjeta, con la solución plegada. section.soluciones es la copia para el papel */
+.reto { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+.reto > :last-child { margin-bottom: 0; }
+.reto h3 { margin: 0 0 .5rem; }
+section.soluciones { display: none; }
 
 /* Árbol / clasificación */
 ul.arbol, ul.arbol ul { list-style: none; margin: 0; padding: 0; }
@@ -837,7 +1457,7 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
                                                background: var(--papel); box-shadow: var(--sombra); }
   table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
   table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
-  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c-def); }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c, var(--c-def)); }
 }
 
 /* Impresión: blanco y negro, sin fondos ni sombras; los <details> salen desplegados */
@@ -857,7 +1477,7 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
   h2 { font-size: 15pt; border-bottom-width: 1px; }
   h1, h2, h3, h4, summary { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
-  .caja, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
+  .caja, .reto, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
   .etiqueta, ol.pasos > li::before { background: none; border: 1px solid #000; }
   thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
   tbody th { background: none; }
@@ -865,7 +1485,12 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
   .caja, table, figure, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
   .scroll, figure { overflow: visible; }
   details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
-  summary::before { display: none; }
+  summary::before, figure.diagrama:has(svg) .en-texto { display: none; }
+  figure.diagrama svg { min-width: 0; }
+  .reto, .solucion { break-inside: avoid; }
+  /* Las soluciones se imprimen al final. Sin JS no hay copia y salen desplegadas en su sitio. */
+  section.soluciones:has(.solucion) { display: block; break-before: page; }
+  body:has(.solucion) .reto > details { display: none; }
 }
 </style>
 </head>
@@ -887,18 +1512,67 @@ ol.cadena > li:not(:last-child)::after { content: "↓"; position: absolute; lef
 <nav class="tipos" aria-label="Secciones">
   <a href="#seccion-1">SECCIÓN 1</a>
   <a href="#seccion-2">SECCIÓN 2</a>
+  <a href="#practica">Practica tú</a>
 </nav>
+
+<!-- Solo si el usuario aporta exámenes anteriores o dice cómo son. Si no, borrarlo.
+<div class="caja examen"><span class="etiqueta">Qué pide el examen</span>
+  <p>Qué ejercicio o tipo de pregunta cae y cómo ha cambiado.</p>
+  <table><thead><tr><th>Examen</th><th>Qué cayó</th><th>Puntos</th></tr></thead><tbody><tr><th>AÑO</th><td data-l="Qué cayó">…</td><td data-l="Puntos">…</td></tr></tbody></table>
+</div> -->
 
 <!-- Contenido. Cajas disponibles:
 <div class="caja def"><span class="etiqueta">Definición</span><p>…</p></div>
-<div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>…</p></div>
+<div class="caja ejemplo"><span class="etiqueta">Ejemplo</span> <span class="procedencia material">Del material</span><p>…</p></div>
 <div class="caja ojo"><span class="etiqueta">Ojo</span><p>…</p></div>
 <div class="caja clave"><span class="etiqueta">Dato clave</span><p>…</p></div>
-Solución plegable (en papel sale desplegada):
-<details><summary>Ver solución</summary><p>…</p></details>
+Diagramas UML, ER o de flujo: figure.diagrama y scripts/insertar_diagramas.py
 Estructuras: ver references/estructuras.md -->
 
+<section class="practica" id="practica">
+  <h2>Practica tú</h2>
+  <p>Intenta cada uno antes de abrir la solución.</p>
+  <!-- De 2 a 4. Procedencia del enunciado y de la solución: ver references/estructuras.md -->
+  <div class="reto">
+    <h3>1. TÍTULO</h3>
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+  <div class="reto">
+    <h3>2. TÍTULO</h3>
+    <span class="procedencia material">Del material</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia oficial">Solución oficial · DE QUÉ EXAMEN O DE QUIÉN</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+</section>
+
+<!-- Vacía: al imprimir y en Word, aquí van las soluciones de "Practica tú". -->
+<section class="soluciones"><h2>Soluciones</h2></section>
 </main>
+<script>
+/* Practica tú: copia cada solución plegada en section.soluciones, que solo se ve al imprimir. */
+if (typeof document !== "undefined") addEventListener("load", function () {
+  var destino = document.querySelector("section.soluciones");
+  if (destino) document.querySelectorAll(".practica .reto").forEach(function (reto) {
+    var solucion = reto.querySelector("details");
+    if (!solucion) return;
+    var copia = document.createElement("article"), titulo = document.createElement("h3");
+    copia.className = "solucion";
+    titulo.textContent = reto.querySelector("h3").textContent;
+    copia.append(titulo);
+    Array.prototype.forEach.call(solucion.children, function (n) { if (n.tagName !== "SUMMARY") copia.append(n.cloneNode(true)); });
+    copia.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    destino.append(copia);
+  });
+});
+</script>
 </body>
 </html>
 ```
@@ -987,7 +1661,7 @@ pre { overflow-x: auto; }
 .def, .idea { --c: var(--c-def); }
 .ejemplo { --c: var(--c-ejemplo); }
 .ojo { --c: var(--c-ojo); }
-.clave { --c: var(--c-clave); }
+.clave, .examen { --c: var(--c-clave); }
 
 /* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
 main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
@@ -1021,6 +1695,11 @@ nav.indice a:target-current:focus-visible, nav.tipos a:target-current:focus-visi
 .caja > :last-child { margin-bottom: 0; }
 .etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
             background: var(--c); color: var(--sobre); }
+/* Procedencia de ejemplos y soluciones: oficial, material, propuesta o anadido */
+.procedencia { display: inline-block; margin-bottom: .5rem; padding: .1rem .7rem; border: 1px solid currentColor; border-radius: 999px;
+               font: 600 .78rem/1.45 var(--ui); background: var(--papel); color: var(--suave); }
+.procedencia.oficial { color: var(--c-def); }
+.etiqueta:has(+ .procedencia) { display: inline-block; margin-right: .4rem; }
 
 .porque { margin: .8rem 0; padding-left: .9rem; border-left: 3px dotted var(--c-clave); font-size: .96rem; }
 .analogia { margin: 1.1rem 0; padding: .8rem 1.1rem; border: 2px dashed color-mix(in srgb, var(--c-def) 45%, var(--papel));
@@ -1051,12 +1730,31 @@ th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-ali
 thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
 tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
 tbody tr:last-child > * { border-bottom: 0; }
+/* Reglas que se suelen romper: Regla | Bien | Mal */
+table.bien-mal td { background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
+table.bien-mal td:nth-child(2) { --c: var(--c-ejemplo); }
+table.bien-mal td:nth-child(3) { --c: var(--c-ojo); }
 .scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
 
 /* Figuras: tarjeta con el dibujo y su pie */
 figure { margin: 1.1rem 0; padding: 1rem; overflow-x: auto; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
 figure svg, figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figure svg { font-family: var(--ui); }
+figure .rotulo { paint-order: stroke; stroke: var(--papel); stroke-opacity: .8; stroke-width: 4px; stroke-linejoin: round; }
 figcaption { margin-top: .5rem; font-size: .88rem; color: var(--suave); }
+
+/* Diagramas técnicos: los dibuja assets/diagramas.js. En pantallas estrechas se desplazan dentro de la figura */
+figure.diagrama svg { min-width: calc(var(--w) * .8); fill: none; stroke: var(--tinta); stroke-width: 1.5px; }
+figure.diagrama text { fill: var(--tinta); }
+figure.diagrama text:not(.rotulo) { stroke: none; }
+figure.diagrama .nombre { font-weight: 700; }
+figure.diagrama .pk { text-decoration: underline; }
+figure.diagrama .nodo { fill: color-mix(in srgb, var(--c-def) var(--tinte), var(--papel)); stroke: var(--c-def); }
+figure.diagrama .lado { fill: color-mix(in srgb, var(--c-def) 25%, var(--papel)); }
+figure.diagrama .artefacto, figure.diagrama .hueco { fill: var(--papel); }
+figure.diagrama .lleno { fill: var(--tinta); }
+figure.diagrama .grupo { stroke: var(--suave); stroke-dasharray: 3 4; }
+figure.diagrama .punteado { stroke-dasharray: 7 5; }
 
 /* Dentro de otra tarjeta no se repite la sombra */
 .caja table, .caja figure, figure table, details table { box-shadow: none; }
@@ -1071,6 +1769,12 @@ summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 
                   transform: rotate(-45deg); transition: transform .15s; }
 summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
 details[open] > summary::before { transform: rotate(45deg); }
+
+/* Practica tú: un ejercicio por tarjeta, con la solución plegada. section.soluciones es la copia para el papel */
+.reto { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); background: var(--papel); box-shadow: var(--sombra); }
+.reto > :last-child { margin-bottom: 0; }
+.reto h3 { margin: 0 0 .5rem; }
+section.soluciones { display: none; }
 
 /* Árbol / clasificación */
 ul.arbol, ul.arbol ul { list-style: none; margin: 0; padding: 0; }
@@ -1122,6 +1826,8 @@ article.ejercicio h3 { margin-top: .6rem; }
 .hoja::before { content: ""; position: absolute; left: 1.7rem; top: 0; bottom: 0;
                 border-left: 2px solid color-mix(in srgb, var(--c-ojo) 40%, var(--papel)); }
 .hoja p { margin: 0; white-space: pre-wrap; }
+/* La procedencia ocupa justo un renglón */
+.hoja > .procedencia { display: block; width: fit-content; height: 1.4rem; margin: .3rem 0; padding: 0 .7rem; line-height: calc(1.4rem - 2px); }
 .hoja .apartado { font-weight: 700; color: var(--c-def); }
 .hoja table { width: auto; margin: .5rem 0; line-height: 1.4; box-shadow: none; border: 1px solid var(--linea); }
 .hoja .conclusion { margin: .5rem 0; padding: .55rem .9rem; line-height: 1.6; border-radius: var(--r-control);
@@ -1164,7 +1870,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
                                                background: var(--papel); box-shadow: var(--sombra); }
   table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
   table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
-  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c-def); }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c, var(--c-def)); }
 }
 
 /* Impresión: blanco y negro, sin fondos ni sombras; los <details> salen desplegados */
@@ -1184,7 +1890,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   h2 { font-size: 15pt; border-bottom-width: 1px; }
   h1, h2, h3, h4, summary { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
-  .caja, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
+  .caja, .reto, .cornell, table, figure, ol.pasos > li, ol.cadena > li { border: 1px solid #888; }
   .etiqueta, ol.pasos > li::before { background: none; border: 1px solid #000; }
   thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
   tbody th { background: none; }
@@ -1192,7 +1898,12 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   .caja, table, figure, ol.pasos > li, ol.linea-tiempo > li, ol.cadena > li, .cornell .fila { break-inside: avoid; }
   .scroll, figure { overflow: visible; }
   details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
-  summary::before { display: none; }
+  summary::before, figure.diagrama:has(svg) .en-texto { display: none; }
+  figure.diagrama svg { min-width: 0; }
+  .reto, .solucion { break-inside: avoid; }
+  /* Las soluciones se imprimen al final. Sin JS no hay copia y salen desplegadas en su sitio. */
+  section.soluciones:has(.solucion) { display: block; break-before: page; }
+  body:has(.solucion) .reto > details { display: none; }
   section.plan-hoy { display: none; }
   .enunciado, .hoja, .formula, ul.checklist li { border: 1px solid #888; }
   .hoja { background: none; }
@@ -1226,6 +1937,12 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
 </section>
 -->
 
+<!-- Solo si el usuario aporta exámenes anteriores o dice cómo son. Si no, borrarlo.
+<div class="caja examen"><span class="etiqueta">Qué pide el examen</span>
+  <p>Qué ejercicio o tipo de pregunta cae y cómo ha cambiado.</p>
+  <table><thead><tr><th>Examen</th><th>Qué cayó</th><th>Puntos</th></tr></thead><tbody><tr><th>AÑO</th><td data-l="Qué cayó">…</td><td data-l="Puntos">…</td></tr></tbody></table>
+</div> -->
+
 <section id="decision">
   <h2>Qué método usar según los datos</h2>
   <div class="scroll"><table class="decision">
@@ -1239,6 +1956,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
 <nav class="tipos" aria-label="Tipos de ejercicio">
   <a href="#teoria">Teoría</a>
   <a href="#e1">TIPO 1</a>
+  <a href="#practica">Practica tú</a>
   <a href="#entregar">Antes de entregar</a>
 </nav>
 
@@ -1250,7 +1968,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
     <div class="caja idea"><span class="etiqueta">La idea</span><p>Una frase.</p><p class="analogia">Analogía: …</p></div>
     <p class="porque">Por qué …</p>
     <p class="formula">FÓRMULA</p>
-    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span><p>Números pequeños.</p></div>
+    <div class="caja ejemplo"><span class="etiqueta">Ejemplo</span> <span class="procedencia material">Del material</span><p>Números pequeños.</p></div>
     <table class="resumen"><thead><tr><th>…</th><th>…</th></tr></thead><tbody><tr><td data-l="…">…</td><td data-l="…">…</td></tr></tbody></table>
   </div>
 </section>
@@ -1262,6 +1980,7 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
     <h3>1. TIPO DE EJERCICIO</h3>
     <div class="enunciado"><p>…</p></div>
     <div class="hoja">
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
       <p class="apartado">a)</p>
       <p>Datos, planteamiento, cálculos.</p>
       <!-- Gráfica: el script dibuja el SVG; la tabla de datos se queda (accesible e imprimible).
@@ -1276,6 +1995,30 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   </article>
 </section>
 
+<section class="practica" id="practica">
+  <h2>Practica tú</h2>
+  <p>Intenta cada uno antes de abrir la solución.</p>
+  <!-- De 2 a 4. Procedencia del enunciado y de la solución: ver references/estructuras.md -->
+  <div class="reto">
+    <h3>1. TÍTULO</h3>
+    <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia propuesta">Propuesta (no está en el material)</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+  <div class="reto">
+    <h3>2. TÍTULO</h3>
+    <span class="procedencia material">Del material</span>
+    <p>Enunciado.</p>
+    <details><summary>Ver solución</summary>
+      <span class="procedencia oficial">Solución oficial · DE QUÉ EXAMEN O DE QUIÉN</span>
+      <p>Solución.</p>
+    </details>
+  </div>
+</section>
+
 <section id="entregar">
   <h2>Antes de entregar</h2>
   <ul class="checklist">
@@ -1283,6 +2026,8 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
   </ul>
 </section>
 
+<!-- Vacía: al imprimir y en Word, aquí van las soluciones de "Practica tú". -->
+<section class="soluciones"><h2>Soluciones</h2></section>
 </main>
 <script>
 /* Gráficas en SVG inline, sin librerías. Cada figure.grafica elige su tipo con data-tipo:
@@ -1291,9 +2036,10 @@ section.plan-hoy li.hecha .tarea { text-decoration: line-through; color: var(--s
    - "region": la curva sale de data-f (expresión en x, p. ej. "Math.exp(-x*x/2)", con data-desde y data-hasta)
      o de data-puntos; data-regiones='[[a, b], [c, d]]' (una o dos zonas sombreadas) y
      data-marca='{"x": 1.73, "texto": "t = 1,73"}' (línea vertical con etiqueta).
-   Todas usan data-x y data-y para los ejes y el figcaption como texto alternativo. */
+   Todas usan data-x y data-y para los ejes y el figcaption como texto alternativo.
+   Las etiquetas se colocan solas en el hueco libre más cercano: no pisan curvas, ejes, rejilla ni otras etiquetas. */
 var Graficas = (function () {
-  var W = 420, H = 260, M = { i: 48, d: 14, a: 16, b: 38 };
+  var W = 420, H = 260, M = { i: 48, d: 14, a: 24, b: 38 };
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
   function num(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
   function paso(min, max) {
@@ -1301,6 +2047,54 @@ var Graficas = (function () {
     return p * [1, 2, 5, 10].find(function (k) { return r / (p * k) <= 6; });
   }
   function f1(v) { return v.toFixed(1); }
+
+  /* Ancho aproximado (por exceso) de un texto: sin medir en el DOM, da lo mismo en cualquier navegador y en los tests. */
+  function ancho(texto, tam) {
+    return String(texto).split("").reduce(function (s, c) {
+      return s + (/[ilI.,:;'|!()\[\]jtfr ]/.test(c) ? 0.38 : /[mwMW@%…—→]/.test(c) ? 0.95 : /[A-ZÁÉÍÓÚÑ0-9<>=+−]/.test(c) ? 0.7 : 0.62);
+    }, 0) * tam;
+  }
+  function caja(p, texto) {
+    var w = ancho(texto, 12), x = p.ancla === "end" ? p.x - w : p.ancla === "middle" ? p.x - w / 2 : p.x;
+    return [x, p.y - 10, x + w, p.y + 3];
+  }
+  /* ¿El segmento [x1, y1, x2, y2] toca la caja, con un margen m? (Liang-Barsky) */
+  function toca(s, b, m) {
+    var dx = s[2] - s[0], dy = s[3] - s[1], t0 = 0, t1 = 1;
+    var p = [-dx, dx, -dy, dy], q = [s[0] - b[0] + m, b[2] + m - s[0], s[1] - b[1] + m, b[3] + m - s[1]];
+    for (var i = 0; i < 4; i++) {
+      if (!p[i]) { if (q[i] < 0) return false; continue; }
+      var r = q[i] / p[i];
+      if (p[i] < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  function lados(b) { return [[b[0], b[1], b[2], b[1]], [b[2], b[1], b[2], b[3]], [b[2], b[3], b[0], b[3]], [b[0], b[3], b[0], b[1]]]; }
+  function distancia(x, y, segs) {
+    return Math.min.apply(null, segs.map(function (s) {
+      var dx = s[2] - s[0], dy = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (y - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - s[0] - k * dx, y - s[1] - k * dy);
+    }));
+  }
+  function segmentos(pts, e) {
+    return pts.slice(1).map(function (p, j) { return [e.px(pts[j][0]), e.py(pts[j][1]), e.px(p[0]), e.py(p[1])]; });
+  }
+  /* Escribe el texto en el primer candidato libre; si no hay ninguno, en el que menos trazos toca (el halo del CSS lo separa). */
+  function rotular(texto, candidatos, e, clase) {
+    if (!texto) return "";
+    var mejor = null, menos = Infinity;
+    candidatos.forEach(function (p) {
+      if (!menos) return;
+      var b = caja(p, texto);
+      if (b[0] < M.i + 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - M.b) return;
+      var n = e.trazos.filter(function (s) { return toca(s, b, 2.5); }).length;
+      if (n < menos) { menos = n; mejor = p; }
+    });
+    mejor = mejor || candidatos[0];
+    e.trazos = e.trazos.concat(lados(caja(mejor, texto)));
+    return '<text class="rotulo' + (clase ? " " + clase : "") + '" x="' + f1(mejor.x) + '" y="' + f1(mejor.y) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="' + mejor.ancla + '">' + esc(texto) + "</text>";
+  }
   /* Ejes, rejilla y escalas para unos puntos dados; devuelve las funciones de escala y el SVG de fondo. */
   function ejes(pts, cfg) {
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }).concat(0);
@@ -1311,33 +2105,59 @@ var Graficas = (function () {
     var py = function (y) { return H - M.b - (y - y0) / (y1 - y0 || 1) * (H - M.a - M.b); };
     var base = py(Math.max(y0, Math.min(0, y1))), s = '<g fill="currentColor" font-size="11" style="color:var(--suave)">';
     var sx = paso(x0, x1), sy = paso(y0, y1), x, y;
-    for (x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx)
+    var trazos = [[M.i, base, W - M.d, base], [M.i, M.a, M.i, H - M.b]];
+    for (x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) {
+      trazos.push([px(x), base, px(x), base + 4]);
       s += '<line x1="' + f1(px(x)) + '" x2="' + f1(px(x)) + '" y1="' + f1(base) + '" y2="' + f1(base + 4) + '" stroke="currentColor"/><text x="' + f1(px(x)) + '" y="' + f1(H - M.b + 16) + '" text-anchor="middle">' + num(x) + "</text>";
-    for (y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy)
+    }
+    for (y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) {
+      trazos.push([M.i, py(y), W - M.d, py(y)]);
       s += '<line x1="' + M.i + '" x2="' + (W - M.d) + '" y1="' + f1(py(y)) + '" y2="' + f1(py(y)) + '" stroke="currentColor" stroke-opacity=".15"/><text x="' + (M.i - 6) + '" y="' + f1(py(y) + 4) + '" text-anchor="end">' + num(y) + "</text>";
+    }
     s += '<line x1="' + M.i + '" x2="' + (W - M.d) + '" y1="' + f1(base) + '" y2="' + f1(base) + '" stroke="currentColor"/>';
     s += '<line x1="' + M.i + '" x2="' + M.i + '" y1="' + M.a + '" y2="' + (H - M.b) + '" stroke="currentColor"/>';
-    s += '<text x="' + (W - M.d) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(cfg.ejeX) + '</text><text x="' + (M.i + 4) + '" y="' + (M.a - 4) + '">' + esc(cfg.ejeY) + "</text></g>";
-    return { px: px, py: py, base: base, fondo: s };
+    s += '<text x="' + (W - M.d) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(cfg.ejeX) + '</text><text x="' + (M.i + 4) + '" y="' + (M.a - 10) + '">' + esc(cfg.ejeY) + "</text></g>";
+    return { px: px, py: py, base: base, fondo: s, trazos: trazos };
   }
   function svg(cuerpo, cfg) {
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(cfg.titulo || "Gráfica") + '">' + cuerpo + "</svg>";
   }
   function trazo(pts, e) { return pts.map(function (p, j) { return (j ? "L" : "M") + f1(e.px(p[0])) + " " + f1(e.py(p[1])); }).join(""); }
-  function rotulo(x, y, texto, clase) {
-    return '<text class="' + clase + '" x="' + f1(x) + '" y="' + f1(Math.max(M.a + 12, y)) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="end">' + esc(texto) + "</text>";
+  /* Sitios junto a una línea, del final al principio y cada vez más separados. */
+  function juntoA(segs, otras, texto) {
+    var sitios = [];
+    segs.forEach(function (s, i) {
+      for (var k = 1; k >= 0; k -= 0.05) {
+        var x = s[0] + (s[2] - s[0]) * k, y = s[1] + (s[3] - s[1]) * k, lejos = (segs.length - i - k) / segs.length;
+        [5, 9, 14, 20].forEach(function (d) {
+          [[-d, -d, "end"], [d, -d, "start"], [-d, d + 9, "end"], [d, d + 9, "start"], [0, -d - 2, "middle"], [0, d + 11, "middle"]].forEach(function (o) {
+            sitios.push({ x: x + o[0], y: y + o[1], ancla: o[2], coste: lejos * 60 + d });
+          });
+        });
+      }
+    });
+    return sitios.filter(function (p) {  /* más cerca de su línea que de cualquier otra */
+      var b = caja(p, texto), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      return !otras.length || distancia(cx, cy, segs) < 0.7 * distancia(cx, cy, otras);
+    }).sort(function (a, b) { return a.coste - b.coste; });
   }
 
   function lineas(cfg) {
     var todos = [];
     cfg.series.forEach(function (s) { todos = todos.concat(s.puntos); });
-    var e = ejes(todos, cfg), c = e.fondo;
+    var e = ejes(todos, cfg), c = e.fondo, segs = cfg.series.map(function (s) { return segmentos(s.puntos, e); });
+    segs.forEach(function (s) { e.trazos = e.trazos.concat(s); });
     cfg.series.forEach(function (s, i) {
-      var d = trazo(s.puntos, e), a = s.puntos[0], b = s.puntos[s.puntos.length - 1], u = b;
+      var d = trazo(s.puntos, e), a = s.puntos[0], b = s.puntos[s.puntos.length - 1];
       c += '<g class="s' + (i % 3) + '" fill="none" stroke="currentColor" stroke-width="2.5">';
       if (s.relleno) c += '<path d="' + d + "L" + f1(e.px(b[0])) + " " + f1(e.base) + "L" + f1(e.px(a[0])) + " " + f1(e.base) + 'Z" fill="currentColor" fill-opacity=".15" stroke="none"/>';
       c += '<path d="' + d + '"' + (i % 2 ? ' stroke-dasharray="7 4"' : "") + "/></g>";
-      c += rotulo(e.px(u[0]) - 4, e.py(u[1]) - 8, s.nombre || "", "s" + (i % 3));
+    });
+    cfg.series.forEach(function (s, i) {
+      if (!s.nombre) return;
+      var otras = [].concat.apply([], segs.filter(function (_, j) { return j !== i; }));
+      var sitios = juntoA(segs[i], otras, s.nombre), fin = segs[i][segs[i].length - 1];
+      c += rotular(s.nombre, sitios.length ? sitios : [{ x: fin[2] - 4, y: fin[3] - 8, ancla: "end" }], e, "s" + (i % 3));
     });
     return svg(c, cfg);
   }
@@ -1370,25 +2190,37 @@ var Graficas = (function () {
     if (cfg.marca) {
       var mx = e.px(cfg.marca.x), top = Math.max(M.a + 14, e.py(Math.max.apply(null, pts.map(function (p) { return p[1]; }))) - 2);
       c += '<g class="marca s0"><line x1="' + f1(mx) + '" x2="' + f1(mx) + '" y1="' + f1(e.base) + '" y2="' + f1(top) + '" stroke="currentColor" stroke-width="3"/>';
-      var izq = mx > W / 2;
-      c += '<text x="' + f1(mx + (izq ? -6 : 6)) + '" y="' + f1(top + 10) + '" fill="currentColor" font-size="12" font-weight="700" text-anchor="' + (izq ? "end" : "start") + '">' + esc(cfg.marca.texto) + "</text></g>";
+      e.trazos = e.trazos.concat(segmentos(pts, e), [[mx, e.base, mx, top]]);
+      /* A un lado de la marca, de arriba abajo; primero, el lado con más sitio. */
+      var sitios = [], izq = mx > W / 2;
+      for (var y = top + 10; y < e.base - 4; y += 3)
+        [izq, !izq].forEach(function (l, k) { sitios.push({ x: mx + (l ? -7 : 7), y: y, ancla: l ? "end" : "start", coste: y - top + k * 60 }); });
+      sitios.sort(function (a, b) { return a.coste - b.coste; });
+      c += rotular(cfg.marca.texto, sitios, e) + "</g>";
     }
     return svg(c, cfg);
   }
 
-  return { lineas: lineas, dispersion: dispersion, region: region };
+  /* Lee los data-* de la figura (o de un objeto igual, en los tests). */
+  function configurar(ds, titulo) {
+    function json(v, defecto) { try { return v ? JSON.parse(v) : defecto; } catch (e) { return defecto; } }
+    var cfg = { ejeX: ds.x, ejeY: ds.y, titulo: titulo, series: json(ds.series, []), puntos: json(ds.puntos, null),
+                recta: json(ds.recta, null), regiones: json(ds.regiones, []), marca: json(ds.marca, null), desde: +ds.desde, hasta: +ds.hasta };
+    if (ds.f) cfg.f = new Function("x", "return " + ds.f);
+    return cfg;
+  }
+
+  return { lineas: lineas, dispersion: dispersion, region: region, configurar: configurar };
 })();
 
 if (typeof document !== "undefined") (function () {
-  function json(v, defecto) { try { return v ? JSON.parse(v) : defecto; } catch (e) { return defecto; } }
   document.querySelectorAll("figure.grafica").forEach(function (fig) {
-    var ds = fig.dataset, cap = fig.querySelector("figcaption"), tipo = ds.tipo || "lineas";
-    var cfg = { ejeX: ds.x, ejeY: ds.y, titulo: cap ? cap.textContent : "", series: json(ds.series, []),
-                puntos: json(ds.puntos, null), recta: json(ds.recta, null), regiones: json(ds.regiones, []),
-                marca: json(ds.marca, null), desde: +ds.desde, hasta: +ds.hasta };
-    if (ds.f) { try { cfg.f = new Function("x", "return " + ds.f); } catch (e) { return; } }
+    var cap = fig.querySelector("figcaption"), tipo = fig.dataset.tipo || "lineas";
     if (!Graficas[tipo]) return;
-    try { fig.insertAdjacentHTML("afterbegin", Graficas[tipo](cfg)); } catch (e) { /* sin gráfica: queda la tabla de datos */ }
+    try {
+      var cfg = Graficas.configurar(fig.dataset, cap ? cap.textContent : "");
+      fig.insertAdjacentHTML("afterbegin", Graficas[tipo](cfg));
+    } catch (e) { /* sin gráfica: queda la tabla de datos */ }
   });
   /* Plan de hoy: casillas guardadas en localStorage (si el navegador no deja, funcionan igual sin guardar) */
   var plan = document.querySelector("section.plan-hoy");
@@ -1409,6 +2241,23 @@ if (typeof document !== "undefined") (function () {
     pintar();
   });
 })();
+</script>
+<script>
+/* Practica tú: copia cada solución plegada en section.soluciones, que solo se ve al imprimir. */
+if (typeof document !== "undefined") addEventListener("load", function () {
+  var destino = document.querySelector("section.soluciones");
+  if (destino) document.querySelectorAll(".practica .reto").forEach(function (reto) {
+    var solucion = reto.querySelector("details");
+    if (!solucion) return;
+    var copia = document.createElement("article"), titulo = document.createElement("h3");
+    copia.className = "solucion";
+    titulo.textContent = reto.querySelector("h3").textContent;
+    copia.append(titulo);
+    Array.prototype.forEach.call(solucion.children, function (n) { if (n.tagName !== "SUMMARY") copia.append(n.cloneNode(true)); });
+    copia.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    destino.append(copia);
+  });
+});
 </script>
 </body>
 </html>

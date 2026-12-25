@@ -55,13 +55,14 @@ La última línea solo se añade si el tipo de asignatura no está claro (secci�
 - Si ya indicó la extensión, no preguntar.
 - Si no responde o dice "da igual", usar la estándar.
 - Oposiciones o normativa: añadir a la pregunta que por debajo del 25 % pueden quedar fuera artículos evaluables.
-- Objetivo = palabras del original × porcentaje, con margen de ±15 %. No cuentan la leyenda, las etiquetas de las cajas ni el índice.
+- Objetivo = palabras del original × porcentaje, con margen de ±15 %. No cuentan la leyenda, las etiquetas de las cajas, el índice, "Practica tú" ni la versión en texto de los diagramas.
 
 ## 4. Salida
 
 Generar siempre dos archivos con el mismo contenido (`<tema>` en minúsculas, con guiones y sin tildes):
 
 1. `apuntes-<tema>.html`: partir de `assets/plantilla-base.html` (o de `assets/plantilla-problemas.html` si la asignatura es de problemas, sección 6). Autocontenido: CSS inline, sin fuentes, scripts ni imágenes externas. El diseño ya viene hecho (cabecera en banda, índice en píldoras, tarjetas, modo oscuro e impresión en blanco y negro): se cambia la paleta y se escribe el contenido, sin añadir CSS.
+   Si hay diagramas técnicos (sección 6), `python scripts/insertar_diagramas.py apuntes-<tema>.html` incrusta el script que los dibuja.
    Al terminarlo, `python scripts/etiquetar_tablas.py apuntes-<tema>.html` escribe en cada `<td>` la cabecera de su columna (`data-l`), para que en el móvil cada fila se lea como tarjeta. Sin código, se escribe a mano.
 2. `apuntes-<tema>.docx`: generarlo desde el HTML con
    `python scripts/html_a_docx.py apuntes-<tema>.html apuntes-<tema>.docx`
@@ -93,8 +94,16 @@ Decidir la forma sección a sección según el tipo de contenido. El HTML, el CS
 | una clasificación | árbol (`ul.arbol`) |
 | causas y consecuencias encadenadas | cadena de flechas (`ol.cadena`) |
 | teoría densa para memorizar | Cornell (`div.cornell`) |
+| reglas o convenciones que se suelen romper (notación, nombres, sintaxis, redacción) | tabla Regla / Bien / Mal (`table.bien-mal`) |
+| UML, entidad-relación o diagramas de flujo, si la asignatura los usa | diagrama técnico (`figure.diagrama`), siempre con pie y versión en texto |
 
 Un tema puede mezclar varias. Si dos temas distintos acaban con el mismo esqueleto, se está aplicando una plantilla: rehacer la estructura.
+
+### En todos los formatos
+
+- **Practica tú** (`section.practica`), al final del documento o de cada tema largo: 2-4 ejercicios o preguntas con la solución plegada. Los del material, si los trae sin resolver; si no, creados y marcados como propuestos. Al imprimir y en Word, las soluciones van al final, en una sección aparte.
+- **Procedencia** (`span.procedencia`), en cada ejemplo y cada solución: "Solución oficial · de dónde sale", "Del material", "Propuesta (no está en el material)" o "Ejemplo añadido". Nada se presenta como oficial sin serlo.
+- **Qué pide el examen** (`.caja.examen`), al principio y solo si el usuario aporta exámenes anteriores o dice cómo son: qué cae, cuántos puntos y cómo ha cambiado. Sin exámenes, se omite.
 
 ### Asignaturas de problemas
 
@@ -118,7 +127,7 @@ Escribir como un buen compañero que explica bien. Lista de prohibiciones y ejem
 ## 8. Fidelidad a la fuente
 
 - No inventar nada que no esté en la fuente: ni datos, ni fechas, ni ejemplos presentados como del temario.
-- Las analogías y los ejemplos que añada el asistente se marcan como tales.
+- Las analogías y los ejemplos que añada el asistente se marcan como tales; las soluciones que no estén en la fuente, como propuestas (sección 6).
 - Si la fuente tiene una errata, una contradicción o un dato dudoso: caja Ojo con la palabra "verificar" y qué hay que comprobar.
 
 ## 9. Documentos largos
@@ -127,7 +136,9 @@ Más de 30 páginas: trabajar por secciones (capítulos o bloques de 10-15 pági
 
 ## 10. Autorrevisión antes de entregar
 
-Comprobar y corregir lo que falle:
+`python scripts/revisar_apuntes.py apuntes-<tema>.html` comprueba la procedencia, "Practica tú", la caja del examen, las tablas bien/mal y los diagramas. Con `--examenes` solo si el usuario ha aportado exámenes o ha dicho cómo son. Corregir hasta que diga OK, y después generar el DOCX.
+
+Lo que el script no ve, a mano:
 1. ¿Falta algún concepto evaluable? Recorrer los títulos, las negritas y las definiciones de la fuente.
 2. ¿Hay algo inventado? Cada dato tiene que poder señalarse en la fuente.
 3. ¿Se respeta la extensión? Contar las palabras (sin leyenda ni etiquetas) y compararlas con el objetivo ±15 %.
@@ -135,15 +146,17 @@ Comprobar y corregir lo que falle:
 5. ¿La estructura sigue al contenido o es genérica?
 6. ¿Hay como mucho 3-4 cajas por página y todas llevan etiqueta?
 7. Formato de problemas: ¿cada resultado está recalculado y ninguna frecuencia o puntuación es inventada?
+8. ¿Cada etiqueta de procedencia dice la verdad? "Oficial" y "Del material" tienen que poder señalarse en lo que dio el usuario.
 
 ## 11. Entrega
 
-Dar las rutas de los dos archivos. Sin extras por defecto. Terminar con una sola línea que ofrezca más, por ejemplo:
-"Si te sirve, puedo añadir un glosario, preguntas de autoevaluación, una regla mnemotécnica o un diagrama, o convertir esto en un test con creador-tests."
+Dar las rutas de los dos archivos. Sin más extras que los de la sección 6. Terminar con una sola línea que ofrezca más, por ejemplo:
+"Si te sirve, puedo añadir un glosario, más ejercicios o una regla mnemotécnica, o convertir esto en un test con creador-tests."
 
 ## Ejemplos
 
-`examples/` contiene tres fuentes sintéticas (`fuente-*.md`) y sus apuntes en extensión estándar (`apuntes-*.html` y `.docx`):
+`examples/` contiene cuatro fuentes sintéticas (`fuente-*.md`) y sus apuntes (`apuntes-*.html` y `.docx`), en extensión estándar salvo el último:
 - Hemostasia (biología, un proceso): paleta de ciencias, pasos numerados y cadena causa-efecto.
 - La Transición (historia, una cronología): paleta de historia, fuente serif y línea de tiempo.
 - Cinemática (física de bachillerato, de problemas): formato examen de problemas con tres tipos de ejercicio, gráficas SVG y plan de hoy.
+- Biblioteca (diseño de software, detallada): diagramas de componentes y de clases, API REST con tabla bien/mal y "Qué pide el examen", porque la fuente trae exámenes anteriores.

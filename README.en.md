@@ -14,7 +14,7 @@ The skills' instructions are written in Spanish and they work in Spanish and Eng
 
 ### creador-apuntes (study notes)
 
-Turns a PDF, a DOCX, a lecture transcript or photos of handwritten notes into notes for learning the topic. Each section takes the shape its content needs: steps for a process, a timeline for a chronology, a table for concepts that get mixed up. The output is a printable HTML file and a DOCX.
+Turns a PDF, a DOCX, a lecture transcript or photos of handwritten notes into notes for learning the topic. Each section takes the shape its content needs: steps for a process, a timeline for a chronology, a table for concepts that get mixed up. It ends with a few exercises whose solutions stay folded, and every example and solution says whether it is official, from your material or a suggestion. The output is a printable HTML file and a DOCX.
 
 | Biology: a process | History: a chronology |
 |---|---|
@@ -23,6 +23,10 @@ Turns a PDF, a DOCX, a lecture transcript or photos of handwritten notes into no
 For problem-solving subjects (physics, statistics, maths) it switches to another format: a table for picking the right formula from the data you're given, theory that explains why each formula looks the way it does, and worked exercises written the way you'd hand them in, with their graphs.
 
 ![Kinematics exercise solved on a lined sheet, with the shaded v–t graph](docs/img/apuntes-cinematica.png)
+
+For technical subjects it draws the diagrams the course uses (UML, entity-relationship, flowcharts) and shows each convention written right and wrong. If you give it past papers, the notes open with what tends to come up.
+
+![Software design notes with the component diagram of a made-up library](docs/img/apuntes-biblioteca.png)
 
 > "Make study notes from this PDF for Thursday's exam."
 

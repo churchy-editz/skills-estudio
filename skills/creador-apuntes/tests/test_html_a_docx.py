@@ -60,8 +60,8 @@ class TestEjemplos(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_hay_tres_ejemplos(self):
-        self.assertEqual(len(EJEMPLOS), 3, EJEMPLOS)
+    def test_hay_cuatro_ejemplos(self):
+        self.assertEqual(len(EJEMPLOS), 4, EJEMPLOS)
 
     def test_titulos_con_estilo_de_word(self):
         for nombre, doc in self.docs.items():
