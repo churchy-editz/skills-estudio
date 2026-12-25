@@ -23,9 +23,10 @@ La captura de Word necesita Windows con Microsoft Word y pypdfium2
 comentarios y pypdfium2 lo convierte en imagen. Si falta alguno, esa captura se
 salta y se avisa; las demás se generan igual.
 
-Los apuntes y el test se capturan como en un móvil grande (720 px de ancho, a
-doble resolución) para que el texto se lea en el README. El test se recorta al
-contenido; los apuntes no, porque su cabecera va a todo el ancho. La comparación del reescritor va a 1200 px porque son dos columnas.
+Los apuntes, el test, el informe del corrector y el resumen del tutor se capturan
+como en un móvil grande (720-760 px de ancho, a doble resolución) para que el texto se
+lea en el README. El test se recorta al contenido; los demás no, porque su cabecera
+va a todo el ancho. La comparación del reescritor va a 1200 px porque son dos columnas.
 
 El test se captura desde una copia temporal: se fija la semilla del barajado
 (siempre salen las mismas preguntas) y un script responde por el usuario.
@@ -339,9 +340,9 @@ def main(argv: list[str]) -> int:
             pie=html.escape(pie)), encoding="utf-8")
         trabajos.append((comparacion, "reescritor-antes-despues.png", ANCHO, 680, 1, "", False))
         trabajos.append((RAIZ / "skills/corrector-trabajos/examples/correccion-informe-bradford.html",
-                         "corrector-informe.png", ESTRECHO, 1150, 2, "", True))
+                         "corrector-informe.png", 760, 1080, 2, "", False))
         trabajos.append((RAIZ / "skills/tutor-explicativo/examples/resumen-cinetica-enzimatica.html",
-                         "tutor-resumen.png", ESTRECHO, 720, 2, "", True))
+                         "tutor-resumen.png", ESTRECHO, 960, 2, "", False))
 
         for pagina, nombre, ancho, alto, escala, ancla, recorte in trabajos:
             salida = DESTINO / nombre

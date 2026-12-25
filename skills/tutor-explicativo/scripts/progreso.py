@@ -178,33 +178,148 @@ def texto_ver(p: dict) -> str:
 
 # --- Resumen HTML ---------------------------------------------------------------
 
+# Diseño de tarjetas común a las skills de estudio, con la paleta neutra: banda oscura, índice en píldoras, cajas con
+# etiqueta, modo oscuro e impresión en blanco y negro.
 CSS = """
-:root{--fondo:#ffffff;--texto:#1f1f1f;--azul:#1f5f8b;--verde:#2e6b30;--rojo:#a3261b;--ambar:#7a4b00;--gris:#5f6368;
---fuente:system-ui,"Segoe UI",Roboto,Arial,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.55 var(--fuente)}
-main{max-width:820px;margin:0 auto;padding:28px 18px 56px}
-h1{font-size:1.55rem;margin:0 0 4px;line-height:1.25}
-h2{font-size:1.15rem;margin:30px 0 10px;padding-bottom:4px;border-bottom:2px solid color-mix(in srgb,var(--texto) 14%,var(--fondo))}
-.meta{color:var(--gris);font-size:.92rem;margin:0}
-.barra{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:18px 0 8px;background:#eceff1}
-.barra span{display:block;height:100%}
-.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;color:var(--gris)}
-.leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.comprobado{--c:var(--verde)}.explicado{--c:var(--ambar)}.falla{--c:var(--rojo)}.no_visto{--c:#9aa0a6}
-ol.mapa{list-style:none;padding:0;margin:0;counter-reset:n}
-ol.mapa li{counter-increment:n;display:grid;grid-template-columns:2.2em 1fr;gap:2px 10px;padding:10px 12px;margin:8px 0;
-border:1px solid color-mix(in srgb,var(--texto) 14%,var(--fondo));border-left:5px solid var(--c);border-radius:6px}
-ol.mapa li::before{content:counter(n);font-weight:700;color:var(--c);grid-row:span 3}
-.nombre{font-weight:600}.estado{font-size:.85rem;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.03em}
-.detalle{font-size:.92rem;color:var(--gris)}
-ul.lista{padding-left:1.2em}ul.lista li{margin:5px 0}
-.mal{border-left:4px solid var(--rojo);background:color-mix(in srgb,var(--rojo) 7%,var(--fondo));padding:8px 12px;margin:8px 0;border-radius:4px}
-.mal.ok{border-left-color:var(--verde);background:color-mix(in srgb,var(--verde) 7%,var(--fondo))}
-.mal b{font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
-footer{margin-top:36px;font-size:.85rem;color:var(--gris)}
-@media print{main{padding:0}body{font-size:11pt}}
+:root {
+  --fondo: #ffffff;
+  --texto: #1f1f1f;
+  --def: #1f5f8b;
+  --ejemplo: #2e6b30;
+  --ojo: #a3261b;
+  --clave: #7a4b00;
+  --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Derivados de la paleta: los componentes usan solo estos; el modo oscuro y la impresión los cambian. */
+  --papel: var(--fondo);
+  --pagina: color-mix(in srgb, var(--def) 7%, var(--fondo));
+  --tinta: var(--texto);
+  --suave: color-mix(in srgb, var(--texto) 74%, var(--fondo));
+  --linea: color-mix(in srgb, var(--texto) 16%, var(--fondo));
+  --c-def: var(--def);
+  --c-ejemplo: var(--ejemplo);
+  --c-ojo: var(--ojo);
+  --c-clave: var(--clave);
+  --sobre: var(--fondo);
+  --banda: color-mix(in srgb, var(--def) 50%, #000);
+  --sobre-banda: #fff;
+  --tinte: 10%;
+  --ancho: 48rem;
+  --r-tarjeta: 20px;
+  --r-control: 12px;
+  --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --papel: color-mix(in srgb, var(--texto) 85%, #000);
+    --pagina: color-mix(in srgb, var(--texto) 62%, #000);
+    --tinta: color-mix(in srgb, #fff 90%, var(--texto));
+    --suave: color-mix(in srgb, #fff 66%, var(--texto));
+    --linea: color-mix(in srgb, #fff 18%, var(--texto));
+    --c-def: color-mix(in srgb, var(--def) 50%, #fff);
+    --c-ejemplo: color-mix(in srgb, var(--ejemplo) 50%, #fff);
+    --c-ojo: color-mix(in srgb, var(--ojo) 50%, #fff);
+    --c-clave: color-mix(in srgb, var(--clave) 50%, #fff);
+    --sobre: var(--pagina);
+    --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 4.75rem; }
+body { margin: 0; background: var(--pagina); color: var(--tinta); font: 17px/1.55 var(--fuente); overflow-wrap: break-word; }
+main { max-width: var(--ancho); margin: 0 auto; padding: 0 1rem 3.5rem; }
+h1, h2 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(1.8rem, 1.2rem + 3vw, 2.6rem); letter-spacing: -.015em; }
+h2 { width: fit-content; margin: 2.6rem 0 .9rem; padding-bottom: .3rem; font-size: 1.55rem; letter-spacing: -.01em;
+     border-bottom: 3px solid var(--c-def); }
+p { margin: .6rem 0; }
+:focus-visible { outline: 3px solid var(--c-def); outline-offset: 3px; border-radius: 4px; }
+
+/* Color de cada estado: lo usan las tarjetas del mapa, la barra y el recuento */
+.comprobado, .resuelto { --c: var(--c-ejemplo); }
+.explicado, .repasar { --c: var(--c-clave); }
+.falla, .sin-resolver { --c: var(--c-ojo); }
+.no_visto { --c: var(--suave); }
+.proxima { --c: var(--c-def); }
+.suave { color: var(--suave); }
+
+/* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
+main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
+                border-image: conic-gradient(var(--banda) 0 0) fill 0 / 0 / 0 100vmax; }
+header .subtitulo { color: color-mix(in srgb, var(--sobre-banda) 82%, var(--banda)); }
+.subtitulo { margin: .5rem 0 0; font-size: .97rem; color: var(--suave); }
+.recuento { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.2rem; font: 600 .82rem/1.35 var(--ui); }
+.recuento span { display: inline-flex; align-items: center; gap: .45rem; padding: .28rem .8rem; border-radius: 999px;
+                 background: color-mix(in srgb, var(--sobre-banda) 13%, var(--banda)); }
+.recuento span::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 50%, #fff); }
+.barra { display: flex; gap: 3px; height: 12px; margin-top: 1.4rem; overflow: hidden; border-radius: 999px; }
+.barra span { background: color-mix(in srgb, var(--c) 50%, #fff); }
+.barra .no_visto, .recuento .no_visto { --c: var(--banda); }
+
+/* Índice en píldoras, fijo al hacer scroll; solo de pantalla */
+nav.tipos { position: sticky; top: .5rem; z-index: 2; width: fit-content; max-width: 100%; margin: 0 auto 1.6rem; padding: .3rem;
+            overflow-x: auto; scrollbar-width: none; scroll-target-group: auto; border-radius: 999px;
+            background: var(--banda); box-shadow: var(--sombra); font: 600 .88rem/1.2 var(--ui); display: flex; gap: .2rem; }
+nav.tipos::-webkit-scrollbar { display: none; }
+nav.tipos a { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: .35rem 1rem; border-radius: 999px;
+              color: var(--sobre-banda); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+nav.tipos a:hover { background: color-mix(in srgb, var(--sobre-banda) 14%, var(--banda)); }
+nav.tipos a:focus-visible { outline-color: var(--sobre-banda); outline-offset: -4px; }
+nav.tipos a:target-current { background: var(--sobre-banda); color: var(--banda); }
+nav.tipos a:target-current:focus-visible { outline-color: var(--banda); }
+
+/* Cajas: siempre con <span class="etiqueta"> */
+.caja { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); box-shadow: var(--sombra);
+        border: 1px solid color-mix(in srgb, var(--c) 28%, var(--papel)); background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
+.caja > :last-child { margin-bottom: 0; }
+.etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
+            background: var(--c); color: var(--sobre); }
+.caja ul { margin: .4rem 0; padding-left: 1.2rem; }
+.caja li { margin: .35rem 0; }
+
+/* Mapa del tema: una tarjeta por concepto, con icono y texto del estado */
+ol.mapa { list-style: none; counter-reset: concepto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: .9rem;
+          margin: 1.1rem 0; padding: 0; }
+ol.mapa > li { counter-increment: concepto; display: grid; grid-template-columns: 2.4rem 1fr; gap: 0 .9rem; margin: 0; }
+.icono { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; font: 700 1.15rem/1 var(--ui);
+         background: var(--c); color: var(--sobre); }
+.nombre { font-weight: 700; }
+.nombre::before { content: counter(concepto) ". "; }
+.estado { display: block; font: 700 .85rem/1.5 var(--ui); color: var(--c); }
+.detalle { display: block; margin-top: .3rem; font-size: .92rem; color: var(--suave); }
+footer { margin-top: 2.6rem; font-size: .88rem; color: var(--suave); }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Impresión: blanco y negro, sin fondos ni sombras; cada estado se distingue por el icono y el texto */
+@media print {
+  @page { size: A4; margin: 1.8cm 1.6cm; }
+  :root { --papel: #fff; --pagina: #fff; --tinta: #000; --suave: #333; --linea: #888; --c-def: #000; --c-ejemplo: #000; --c-ojo: #000;
+          --c-clave: #000; --sobre: #000; --banda: #fff; --sobre-banda: #000; --tinte: 0%; --sombra: none; --r-tarjeta: 6px; --r-control: 6px; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  main > header { margin-bottom: 1rem; padding: 0 0 .6rem; border-image: none; border-bottom: 2px solid #000; }
+  nav.tipos, .barra, .recuento span::before { display: none; }
+  .recuento { margin-top: .6rem; }
+  .recuento span { border: 1px solid #888; background: none; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 15pt; border-bottom-width: 1px; }
+  h1, h2 { break-after: avoid; }
+  .caja { border: 1px solid #888; }
+  .etiqueta, .icono { background: none; border: 1px solid #000; }
+  .caja { break-inside: avoid; }
+}
 """
+
+
+# En el resumen, cada estado lleva icono y texto: no depende del color.
+ICONO = {"comprobado": "✓", "explicado": "?", "falla": "✗", "no_visto": "○"}
+TEXTO_ESTADO = {"comprobado": "Dominado", "explicado": "Explicado, sin comprobar", "falla": "Falla", "no_visto": "Sin ver"}
 
 
 def e(t) -> str:
@@ -214,60 +329,67 @@ def e(t) -> str:
 def generar_html(p: dict) -> str:
     r = recuento(p)
     total = len(p["conceptos"])
-    colores = {"comprobado": "var(--verde)", "explicado": "var(--ambar)", "falla": "var(--rojo)", "no_visto": "#9aa0a6"}
+    orden = ("comprobado", "explicado", "falla", "no_visto")
     sesiones = p["sesiones"]
     fechas = sesiones[0]["fecha"] + (f" a {sesiones[-1]['fecha']}" if sesiones[-1]["fecha"] != sesiones[0]["fecha"] else "")
-    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8">'
-         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-         f"<title>Resumen: {e(p['tema'])}</title><style>{CSS}</style></head><body><main>"]
-    h.append(f"<h1>{e(p['tema'])}</h1>")
-    detalles = [f"Modo {NOMBRE_MODO.get(p['modo'], p['modo'])}",
-                f"{len(sesiones)} sesión{'es' if len(sesiones) > 1 else ''} ({fechas})"]
+    secciones = [("repasar", "Qué repasar")] + ([("malentendidos", "Malentendidos")] if p["malentendidos"] else []) + [
+        ("mapa", "Mapa del tema"), ("dominas", "Lo que dominas")]
+    h = ['<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
+         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+         f"<title>Resumen: {e(p['tema'])}</title>\n<style>{CSS}</style>\n</head>\n<body>\n<main>"]
+    # Cabecera: tema, fecha y cuánto hay de cada estado
+    h.append(f"<header>\n<h1>{e(p['tema'])}</h1>")
+    detalles = [f"{len(sesiones)} sesi{'ones' if len(sesiones) > 1 else 'ón'} ({fechas})",
+                f"Modo {NOMBRE_MODO.get(p['modo'], p['modo'])}"]
     if p.get("objetivo"):
         detalles.append(f"para {p['objetivo']}")
-    h.append(f'<p class="meta">{e(" · ".join(detalles))}</p>')
+    h.append(f'<p class="subtitulo">{e(" · ".join(detalles))}</p>')
     if p.get("material"):
-        h.append(f'<p class="meta">Material: {e(p["material"])}</p>')
+        h.append(f'<p class="subtitulo">Material: {e(p["material"])}</p>')
     h.append('<div class="barra" role="img" aria-label="'
              + e(f"{r['comprobado']} de {total} conceptos comprobados") + '">'
-             + "".join(f'<span style="width:{r[k] / total * 100:.2f}%;background:{colores[k]}"></span>'
-                       for k in ("comprobado", "explicado", "falla", "no_visto") if r[k]) + "</div>")
-    h.append('<div class="leyenda">' + "".join(
-        f'<span><i style="background:{colores[k]}"></i>{e(NOMBRE_ESTADO[k])}: {r[k]}</span>'
-        for k in ("comprobado", "explicado", "falla", "no_visto")) + "</div>")
+             + "".join(f'<span class="{k}" style="width:{r[k] / total * 100:.2f}%"></span>' for k in orden if r[k]) + "</div>")
+    h.append('<div class="recuento">' + "".join(
+        f'<span class="{k}">{e(TEXTO_ESTADO[k])}: {r[k]}</span>' for k in orden) + "</div>\n</header>")
+    h.append('<nav class="tipos" aria-label="Secciones">'
+             + "".join(f'<a href="#{a}">{e(x)}</a>' for a, x in secciones) + "</nav>")
 
-    domina = [c for c in p["conceptos"] if c["estado"] == "comprobado"]
-    h.append("<h2>Lo que dominas</h2>")
-    h.append("<ul class=\"lista\">" + "".join(
-        f"<li>{e(c['nombre'])}" + (f" <span class=\"detalle\">(a la {c['intentos']}.ª)</span>" if c["intentos"] > 1 else "")
-        + "</li>" for c in domina) + "</ul>" if domina else "<p>Todavía nada comprobado.</p>")
-    h.append("<h2>Qué repasar</h2>")
+    # Qué repasar y por dónde seguir
+    h.append('<h2 id="repasar">Qué repasar</h2>')
     pendientes = repasar(p)
     sin_ver = [c["nombre"] for c in p["conceptos"] if c["estado"] == "no_visto"]
-    h.append("<ul class=\"lista\">" + "".join(f"<li>{e(x)}</li>" for x in pendientes) + "</ul>"
-             if pendientes else "<p>Nada pendiente de lo que se ha visto.</p>")
-    if sin_ver:
-        h.append(f"<p><b>Sin ver todavía:</b> {e(', '.join(sin_ver))}.</p>")
+    h.append('<div class="caja repasar"><span class="etiqueta">Pendiente</span>'
+             + ("<ul>" + "".join(f"<li>{e(x)}</li>" for x in pendientes) + "</ul>"
+                if pendientes else "<p>Nada pendiente de lo que se ha visto.</p>")
+             + (f"<p><b>Sin ver todavía:</b> {e(', '.join(sin_ver))}.</p>" if sin_ver else "") + "</div>")
+    sig = siguiente(p)
+    h.append('<div class="caja proxima"><span class="etiqueta">Próxima sesión</span><p>'
+             + e(f"Toca empezar por {sig['nombre']}." if sig else "El mapa está completo; toca practicar.") + "</p></div>")
 
     if p["malentendidos"]:
-        h.append("<h2>Malentendidos detectados</h2>")
+        h.append('<h2 id="malentendidos">Malentendidos detectados</h2>')
         for m in p["malentendidos"]:
-            clase = "mal ok" if m["resuelto"] else "mal"
-            etiqueta = "Resuelto" if m["resuelto"] else "Sin resolver"
-            h.append(f'<div class="{clase}"><b>{etiqueta} · {e(m["concepto"])}</b><br>{e(m["descripcion"])}</div>')
+            clase, etiqueta = ("resuelto", "Resuelto") if m["resuelto"] else ("sin-resolver", "Sin resolver")
+            h.append(f'<div class="caja {clase}"><span class="etiqueta">{etiqueta}</span>'
+                     f'<p><b>{e(m["concepto"])}:</b> {e(m["descripcion"])}</p></div>')
 
-    h.append("<h2>Mapa del tema</h2><ol class=\"mapa\">")
+    h.append('<h2 id="mapa">Mapa del tema</h2>\n<ol class="mapa">')
     for c in p["conceptos"]:
         deps = f"Necesita: {', '.join(c['depende_de'])}" if c["depende_de"] else "Concepto de base"
-        h.append(f'<li class="{c["estado"]}"><span class="nombre">{e(c["nombre"])}</span>'
-                 f'<span class="estado">{e(NOMBRE_ESTADO[c["estado"]])}</span>'
-                 f'<span class="detalle">{e(deps)}{" · " + e(c["motivo"]) if c["motivo"] else ""}</span></li>')
+        h.append(f'<li class="caja {c["estado"]}"><span class="icono" aria-hidden="true">{ICONO[c["estado"]]}</span>'
+                 f'<div><span class="nombre">{e(c["nombre"])}</span>'
+                 f'<span class="estado">{e(TEXTO_ESTADO[c["estado"]])}</span>'
+                 f'<span class="detalle">{e(deps)}{" · " + e(c["motivo"]) if c["motivo"] else ""}</span></div></li>')
     h.append("</ol>")
-    sig = siguiente(p)
-    h.append(f"<p><b>Próxima sesión:</b> {e('empezar por ' + sig['nombre']) if sig else 'el mapa está completo; toca practicar.'}</p>")
+
+    domina = [c for c in p["conceptos"] if c["estado"] == "comprobado"]
+    h.append('<h2 id="dominas">Lo que dominas</h2>')
+    h.append("<ul>" + "".join(
+        f"<li>{e(c['nombre'])}" + (f' <span class="suave">(a la {c["intentos"]}.ª)</span>' if c["intentos"] > 1 else "")
+        + "</li>" for c in domina) + "</ul>" if domina else "<p>Todavía nada comprobado.</p>")
     h.append("<footer>Resumen generado con la skill tutor-explicativo a partir de las preguntas de comprobación "
-             "de la sesión. «Comprobado» significa que respondiste bien razonando, no que se te haya explicado.</footer>")
-    h.append("</main></body></html>")
+             "de la sesión. «Dominado» significa que respondiste bien razonando, no que se te haya explicado.</footer>")
+    h.append("</main>\n</body>\n</html>\n")
     return "\n".join(h)
 
 

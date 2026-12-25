@@ -97,7 +97,7 @@ Esquema en el anexo `esquema.md`. Lleva:
 - **`correccion-<nombre>.html`** (`informe_html.py`). Incluye:
   - la valoración orientativa por criterio y global sobre 10, con la advertencia de que es orientativa;
   - los 3 cambios con más impacto y los puntos fuertes;
-  - todos los comentarios por gravedad;
+  - todos los comentarios agrupados por gravedad, con los menores plegados;
   - los resultados de los scripts, con los cálculos y su fórmula.
 - **Si era DOCX:** `<nombre>-corregido.docx`, con los comentarios de Word (`comentar_docx.py`). Nunca se sobrescribe el original.
 - **El JSON** se guarda junto al informe: sirve para comparar versiones.

@@ -1,122 +1,365 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Práctica 2. API REST para reservar puestos de laboratorio</title><style>:root{--fondo:#fdfdfd;--texto:#1a1c24;--menor:#1d4e89;--fuerte:#2f6b4f;--critico:#b3261e;--importante:#8a4b00;--fuente:system-ui, "Segoe UI", Roboto, Arial, sans-serif;}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.55 var(--fuente)}
-main{max-width:920px;margin:0 auto;padding:28px 18px 60px}
-h1{font-size:1.6rem;margin:0 0 4px;line-height:1.25}
-h2{font-size:1.2rem;margin:36px 0 12px;padding-bottom:4px;border-bottom:2px solid color-mix(in srgb,var(--texto) 15%,var(--fondo))}
-h3{font-size:1rem;margin:20px 0 8px}
-.meta{color:color-mix(in srgb,var(--texto) 72%,var(--fondo));font-size:.92rem;margin:0}
-.aviso{border-left:4px solid var(--importante);background:color-mix(in srgb,var(--importante) 9%,var(--fondo));padding:10px 14px;margin:18px 0;font-size:.93rem}
-.nota{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:18px 0}
-.nota .cifra{font-size:2.6rem;font-weight:700;line-height:1}
-.nota .cifra small{font-size:1rem;font-weight:400}
-.recuento{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1.5px solid currentColor;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:600}
-.critico{color:var(--critico)}.importante{color:var(--importante)}.menor{color:var(--menor)}.fuerte{color:var(--fuerte)}
-table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
-th,td{border-bottom:1px solid color-mix(in srgb,var(--texto) 14%,var(--fondo));padding:7px 8px;text-align:left;vertical-align:top}
-th{font-weight:600}
-td.n{text-align:right;white-space:nowrap}
-.barra{height:8px;background:color-mix(in srgb,var(--texto) 10%,var(--fondo));border-radius:4px;min-width:80px}
-.barra span{display:block;height:100%;border-radius:4px;background:var(--menor)}
-ol.prioridades{padding-left:1.3em}ol.prioridades li{margin:6px 0}
-ul.fuertes{list-style:none;padding:0}
-ul.fuertes li{border-left:4px solid var(--fuerte);background:color-mix(in srgb,var(--fuerte) 8%,var(--fondo));padding:8px 12px;margin:8px 0}
-ul.fuertes li b{color:var(--fuerte)}
-.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-.filtros button{font:inherit;font-size:.88rem;padding:4px 12px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--texto) 35%,var(--fondo));background:var(--fondo);color:var(--texto);cursor:pointer}
-.filtros button[aria-pressed=true]{background:var(--texto);color:var(--fondo);border-color:var(--texto)}
-.filtros button:focus-visible{outline:3px solid var(--menor);outline-offset:2px}
-article.c{border:1px solid color-mix(in srgb,var(--texto) 16%,var(--fondo));border-left:5px solid var(--g);border-radius:6px;padding:12px 16px;margin:14px 0;break-inside:avoid}
-article.c[data-g=critico]{--g:var(--critico)}article.c[data-g=importante]{--g:var(--importante)}article.c[data-g=menor]{--g:var(--menor)}
-.cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:.86rem}
-.cab .g{font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--g)}
-.cab .donde{color:color-mix(in srgb,var(--texto) 70%,var(--fondo))}
-blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid color-mix(in srgb,var(--texto) 25%,var(--fondo));background:color-mix(in srgb,var(--texto) 4%,var(--fondo));font-style:italic}
-dl{margin:6px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}
-dt{font-weight:600}dd{margin:0}
-.ej{font-style:italic}
-.ok{color:var(--fuerte);font-weight:600}.mal{color:var(--critico);font-weight:600}.nd{color:color-mix(in srgb,var(--texto) 60%,var(--fondo))}
-code{font-size:.88em;background:color-mix(in srgb,var(--texto) 6%,var(--fondo));padding:1px 4px;border-radius:3px}
-footer{margin-top:40px;font-size:.85rem;color:color-mix(in srgb,var(--texto) 65%,var(--fondo))}
-@media (max-width:620px){dl{grid-template-columns:1fr}.nota .cifra{font-size:2.1rem}table{font-size:.85rem}}
-@media print{.filtros{display:none}article.c{display:block!important}main{padding:0}body{font-size:11pt}h2{break-after:avoid}}
-</style></head><body><main>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 2. API REST para reservar puestos de laboratorio</title>
+<style>
+:root {
+  --fondo: #fdfdfd;
+  --texto: #1a1c24;
+  --def: #1d4e89;
+  --ejemplo: #2f6b4f;
+  --ojo: #b3261e;
+  --clave: #8a4b00;
+  --fuente: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Derivados de la paleta: los componentes usan solo estos; el modo oscuro y la impresión los cambian. */
+  --papel: var(--fondo);
+  --pagina: color-mix(in srgb, var(--def) 7%, var(--fondo));
+  --tinta: var(--texto);
+  --suave: color-mix(in srgb, var(--texto) 74%, var(--fondo));
+  --linea: color-mix(in srgb, var(--texto) 16%, var(--fondo));
+  --c-def: var(--def);
+  --c-ejemplo: var(--ejemplo);
+  --c-ojo: var(--ojo);
+  --c-clave: var(--clave);
+  --sobre: var(--fondo);
+  --banda: color-mix(in srgb, var(--def) 50%, #000);
+  --sobre-banda: #fff;
+  --tinte: 10%;
+  --ancho: 52rem;
+  --r-tarjeta: 20px;
+  --r-control: 12px;
+  --sombra: 0 1px 2px color-mix(in srgb, var(--def) 8%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--def) 24%, transparent);
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --papel: color-mix(in srgb, var(--texto) 85%, #000);
+    --pagina: color-mix(in srgb, var(--texto) 62%, #000);
+    --tinta: color-mix(in srgb, #fff 90%, var(--texto));
+    --suave: color-mix(in srgb, #fff 66%, var(--texto));
+    --linea: color-mix(in srgb, #fff 18%, var(--texto));
+    --c-def: color-mix(in srgb, var(--def) 50%, #fff);
+    --c-ejemplo: color-mix(in srgb, var(--ejemplo) 50%, #fff);
+    --c-ojo: color-mix(in srgb, var(--ojo) 50%, #fff);
+    --c-clave: color-mix(in srgb, var(--clave) 50%, #fff);
+    --sobre: var(--pagina);
+    --sombra: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 4.75rem; }
+body { margin: 0; background: var(--pagina); color: var(--tinta); font: 17px/1.55 var(--fuente); overflow-wrap: break-word; }
+main { max-width: var(--ancho); margin: 0 auto; padding: 0 1rem 3.5rem; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(1.8rem, 1.2rem + 3vw, 2.6rem); letter-spacing: -.015em; }
+h2 { width: fit-content; margin: 2.6rem 0 .9rem; padding-bottom: .3rem; font-size: 1.55rem; letter-spacing: -.01em;
+     border-bottom: 3px solid var(--c-def); }
+h3 { margin: 1.8rem 0 .5rem; font-size: 1.2rem; }
+p { margin: .6rem 0; }
+a { color: var(--c-def); text-underline-offset: .15em; }
+code { font-size: .92em; }
+:focus-visible { outline: 3px solid var(--c-def); outline-offset: 3px; border-radius: 4px; }
+
+/* Color de cada gravedad (y de los puntos fuertes): lo usan cajas, recuento y etiquetas */
+.critico { --c: var(--c-ojo); }
+.importante { --c: var(--c-clave); }
+.menor, .prioridad { --c: var(--c-def); }
+.fuerte { --c: var(--c-ejemplo); }
+.suave { color: var(--suave); }
+
+/* Cabecera: banda a todo el ancho. La pinta border-image, que sobresale sin ensanchar la página */
+main > header { margin-bottom: 1.6rem; padding: 2.6rem 0 1.8rem; color: var(--sobre-banda);
+                border-image: conic-gradient(var(--banda) 0 0) fill 0 / 0 / 0 100vmax; }
+header .subtitulo { color: color-mix(in srgb, var(--sobre-banda) 82%, var(--banda)); }
+.subtitulo { margin: .5rem 0 0; font-size: .97rem; color: var(--suave); }
+.recuento { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.2rem; font: 600 .82rem/1.35 var(--ui); }
+.recuento span { display: inline-flex; align-items: center; gap: .45rem; padding: .28rem .8rem; border-radius: 999px;
+                 background: color-mix(in srgb, var(--sobre-banda) 13%, var(--banda)); }
+.recuento span::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: color-mix(in srgb, var(--c) 50%, #fff); }
+.cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 2.5rem; }
+.cabecera > :first-child { flex: 1 1 20rem; }
+.nota { margin: 0; font: 600 1rem/1.3 var(--ui); }
+.nota strong { font-size: 4.4rem; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.nota small { display: block; margin-top: .5rem; font-size: .92rem; }
+
+/* Índice en píldoras, fijo al hacer scroll; solo de pantalla */
+nav.tipos { position: sticky; top: .5rem; z-index: 2; width: fit-content; max-width: 100%; margin: 0 auto 1.6rem; padding: .3rem;
+            overflow-x: auto; scrollbar-width: none; scroll-target-group: auto; border-radius: 999px;
+            background: var(--banda); box-shadow: var(--sombra); font: 600 .88rem/1.2 var(--ui); display: flex; gap: .2rem; }
+nav.tipos::-webkit-scrollbar { display: none; }
+nav.tipos a { flex: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding: .35rem 1rem; border-radius: 999px;
+              color: var(--sobre-banda); text-decoration: none; white-space: nowrap; transition: background-color .15s; }
+nav.tipos a:hover { background: color-mix(in srgb, var(--sobre-banda) 14%, var(--banda)); }
+nav.tipos a:focus-visible { outline-color: var(--sobre-banda); outline-offset: -4px; }
+nav.tipos a:target-current { background: var(--sobre-banda); color: var(--banda); }
+nav.tipos a:target-current:focus-visible { outline-color: var(--banda); }
+
+/* Cajas: siempre con <span class="etiqueta"> */
+.caja { margin: 1.1rem 0; padding: 1.05rem 1.25rem 1.1rem; border-radius: var(--r-tarjeta); box-shadow: var(--sombra);
+        border: 1px solid color-mix(in srgb, var(--c) 28%, var(--papel)); background: color-mix(in srgb, var(--c) var(--tinte), var(--papel)); }
+.caja > :last-child { margin-bottom: 0; }
+.etiqueta { display: table; margin-bottom: .5rem; padding: .16rem .75rem; border-radius: 999px; font: 700 .8rem/1.45 var(--ui);
+            background: var(--c); color: var(--sobre); }
+.caja:target { outline: 3px solid var(--c); outline-offset: 3px; }
+
+/* Los 3 cambios con más impacto: en fila si caben */
+ol.prioridades { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: 1rem; margin: 1.1rem 0; padding: 0; }
+.prioridad { display: flex; flex-direction: column; margin: 0; }
+.prioridad .etiqueta { align-self: flex-start; }
+.prioridad p { margin: 0 0 .8rem; }
+.refs { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
+.refs a { padding: .25rem .75rem; border: 1px solid currentColor; border-radius: 999px; font: 600 .82rem/1.45 var(--ui); text-decoration: none; }
+.refs a:hover { background: var(--papel); }
+
+ul.fuertes { list-style: none; margin: 1.1rem 0; padding: 0; }
+ul.fuertes > li { margin: .65rem 0; padding: .8rem 1.1rem; border-radius: var(--r-control); }
+
+/* Comentarios, por gravedad; los menores, plegados */
+.filtros { display: flex; flex-wrap: wrap; gap: .45rem; margin: .9rem 0; }
+.filtros button { min-height: 2.5rem; padding: .35rem 1rem; border: 1.5px solid var(--linea); border-radius: 999px; cursor: pointer;
+                  background: var(--papel); color: var(--tinta); font: 600 .88rem/1.2 var(--ui); }
+.filtros button:hover { border-color: var(--c-def); }
+.filtros button[aria-pressed=true] { background: var(--c-def); border-color: var(--c-def); color: var(--sobre); }
+.cab { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; font: .86rem/1.4 var(--ui); color: var(--suave); }
+.cab .etiqueta { margin: 0; }
+.cab b { color: var(--tinta); }
+.extra { padding: .1rem .7rem; border: 1px solid currentColor; border-radius: 999px; font-weight: 600; color: var(--c); background: var(--papel); }
+blockquote { margin: .8rem 0; padding: .7rem 1rem; border-radius: var(--r-control); background: var(--papel); font-style: italic; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.1rem; margin: .8rem 0 0; }
+dt { font: 650 .88rem/1.75 var(--ui); }
+dd { margin: 0; }
+.ej { font-style: italic; }
+details { margin: 1.1rem 0; padding: 0 1rem; border: 1px solid var(--linea); border-radius: var(--r-control); background: var(--papel); }
+summary { display: flex; align-items: center; gap: .65rem; min-height: 3rem; margin: 0 -1rem; padding: .55rem 1rem; border-radius: var(--r-control);
+          list-style: none; cursor: pointer; font: 650 .95rem/1.35 var(--ui); color: var(--c-def); }
+summary h3 { margin: 0; font: inherit; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .15rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0;
+                  transform: rotate(-45deg); transition: transform .15s; }
+summary:hover { background: color-mix(in srgb, var(--c-def) 8%, var(--papel)); }
+details[open] > summary::before { transform: rotate(45deg); }
+
+/* Tablas. Con más de 4 columnas, dentro de <div class="scroll"> */
+table { width: 100%; margin: 1.1rem 0; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: var(--r-control);
+        background: var(--papel); box-shadow: var(--sombra); font-size: .94rem; }
+th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+thead th { border-bottom: 0; background: var(--banda); color: var(--sobre-banda); font: 600 .88rem/1.4 var(--ui); }
+tbody th { font-weight: 650; background: color-mix(in srgb, var(--c-def) 7%, var(--papel)); }
+tbody tr:last-child > * { border-bottom: 0; }
+td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.barra { width: 5rem; height: 8px; margin-top: .35rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--c-def) 18%, var(--papel)); }
+.barra span { display: block; height: 100%; border-radius: inherit; background: var(--c-def); }
+.ok, .mal { font-weight: 650; white-space: nowrap; }
+.ok { color: var(--c-ejemplo); }
+.mal { color: var(--c-ojo); }
+.ok::before { content: "✓ " / ""; }
+.mal::before { content: "✗ " / ""; }
+.scroll { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .8rem; }
+
+/* Avisos de los scripts */
+ul.avisos { list-style: none; display: grid; gap: .65rem; margin: 1.1rem 0; padding: 0; }
+ul.avisos > li { padding: .75rem 1.1rem; border-radius: var(--r-control); background: var(--papel); box-shadow: var(--sombra); }
+ul.avisos .etiqueta { display: inline-block; margin: 0 .5rem 0 0; }
+footer { margin-top: 2.6rem; font-size: .88rem; color: var(--suave); }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Móvil: cada fila de tabla pasa a tarjeta; data-l lleva la cabecera de su columna */
+@media screen and (max-width: 34rem) {
+  dl { grid-template-columns: 1fr; gap: 0; }
+  dd { margin-bottom: .6rem; }
+  table:not(figure table):has(td[data-l]) { display: block; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  table:not(figure table):has(td[data-l]) thead { display: none; }
+  table:not(figure table):has(td[data-l]) tbody { display: grid; gap: .75rem; }
+  table:not(figure table):has(td[data-l]) tr { display: block; overflow: hidden; padding: .35rem 0; border-radius: var(--r-control);
+                                               background: var(--papel); box-shadow: var(--sombra); }
+  table:not(figure table):has(td[data-l]) :is(td, tbody th) { display: block; padding: .4rem 1rem; border: 0; }
+  table:not(figure table):has(td[data-l]) tbody th { margin-top: -.35rem; padding-block: .65rem; }
+  table:not(figure table) td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 .78rem/1.5 var(--ui); color: var(--c, var(--c-def)); }
+  td.n { white-space: normal; }
+}
+
+/* Impresión: blanco y negro, sin fondos ni sombras; los menores salen desplegados aunque haya un filtro puesto */
+@media print {
+  @page { size: A4; margin: 1.8cm 1.6cm; }
+  :root { --papel: #fff; --pagina: #fff; --tinta: #000; --suave: #333; --linea: #888; --c-def: #000; --c-ejemplo: #000; --c-ojo: #000;
+          --c-clave: #000; --sobre: #000; --banda: #fff; --sobre-banda: #000; --tinte: 0%; --sombra: none; --r-tarjeta: 6px; --r-control: 6px; }
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  main > header { margin-bottom: 1rem; padding: 0 0 .6rem; border-image: none; border-bottom: 2px solid #000; }
+  nav.tipos, .filtros, .refs, .barra, .recuento span::before, summary::before { display: none; }
+  .recuento { margin-top: .6rem; }
+  .recuento span { border: 1px solid #888; background: none; }
+  .nota strong { font-size: 34pt; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 15pt; border-bottom-width: 1px; }
+  h1, h2, h3, summary { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .caja, table, ul.avisos > li, blockquote { border: 1px solid #888; }
+  .etiqueta { background: none; border: 1px solid #000; }
+  .caja:target { outline: 0; }
+  thead th { border-bottom: 1.5px solid #000; font-weight: 700; }
+  tbody th { background: none; }
+  .caja, tr, ul.avisos > li { break-inside: avoid; }
+  .scroll { overflow: visible; margin: 0; padding: 0; }
+  .scroll table { font-size: 8.5pt; }
+  .scroll :is(th, td) { padding: .35rem .5rem; }
+  .scroll :is(td.n, .ok, .mal) { white-space: normal; }
+  .grupo[hidden] { display: block; }
+  details { padding: 0; border: 0; }
+  summary { margin: 0; padding: 0; min-height: 0; }
+  details::details-content { display: block; block-size: auto; content-visibility: visible; opacity: 1; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="cabecera">
+<div>
 <h1>Práctica 2. API REST para reservar puestos de laboratorio</h1>
-<p class="meta">Memoria de prácticas / informe técnico · Ingeniería del Software · Grado en Ingeniería Informática · 2026-11-25</p>
-<p class="meta">Rúbrica: por defecto (memoria de prácticas o informe técnico) · exigente</p>
-<div class="nota"><div><div class="cifra">6,4<small> / 10</small></div><div class="meta">Nota orientativa</div></div><div class="recuento"><span class="chip critico">2 críticos</span><span class="chip importante">3 importantes</span><span class="chip menor">2 menores</span></div></div>
-<p class="aviso">Valoración orientativa. La nota real la pone tu profesor con su rúbrica; esta sirve para saber dónde se pierden puntos.</p>
+<p class="subtitulo">Memoria de prácticas / informe técnico · Ingeniería del Software · Grado en Ingeniería Informática · 2026-11-25</p>
+<p class="subtitulo">Rúbrica: por defecto (memoria de prácticas o informe técnico) · exigente</p>
+</div>
+<p class="nota"><strong>6,4</strong> / 10 <small>Nota orientativa</small></p>
+</div>
+<div class="recuento"><span class="critico">2 críticos</span><span class="importante">3 importantes</span><span class="menor">2 menores</span></div>
+</header>
+<nav class="tipos" aria-label="Secciones"><a href="#prioridades">Los 3 cambios</a><a href="#criterios">Criterios</a><a href="#fuertes">Puntos fuertes</a><a href="#comentarios">Comentarios</a><a href="#comprobaciones">Comprobaciones</a></nav>
+<div class="caja importante"><span class="etiqueta">Nota orientativa</span><p>Valoración orientativa. La nota real la pone tu profesor con su rúbrica; esta sirve para saber dónde se pierden puntos.</p></div>
 <p>El análisis, el diseño y la implementación están bien contados. Lo que más resta son las pruebas: se describen, pero sin resultados, y el objetivo de rendimiento (O3) no se mide en ningún momento.</p>
-<table><thead><tr><th>Criterio</th><th class="n">Peso</th><th class="n">Nota</th><th aria-hidden="true"></th><th>Por qué</th></tr></thead><tbody>
-<tr><td>Estructura y presentación</td><td class="n">10 %</td><td class="n">7,0</td><td><div class="barra"><span style="width:70%"></span></div></td><td>Están todas las secciones esperadas. La Figura 1 no se cita y la «Figura 2» es un párrafo de texto.</td></tr>
-<tr><td>Objetivos y análisis</td><td class="n">15 %</td><td class="n">8,0</td><td><div class="barra"><span style="width:80%"></span></div></td><td>Los objetivos son medibles y los requisitos salen de entrevistas con usuarios reales.</td></tr>
-<tr><td>Diseño</td><td class="n">20 %</td><td class="n">6,5</td><td><div class="barra"><span style="width:65%"></span></div></td><td>Flask y la arquitectura en capas están justificados, pero la elección de MongoDB no.</td></tr>
-<tr><td>Implementación</td><td class="n">15 %</td><td class="n">7,5</td><td><div class="barra"><span style="width:75%"></span></div></td><td>Explica lo difícil (solapamientos con peticiones simultáneas y formato de errores). Falta aclarar en qué condiciones funciona la transacción.</td></tr>
-<tr><td>Pruebas y resultados</td><td class="n">20 %</td><td class="n">3,5</td><td><div class="barra"><span style="width:35%"></span></div></td><td>Las pruebas se describen, pero no se da ningún resultado, y O3 no se evalúa.</td></tr>
-<tr><td>Conclusiones</td><td class="n">10 %</td><td class="n">5,5</td><td><div class="barra"><span style="width:55%"></span></div></td><td>Dan O1, O2 y O4 por cumplidos sin remitir a ninguna prueba y no mencionan O3.</td></tr>
-<tr><td>Redacción y fuentes</td><td class="n">10 %</td><td class="n">8,0</td><td><div class="barra"><span style="width:80%"></span></div></td><td>Redacción clara y fuentes citadas. A la referencia web le falta la fecha de consulta.</td></tr>
-</tbody></table>
-<h2>Los 3 cambios que más suben la nota</h2><ol class="prioridades">
-<li>Dar los resultados de las pruebas (casos, superados, cobertura) y relacionarlos con cada objetivo. (<a href="#m02">m02</a>)</li>
-<li>Medir el tiempo de respuesta con 50 usuarios para evaluar O3, o explicar en las conclusiones por qué no se evaluó. (<a href="#m01">m01</a>)</li>
-<li>Justificar MongoDB y aclarar cómo se garantiza la transacción de las reservas en vuestro despliegue. (<a href="#m03">m03</a> <a href="#m05">m05</a>)</li>
+<h2 id="prioridades">Los 3 cambios que más suben la nota</h2>
+<ol class="prioridades">
+<li class="caja prioridad"><span class="etiqueta">Cambio 1</span><p>Dar los resultados de las pruebas (casos, superados, cobertura) y relacionarlos con cada objetivo.</p><div class="refs"><a href="#m02">Ver m02</a></div></li>
+<li class="caja prioridad"><span class="etiqueta">Cambio 2</span><p>Medir el tiempo de respuesta con 50 usuarios para evaluar O3, o explicar en las conclusiones por qué no se evaluó.</p><div class="refs"><a href="#m01">Ver m01</a></div></li>
+<li class="caja prioridad"><span class="etiqueta">Cambio 3</span><p>Justificar MongoDB y aclarar cómo se garantiza la transacción de las reservas en vuestro despliegue.</p><div class="refs"><a href="#m03">Ver m03</a><a href="#m05">Ver m05</a></div></li>
 </ol>
-<h2>Puntos fuertes</h2><ul class="fuertes">
-<li>La elección de Flask se justifica con dos motivos concretos frente a una alternativa: el equipo ya lo conocía y la API no necesita lo que aporta Django. <span class="nd">(4. Diseño)</span></li>
-<li>La Tabla 1 resume los endpoints con método, ruta y descripción, y con ella se entiende la API de un vistazo. <span class="nd">(Tabla 1)</span></li>
-<li>Las conclusiones cuentan un fallo real que encontrasteis (dos reservas del mismo hueco con peticiones simultáneas) y cómo lo resolvisteis. <span class="nd">(7. Conclusiones)</span></li>
+<h2 id="criterios">Valoración por criterios</h2>
+<table>
+<thead><tr><th>Criterio</th><th>Peso</th><th>Nota</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><th>Estructura y presentación</th><td class="n" data-l="Peso">10 %</td><td class="n" data-l="Nota">7,0<div class="barra" aria-hidden="true"><span style="width:70%"></span></div></td><td data-l="Por qué">Están todas las secciones esperadas. La Figura 1 no se cita y la «Figura 2» es un párrafo de texto.</td></tr>
+<tr><th>Objetivos y análisis</th><td class="n" data-l="Peso">15 %</td><td class="n" data-l="Nota">8,0<div class="barra" aria-hidden="true"><span style="width:80%"></span></div></td><td data-l="Por qué">Los objetivos son medibles y los requisitos salen de entrevistas con usuarios reales.</td></tr>
+<tr><th>Diseño</th><td class="n" data-l="Peso">20 %</td><td class="n" data-l="Nota">6,5<div class="barra" aria-hidden="true"><span style="width:65%"></span></div></td><td data-l="Por qué">Flask y la arquitectura en capas están justificados, pero la elección de MongoDB no.</td></tr>
+<tr><th>Implementación</th><td class="n" data-l="Peso">15 %</td><td class="n" data-l="Nota">7,5<div class="barra" aria-hidden="true"><span style="width:75%"></span></div></td><td data-l="Por qué">Explica lo difícil (solapamientos con peticiones simultáneas y formato de errores). Falta aclarar en qué condiciones funciona la transacción.</td></tr>
+<tr><th>Pruebas y resultados</th><td class="n" data-l="Peso">20 %</td><td class="n" data-l="Nota">3,5<div class="barra" aria-hidden="true"><span style="width:35%"></span></div></td><td data-l="Por qué">Las pruebas se describen, pero no se da ningún resultado, y O3 no se evalúa.</td></tr>
+<tr><th>Conclusiones</th><td class="n" data-l="Peso">10 %</td><td class="n" data-l="Nota">5,5<div class="barra" aria-hidden="true"><span style="width:55%"></span></div></td><td data-l="Por qué">Dan O1, O2 y O4 por cumplidos sin remitir a ninguna prueba y no mencionan O3.</td></tr>
+<tr><th>Redacción y fuentes</th><td class="n" data-l="Peso">10 %</td><td class="n" data-l="Nota">8,0<div class="barra" aria-hidden="true"><span style="width:80%"></span></div></td><td data-l="Por qué">Redacción clara y fuentes citadas. A la referencia web le falta la fecha de consulta.</td></tr>
+</tbody>
+</table>
+<h2 id="fuertes">Puntos fuertes</h2>
+<ul class="fuertes">
+<li class="caja fuerte">La elección de Flask se justifica con dos motivos concretos frente a una alternativa: el equipo ya lo conocía y la API no necesita lo que aporta Django. <span class="suave">(4. Diseño)</span></li>
+<li class="caja fuerte">La Tabla 1 resume los endpoints con método, ruta y descripción, y con ella se entiende la API de un vistazo. <span class="suave">(Tabla 1)</span></li>
+<li class="caja fuerte">Las conclusiones cuentan un fallo real que encontrasteis (dos reservas del mismo hueco con peticiones simultáneas) y cómo lo resolvisteis. <span class="suave">(7. Conclusiones)</span></li>
 </ul>
-<h2>Comentarios (7)</h2>
+<h2 id="comentarios">Comentarios (7)</h2>
 <div class="filtros" role="group" aria-label="Comentarios"><button type="button" data-g="todos" aria-pressed="true">Todos</button><button type="button" data-g="critico" aria-pressed="false">Crítico (2)</button><button type="button" data-g="importante" aria-pressed="false">Importante (3)</button><button type="button" data-g="menor" aria-pressed="false">Menor (2)</button></div>
-<article class="c" id="m01" data-g="critico"><div class="cab"><span class="g">Crítico</span><span>m01</span><span class="donde">2. Objetivos</span><span class="donde">C5 · Pruebas y resultados</span></div>
-<blockquote>O3. Conseguir un tiempo de respuesta medio inferior a 200 ms con 50 usuarios concurrentes.</blockquote><dl>
+<section class="grupo" data-g="critico">
+<h3>Críticos (2)</h3>
+<article class="caja critico" id="m01">
+<div class="cab"><span class="etiqueta">Crítico</span><b>m01</b><span>2. Objetivos</span><span>C5 · Pruebas y resultados</span></div>
+<blockquote>O3. Conseguir un tiempo de respuesta medio inferior a 200 ms con 50 usuarios concurrentes.</blockquote>
+<dl>
 <dt>Qué falla</dt><dd>Nadie vuelve a hablar de O3: ni las pruebas ni las conclusiones dan un solo tiempo de respuesta, y las conclusiones lo saltan sin explicarlo.</dd>
 <dt>Por qué importa</dt><dd>Un objetivo con una cifra promete una medida. Si la medida no aparece, quien evalúa entiende que no se cumplió o que no se comprobó.</dd>
 <dt>Cómo arreglarlo</dt><dd>Haz una prueba de carga con 50 usuarios (Locust o JMeter sirven) y da el tiempo medio y el percentil 95. Si no hay tiempo, di en las conclusiones que O3 queda sin evaluar y por qué.</dd>
-</dl></article>
-<article class="c" id="m02" data-g="critico"><div class="cab"><span class="g">Crítico</span><span>m02</span><span class="donde">6. Pruebas, párr. 1</span><span class="donde">C5 · Pruebas y resultados</span></div>
-<blockquote>Para las pruebas unitarias se usó pytest.</blockquote><dl>
+</dl>
+</article>
+<article class="caja critico" id="m02">
+<div class="cab"><span class="etiqueta">Crítico</span><b>m02</b><span>6. Pruebas, párr. 1</span><span>C5 · Pruebas y resultados</span></div>
+<blockquote>Para las pruebas unitarias se usó pytest.</blockquote>
+<dl>
 <dt>Qué falla</dt><dd>La sección cuenta qué se probó, pero no qué salió: no dice cuántas pruebas hay, cuántas pasan ni qué cobertura tienen.</dd>
 <dt>Por qué importa</dt><dd>Las conclusiones dan por cumplidos O1, O2 y O4, y sin resultados de pruebas esa afirmación no tiene en qué apoyarse.</dd>
 <dt>Cómo arreglarlo</dt><dd>Añade una tabla con cada grupo de pruebas, su número de casos, los superados y la cobertura (pytest-cov la calcula). Indica qué objetivo o requisito comprueba cada grupo.</dd>
-</dl></article>
-<article class="c" id="m03" data-g="importante"><div class="cab"><span class="g">Importante</span><span>m03</span><span class="donde">4. Diseño, párr. 2</span><span class="donde">C3 · Diseño</span></div>
-<blockquote>Se eligió MongoDB como base de datos.</blockquote><dl>
+</dl>
+</article>
+</section>
+<section class="grupo" data-g="importante">
+<h3>Importantes (3)</h3>
+<article class="caja importante" id="m03">
+<div class="cab"><span class="etiqueta">Importante</span><b>m03</b><span>4. Diseño, párr. 2</span><span>C3 · Diseño</span></div>
+<blockquote>Se eligió MongoDB como base de datos.</blockquote>
+<dl>
 <dt>Qué falla</dt><dd>Es la única decisión de diseño importante sin justificar, y llega justo después de una buena justificación de Flask.</dd>
 <dt>Por qué importa</dt><dd>El modelo de la Figura 1 son cuatro entidades relacionadas entre sí, que es el caso en que una base relacional suele encajar mejor. Sin un motivo, la elección parece arbitraria.</dd>
 <dt>Cómo arreglarlo</dt><dd>Di qué ganabais con MongoDB frente a PostgreSQL o SQLite: esquema flexible, experiencia del equipo, un requisito de la asignatura… Si no hay un motivo, plantéate cambiarla.</dd>
-</dl></article>
-<article class="c" id="m04" data-g="importante"><div class="cab"><span class="g">Importante</span><span>m04</span><span class="donde">4. Diseño</span><span class="donde">C1 · Estructura y presentación</span></div>
-<blockquote>Figura 1. Diagrama de clases del modelo de dominio.</blockquote><dl>
+</dl>
+</article>
+<article class="caja importante" id="m04">
+<div class="cab"><span class="etiqueta">Importante</span><b>m04</b><span>4. Diseño</span><span>C1 · Estructura y presentación</span></div>
+<blockquote>Figura 1. Diagrama de clases del modelo de dominio.</blockquote>
+<dl>
 <dt>Qué falla</dt><dd>El texto no remite a la Figura 1 en ningún momento.</dd>
 <dt>Por qué importa</dt><dd>El párrafo anterior describe las mismas cuatro entidades. Sin la referencia no se ve que el diagrama las detalla con sus atributos y cardinalidades.</dd>
 <dt>Cómo arreglarlo</dt><dd>Cita la figura en ese párrafo y comenta algo que solo se ve en el diagrama, como la cardinalidad entre Puesto y Laboratorio.</dd>
-</dl></article>
-<article class="c" id="m05" data-g="importante"><div class="cab"><span class="g">Importante</span><span>m05</span><span class="donde">5. Implementación, párr. 1</span><span class="donde">C4 · Implementación</span><span class="chip importante">Verificar con la bibliografía</span></div>
-<blockquote>El servicio hace esa consulta y la inserción dentro de una transacción</blockquote><dl>
+</dl>
+</article>
+<article class="caja importante" id="m05">
+<div class="cab"><span class="etiqueta">Importante</span><b>m05</b><span>5. Implementación, párr. 1</span><span>C4 · Implementación</span><span class="extra">Verificar con la bibliografía</span></div>
+<blockquote>El servicio hace esa consulta y la inserción dentro de una transacción</blockquote>
+<dl>
 <dt>Qué falla</dt><dd>En MongoDB, las transacciones que abarcan varios documentos solo funcionan si la base está desplegada como conjunto de réplicas (replica set), y la memoria no dice cómo se desplegó.</dd>
 <dt>Por qué importa</dt><dd>Esta transacción es lo que garantiza O2. Si no se aplica, podría repetirse el problema de las dos reservas simultáneas que contáis en las conclusiones.</dd>
 <dt>Cómo arreglarlo</dt><dd>Comprueba la configuración que usasteis y menciónala en Implementación. Una prueba con peticiones concurrentes demostraría que funciona.</dd>
-</dl></article>
-<article class="c" id="m06" data-g="menor"><div class="cab"><span class="g">Menor</span><span>m06</span><span class="donde">5. Implementación</span><span class="donde">C1 · Estructura y presentación</span></div>
-<blockquote>Figura 2. Respuesta JSON de POST /reservas con código 201.</blockquote><dl>
+</dl>
+</article>
+</section>
+<details class="grupo" data-g="menor">
+<summary><h3>Menores (2)</h3></summary>
+<article class="caja menor" id="m06">
+<div class="cab"><span class="etiqueta">Menor</span><b>m06</b><span>5. Implementación</span><span>C1 · Estructura y presentación</span></div>
+<blockquote>Figura 2. Respuesta JSON de POST /reservas con código 201.</blockquote>
+<dl>
 <dt>Qué falla</dt><dd>La «Figura 2» no es una imagen: es un fragmento de JSON en un párrafo corrido.</dd>
 <dt>Por qué importa</dt><dd>Un JSON sin sangría se lee mal, y los fragmentos de código suelen numerarse aparte de las figuras.</dd>
 <dt>Cómo arreglarlo</dt><dd>Pásalo a un bloque con fuente monoespaciada y sangría, y numéralo como «Listado 1», o como indique la guía de la asignatura.</dd>
-</dl></article>
-<article class="c" id="m07" data-g="menor"><div class="cab"><span class="g">Menor</span><span>m07</span><span class="donde">8. Bibliografía</span><span class="donde">C7 · Redacción y fuentes</span></div>
-<blockquote>Pallets Projects, &quot;Flask documentation,&quot; 2025.</blockquote><dl>
+</dl>
+</article>
+<article class="caja menor" id="m07">
+<div class="cab"><span class="etiqueta">Menor</span><b>m07</b><span>8. Bibliografía</span><span>C7 · Redacción y fuentes</span></div>
+<blockquote>Pallets Projects, &quot;Flask documentation,&quot; 2025.</blockquote>
+<dl>
 <dt>Qué falla</dt><dd>La referencia web no lleva fecha de consulta.</dd>
 <dt>Por qué importa</dt><dd>La documentación en línea cambia con cada versión; sin la fecha no se sabe qué versión se consultó.</dd>
 <dt>Cómo arreglarlo</dt><dd>Añade la fecha de consulta al final, como pide IEEE para las fuentes en línea.</dd>
-</dl></article>
-<h2>Comprobaciones automáticas</h2>
-<h3>Estructura</h3><ul><li><span class="importante">[Importante]</span> Figura 1 no se cita en el texto <span class="nd">(4. Diseño)</span></li><li><span class="importante">[Importante]</span> objetivo que no parece evaluarse en resultados, pruebas o conclusiones: la cifra objetivo (200 ms, 50 usuarios) no vuelve a aparecer <span class="nd">(2. Objetivos)</span></li><li><span class="importante">[Importante]</span> la sección de pruebas describe qué se probó, pero no da resultados medibles (casos superados/fallidos, tiempos, cobertura o una tabla) <span class="nd">(6. Pruebas)</span></li></ul>
+</dl>
+</article>
+</details>
+<h2 id="comprobaciones">Comprobaciones automáticas</h2>
+<h3>Estructura</h3><ul class="avisos"><li class="importante"><span class="etiqueta">Importante</span>Figura 1 no se cita en el texto <span class="suave">(4. Diseño)</span></li><li class="importante"><span class="etiqueta">Importante</span>objetivo que no parece evaluarse en resultados, pruebas o conclusiones: la cifra objetivo (200 ms, 50 usuarios) no vuelve a aparecer <span class="suave">(2. Objetivos)</span></li><li class="importante"><span class="etiqueta">Importante</span>la sección de pruebas describe qué se probó, pero no da resultados medibles (casos superados/fallidos, tiempos, cobertura o una tabla) <span class="suave">(6. Pruebas)</span></li></ul>
 <h3>Citas y bibliografía</h3><p>Sin avisos.</p>
 <h3>Cifras y unidades</h3><p>Sin avisos.</p>
-<footer>Corrección hecha con la skill corrector-trabajos. Los comentarios señalan qué cambiar; la redacción sigue siendo tuya.</footer></main><script>
-document.querySelectorAll('.filtros button').forEach(function(b){b.addEventListener('click',function(){
-var g=b.dataset.g;document.querySelectorAll('.filtros button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-document.querySelectorAll('article.c').forEach(function(a){a.style.display=(g==='todos'||a.dataset.g===g)?'':'none'});});});
-</script></body></html>
+<footer>Corrección hecha con la skill corrector-trabajos. Los comentarios señalan qué cambiar; la redacción sigue siendo tuya.</footer>
+</main>
+<script>
+(function () {
+  var botones = document.querySelectorAll(".filtros button"), grupos = document.querySelectorAll(".grupo");
+  function filtrar(g) {
+    botones.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.g === g); });
+    grupos.forEach(function (s) {
+      s.hidden = g !== "todos" && s.dataset.g !== g;
+      if (s.dataset.g === g && s.tagName === "DETAILS") s.open = true;
+    });
+  }
+  function mostrar(hash) {
+    var c = document.getElementById(decodeURIComponent(hash.slice(1))), s = c && c.closest(".grupo");
+    if (!s) return;
+    if (s.hidden) filtrar("todos");
+    if (s.tagName === "DETAILS") s.open = true;
+    c.scrollIntoView();
+  }
+  botones.forEach(function (b) { b.addEventListener("click", function () { filtrar(b.dataset.g); }); });
+  document.querySelectorAll(".refs a").forEach(function (a) { a.addEventListener("click", function () { mostrar(a.hash); }); });
+  if (location.hash) mostrar(location.hash);
+})();
+</script>
+</body>
+</html>

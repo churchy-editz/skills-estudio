@@ -60,7 +60,7 @@ Marks lab reports, internship and project reports, final-year projects, essays a
 
 | Report with the grade per criterion | Comments in Word |
 |---|---|
-| ![Feedback report with an indicative grade of 6.7 and the criteria table](docs/img/corrector-informe.png) | ![Lab report open in Word with margin comments about a dilution and the R²](docs/img/corrector-word.png) |
+| ![Feedback report with an indicative grade of 6.7 and the 3 changes that would raise it most](docs/img/corrector-informe.png) | ![Lab report open in Word with margin comments about a dilution and the R²](docs/img/corrector-word.png) |
 
 > "Review my lab report before I hand it in: what grade would it get?"
 

@@ -3,11 +3,18 @@
 El contraste se calcula sobre el CSS real de la plantilla: se resuelven sus var() y color-mix()
 con cada paleta de references/paletas.md, en modo claro y en modo oscuro.
 
+Incluye los otros dos HTML con el mismo diseño: el informe de corrector-trabajos y el resumen de
+tutor-explicativo. Cada skill lleva su copia del CSS para funcionar sola; aquí se comprueba que lo
+compartido sigue siendo idéntico.
+
     python -m unittest discover -s skills/creador-apuntes/tests -v
 """
 from __future__ import annotations
 
+import importlib.util
+import json
 import re
+import sys
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -21,9 +28,46 @@ COLORES = ("fondo", "texto", "def", "ejemplo", "ojo", "clave")
 TIPOS = ("def", "ejemplo", "ojo", "clave")
 
 
-def css_de(ruta: Path) -> str:
-    bloques = re.findall(r"<style>(.*?)</style>", ruta.read_text(encoding="utf-8"), re.S)
-    assert len(bloques) == 1, f"{ruta.name}: tiene que haber un único <style>"
+CORRECTOR = RAIZ.parent / "corrector-trabajos"
+TUTOR = RAIZ.parent / "tutor-explicativo"
+
+
+def _script(ruta: Path):
+    spec = importlib.util.spec_from_file_location(ruta.stem, ruta)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[ruta.stem] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+informe = _script(CORRECTOR / "scripts" / "informe_html.py")
+progreso = _script(TUTOR / "scripts" / "progreso.py")
+
+
+def _json(ruta: Path) -> dict:
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def informe_de(nombre: str = "informe-bradford", paleta: str = "ciencias") -> str:
+    return informe.generar(_json(CORRECTOR / "examples" / f"correccion-{nombre}.json"), paleta)
+
+
+def resumen_del_tutor() -> str:
+    """Un mapa con los cuatro estados y malentendidos de los dos tipos."""
+    p = progreso.crear("Cinética", ["A", "B=A", "C=B", "D=C"], fecha="2026-12-01")
+    progreso.cambiar_estado(p, "A", "comprobado")
+    progreso.cambiar_estado(p, "B", "falla", motivo="no ve por qué se aplana")
+    progreso.cambiar_estado(p, "C", "explicado")
+    progreso.anadir_malentendido(p, "B", "cree que sube siempre")
+    progreso.anadir_malentendido(p, "A", "confundía A con B", resuelto=True)
+    return progreso.generar_html(p)
+
+
+def css_de(fuente: Path | str) -> str:
+    """CSS de un archivo o de un HTML ya generado."""
+    html, nombre = (fuente.read_text(encoding="utf-8"), fuente.name) if isinstance(fuente, Path) else (fuente, "HTML")
+    bloques = re.findall(r"<style>(.*?)</style>", html, re.S)
+    assert len(bloques) == 1, f"{nombre}: tiene que haber un único <style>"
     return re.sub(r"/\*.*?\*/", "", bloques[0], flags=re.S)
 
 
@@ -154,6 +198,126 @@ class TestCss(unittest.TestCase):
                 self.assertIn("details::details-content", css)
                 self.assertIn(":focus-visible", css)
                 self.assertIn("prefers-color-scheme: dark", css)
+
+
+def por_selector(css: str) -> dict[tuple[str, str], dict[str, str]]:
+    """Declaraciones de cada selector suelto: «a, b { x }» cuenta para a y para b."""
+    salida: dict[tuple[str, str], dict[str, str]] = {}
+    for contexto, selectores, cuerpo in reglas(css):
+        declaraciones = {k.strip(): v.strip() for k, v in (d.split(":", 1) for d in cuerpo.split(";") if ":" in d)}
+        for selector in _partes(selectores):
+            salida.setdefault((contexto, selector), {}).update(declaraciones)
+    return salida
+
+
+class TestDisenoComun(unittest.TestCase):
+    """El informe del corrector y el resumen del tutor, con el diseño de tarjetas de los apuntes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = {"corrector": informe_de(), "tutor": resumen_del_tutor()}
+
+    def test_un_solo_bloque_sin_reglas_repetidas(self):
+        for nombre, html in self.html.items():
+            with self.subTest(nombre):
+                repetidas = [k for k, n in Counter((c, s) for c, s, _ in reglas(css_de(html))).items() if n > 1]
+                self.assertEqual([r for r in repetidas if r[0] != "@media print"], [])
+                self.assertNotIn("/*PALETA*/", html)
+
+    def test_lo_compartido_es_identico_al_de_los_apuntes(self):
+        base = por_selector(css_de(PROBLEMAS))
+        # Al imprimir, las tablas largas del informe se cortan entre filas y caben en el A4, y los menores plegados pierden el marco.
+        distintas = {("@media print", s) for s in ("table", "summary", "details", ".scroll")}
+        propias = {f"--{c}" for c in (*COLORES, "fuente", "ancho")}
+        for nombre, html in self.html.items():
+            suyas = por_selector(css_de(html))
+            comunes = base.keys() & suyas.keys()
+            self.assertGreater(len(comunes), 30)
+            for clave in sorted(comunes - distintas):
+                with self.subTest(nombre, regla=clave):
+                    a, b = ({k: v for k, v in x[clave].items() if k not in propias} for x in (base, suyas))
+                    self.assertEqual(b, a)
+
+    def test_paletas_del_corrector_iguales_que_las_de_los_apuntes(self):
+        self.assertEqual(len(informe.PALETAS), 9)
+        self.assertEqual({p[:6] for p in informe.PALETAS.values()}, {tuple(p[c] for c in COLORES) for p in paletas().values()})
+
+    def test_contraste_en_claro_y_oscuro(self):
+        casos = {f"corrector {p}": css_de(informe_de(paleta=p)) for p in informe.PALETAS}
+        casos["tutor"] = css_de(self.html["tutor"])
+        for nombre, css in casos.items():
+            for oscuro in (False, True):
+                v = variables(css, oscuro)
+                pares = combinaciones()
+                # Tarjeta «Sin ver»: gris sobre su propio tinte, y el icono encima del gris
+                pares += [("var(--suave)", mezcla("var(--suave)", "var(--tinte)"), 4.5), ("var(--sobre)", "var(--suave)", 4.5)]
+                # Texto de cada estado o gravedad sobre su tarjeta; iconos y «Coincide / No coincide» sobre la tabla
+                pares += [(f"var(--c-{t})", mezcla(f"var(--c-{t})", "var(--tinte)"), 4.5) for t in TIPOS]
+                for texto, fondo, minimo in pares:
+                    with self.subTest(nombre, oscuro=oscuro, texto=texto, fondo=fondo):
+                        self.assertGreaterEqual(round(contraste(color(texto, v), color(fondo, v)), 2), minimo)
+
+    def test_requisitos_del_diseno(self):
+        for nombre, html in self.html.items():
+            with self.subTest(nombre):
+                css = css_de(html)
+                self.assertNotRegex(html, r"@import|@font-face|url\(|https?://|<link|<script src")
+                for fragmento in (":focus-visible", "@media screen and (prefers-color-scheme: dark)", "@media print",
+                                  "prefers-reduced-motion", "html, body { overflow-x: clip; }"):
+                    self.assertIn(fragmento, css)
+                self.assertRegex(html, r"<main>\s*<header>")
+                # Cada píldora del índice lleva a un <h2> que existe, y no falta ninguno
+                nav = re.search(r'<nav class="tipos".*?</nav>', html, re.S).group(0)
+                self.assertEqual(re.findall(r'href="#([\w-]+)"', nav), re.findall(r'<h2 id="([\w-]+)"', html))
+
+    def test_cajas_con_etiqueta_de_texto(self):
+        for nombre, html in self.html.items():
+            for clase, contenido in re.findall(r'<(?:div|li|article) class="caja ([\w-]+)"[^>]*>(.*?)</(?:div|li|article)>', html, re.S):
+                if clase == "fuerte":  # lista bajo su propio título, «Puntos fuertes»
+                    continue
+                with self.subTest(nombre, clase=clase):
+                    self.assertRegex(contenido, r'class="(etiqueta|estado)">[^<]+<')
+
+    def test_corrector(self):
+        html = self.html["corrector"]
+        self.assertRegex(html, r'(?s)<header>.*<h1>Práctica 3.*Informe de laboratorio.*class="nota"><strong>6,7</strong>.*</header>')
+        self.assertEqual(html.count('class="caja prioridad"'), 3)
+        orden = [html.index(x) for x in ('class="caja prioridad"', 'id="criterios"', 'data-g="critico">\n<h3>', 'data-g="importante">\n<h3>',
+                                         '<details class="grupo" data-g="menor">')]
+        self.assertEqual(orden, sorted(orden))
+        menores = re.search(r'<details class="grupo".*?</details>', html, re.S).group(0)
+        self.assertEqual(menores.count('class="caja menor"'), html.count('class="caja menor"'))
+        self.assertNotIn("<details open", html)
+        for celda in re.findall(r"<td\b[^>]*>", html):
+            self.assertRegex(celda, r'data-l="[^"]+"')
+        impresion = css_de(html).split("@media print")[1]
+        self.assertIn("details::details-content", impresion)
+        self.assertIn(".grupo[hidden] { display: block; }", impresion)  # aunque haya un filtro puesto
+
+    def test_corrector_en_ingles_y_con_version_anterior(self):
+        corr = _json(CORRECTOR / "examples" / "correccion-informe-bradford.json")
+        corr["meta"]["idioma"] = "en"
+        corr["version_anterior"] = {"arreglados": [{"id": "k02", "texto": "x"}], "siguen": [], "nuevos": []}
+        html = informe.generar(corr)
+        for fragmento in ('<html lang="en">', "<h3>Critical (3)</h3>", "<h3>Minor (1)</h3>", '<h2 id="version">', "Grade by criterion"):
+            self.assertIn(fragmento, html)
+
+    def test_tutor(self):
+        html = self.html["tutor"]
+        for estado, icono, texto in (("comprobado", "✓", "Dominado"), ("falla", "✗", "Falla"), ("no_visto", "○", "Sin ver"),
+                                     ("explicado", "?", "Explicado, sin comprobar")):
+            tarjeta = re.search(rf'<li class="caja {estado}">.*?</li>', html, re.S).group(0)
+            self.assertIn(f'aria-hidden="true">{icono}</span>', tarjeta)
+            self.assertIn(f'<span class="estado">{texto}</span>', tarjeta)
+        self.assertRegex(html, r"(?s)<header>.*Cinética.*2026-12-01.*</header>")
+        for clase in ("repasar", "proxima", "resuelto", "sin-resolver"):
+            self.assertIn(f'<div class="caja {clase}">', html)
+
+    def test_ejemplos_al_dia(self):
+        for nombre, paleta in (("informe-bradford", "ciencias"), ("memoria-reservas", "matematicas")):
+            with self.subTest(nombre):
+                self.assertEqual((CORRECTOR / "examples" / f"correccion-{nombre}.html").read_text(encoding="utf-8"),
+                                 informe_de(nombre, paleta))
 
 
 if __name__ == "__main__":

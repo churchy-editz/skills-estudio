@@ -58,7 +58,7 @@ Corrige informes de laboratorio, memorias de prácticas, TFG, ensayos y trabajos
 
 | Informe con la nota por criterios | Comentarios en Word |
 |---|---|
-| ![Informe de corrección con nota orientativa 6,7 y la tabla de criterios](docs/img/corrector-informe.png) | ![Informe de laboratorio abierto en Word con comentarios en el margen sobre una dilución y el R²](docs/img/corrector-word.png) |
+| ![Informe de corrección con la nota orientativa, 6,7, y los 3 cambios que más la suben](docs/img/corrector-informe.png) | ![Informe de laboratorio abierto en Word con comentarios en el margen sobre una dilución y el R²](docs/img/corrector-word.png) |
 
 > «Revisa mi informe de laboratorio antes de entregarlo: ¿qué nota sacaría?»
 

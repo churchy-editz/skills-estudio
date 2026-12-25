@@ -1,4 +1,4 @@
-<!-- huella-skill: e25bf738ee44 -->
+<!-- huella-skill: 7c99ae138bdb -->
 ## Flujo
 
 1. Lee el trabajo entero (DOCX, PDF con texto, Markdown, LaTeX o TXT) y, si los hay, el enunciado y la rúbrica. Deduce el tipo (informe de laboratorio, memoria de prácticas o informe técnico, TFG/TFM, ensayo, trabajo bibliográfico), el nivel, el idioma y el estilo de citas. Responde en el idioma del trabajo (castellano, euskera o inglés) salvo que pidan otro.
